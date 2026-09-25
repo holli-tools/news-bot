@@ -5,7 +5,7 @@
     <link>https://news-bot.example.com/?category=Games</link>
     <description>Aggregierte Nachrichten für die Kategorie 'Games' aus dem News Aggregator Bot.</description>
     <language>de</language>
-    <lastBuildDate>Fri, 25 Sep 2026 15:35:45 GMT</lastBuildDate>
+    <lastBuildDate>Fri, 25 Sep 2026 15:49:43 GMT</lastBuildDate>
     <generator>News Aggregator Bot RSS Engine</generator>
     <atom:link href="https://news-bot.example.com/app/static/rss/kategorien/games.xml" rel="self" type="application/rss+xml" />
     <item>
