@@ -30,6 +30,5 @@ settings:
   language: de
   summary_style: tldr
   streamlit_app_url: https://news-bot.example.com
-  app_password: ""
 
 
