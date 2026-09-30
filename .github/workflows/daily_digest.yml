@@ -43,6 +43,8 @@ jobs:
           SMTP_PASS: ${{ secrets.SMTP_PASS }}
           APP_PASSWORD: ${{ secrets.APP_PASSWORD }}
           STREAMLIT_APP_URL: ${{ secrets.STREAMLIT_APP_URL || 'https://news-bot.example.com' }}
+          TURSO_URL: ${{ secrets.TURSO_URL }}
+          TURSO_KEY: ${{ secrets.TURSO_KEY }}
         run: |
           python src/main.py
 
