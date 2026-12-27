@@ -78,13 +78,30 @@ class TestUrlSanitizationAndArticleLayout(unittest.TestCase):
 
     def test_email_html_generation_has_no_trailing_hyphens_in_links(self) -> None:
         """Prüft, dass die erzeugte HTML-E-Mail keine Links mit nachgestelltem Bindestrich enthält."""
+        import html
+        import urllib.parse
+        from unittest.mock import patch
+
         md_text = (
             "## 🤖 Tech & AI\n\n"
             "- **[ChatGPT mehrere Abos](https://www.all-ai.de/news/news26top/chatgpt-abos-switch-sperre-)**: Tatsächlicher Inhalt.\n"
         )
-        html_email = markdown_to_html_email(md_text)
-        self.assertIn('href="https://www.all-ai.de/news/news26top/chatgpt-abos-switch-sperre"', html_email)
-        self.assertNotIn('href="https://www.all-ai.de/news/news26top/chatgpt-abos-switch-sperre-"', html_email)
+        raw_html_email = markdown_to_html_email(md_text, use_reader_links=False)
+        self.assertIn('href="https://www.all-ai.de/news/news26top/chatgpt-abos-switch-sperre"', raw_html_email)
+        self.assertNotIn('href="https://www.all-ai.de/news/news26top/chatgpt-abos-switch-sperre-"', raw_html_email)
+
+        with patch.dict(
+            "os.environ",
+            {"STREAMLIT_APP_URL": "https://reader.example.streamlit.app", "APP_PASSWORD": "test_pw"},
+            clear=False,
+        ):
+            reader_html_email = markdown_to_html_email(md_text, use_reader_links=True)
+        self.assertIn("https://reader.example.streamlit.app/?read=", reader_html_email)
+        self.assertIn("rsig=", reader_html_email)
+        self.assertIn("auth=", reader_html_email)
+        decoded_email = urllib.parse.unquote(html.unescape(reader_html_email))
+        self.assertIn("read=https://www.all-ai.de/news/news26top/chatgpt-abos-switch-sperre&", decoded_email)
+        self.assertNotIn("chatgpt-abos-switch-sperre-", decoded_email)
 
     def test_extract_briefing_articles_sanitizes_urls(self) -> None:
         """Prüft, dass extract_briefing_articles URLs ohne nachgestellten Bindestrich extrahiert."""

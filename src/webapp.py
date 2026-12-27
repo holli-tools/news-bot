@@ -36,6 +36,7 @@ from src.ui.auth import (
     enforce_authentication,
     render_sidebar_auth,
 )
+from src.ui.reader_view import render_reader_page
 from src.ui.state import (
     TAB_ARCHIVE,
     TAB_ARTICLES,
@@ -78,6 +79,13 @@ init_session_state()
 # General Login Gate (30-Tage-Cookie/LocalStorage & signierte E-Mail-Links)
 current_role = enforce_authentication()
 is_admin = current_role == ROLE_ADMIN
+
+# Dedizierter Lesemodus für E-Mail-Artikellinks (/?read=...&auth=...&rsig=...)
+qp_read = str(st.query_params.get("read") or "").strip()
+if qp_read:
+    render_reader_page(qp_read, is_admin=is_admin)
+    release_action_overlay()
+    st.stop()
 
 COOKIE_TAB_NAME = "news_bot_active_tab"
 

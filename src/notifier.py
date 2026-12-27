@@ -1,6 +1,7 @@
 import os
 import sys
 import re
+import html as html_lib
 import smtplib
 import logging
 from email.mime.multipart import MIMEMultipart
@@ -106,7 +107,7 @@ def _simple_markdown_fallback(md_text: str) -> str:
     return "\n".join(html_lines)
 
 
-def inline_email_styles(html: str) -> str:
+def inline_email_styles(html: str, *, use_reader_links: bool = True) -> str:
     """
     Wendet Inline-Styles auf HTML-Elemente an für maximale E-Mail-Client-Kompatibilität.
     Verhindert, dass Mail-Clients wie Gmail oder Outlook die Stile im <head> verwerfen.
@@ -202,18 +203,31 @@ def inline_email_styles(html: str) -> str:
         html,
     )
 
-    # 7. Verbleibende <a>-Tags (z. B. in Listen)
+    # 7. Verbleibende <a>-Tags (z. B. in Listen) -> optional über signierten Lesemodus-Link leiten
     def style_a(match):
+        from src.auth import build_reader_app_url
         from src.filters import sanitize_markdown_url
+
         full_tag = match.group(0)
+
+        def _resolve_href(raw_href: str) -> str:
+            unescaped = html_lib.unescape(raw_href)
+            clean_u = sanitize_markdown_url(unescaped)
+            target_u = build_reader_app_url(clean_u) if use_reader_links else clean_u
+            return html_lib.escape(target_u, quote=True)
+
         def _replace_href(m: re.Match) -> str:
             pre = m.group(1)
-            clean_u = sanitize_markdown_url(m.group(2))
+            safe_u = _resolve_href(m.group(2))
             post = m.group(3)
-            return rf'<a {pre}href="{clean_u}"{post} target="_blank" style="color: #2563eb; text-decoration: none; font-weight: 600; font-family: {font_stack};">'
+            return rf'<a {pre}href="{safe_u}"{post} target="_blank" style="color: #2563eb; text-decoration: none; font-weight: 600; font-family: {font_stack};">'
 
         if 'style="' in full_tag:
-            return re.sub(r'<a\s+([^>]*?)href="([^"]+)"([^>]*)>', lambda m: f'<a {m.group(1)}href="{sanitize_markdown_url(m.group(2))}"{m.group(3)}>', full_tag)
+            return re.sub(
+                r'<a\s+([^>]*?)href="([^"]+)"([^>]*)>',
+                lambda m: f'<a {m.group(1)}href="{_resolve_href(m.group(2))}"{m.group(3)}>',
+                full_tag,
+            )
         return re.sub(
             r'<a\s+([^>]*?)href="([^"]+)"([^>]*)>',
             _replace_href,
@@ -232,7 +246,7 @@ def inline_email_styles(html: str) -> str:
     return html
 
 
-def markdown_to_html_email(markdown_content: str) -> str:
+def markdown_to_html_email(markdown_content: str, *, use_reader_links: bool = True) -> str:
     """Wandelt einfaches Markdown in ein sauberes, responsives HTML-Email-Template mit Inline-Styles um."""
     from src.summarizer import _sanitize_briefing_urls
     markdown_content = _sanitize_briefing_urls(markdown_content)
@@ -243,7 +257,7 @@ def markdown_to_html_email(markdown_content: str) -> str:
     except ImportError:
         raw_body_html = _simple_markdown_fallback(markdown_content)
 
-    body_html = inline_email_styles(raw_body_html)
+    body_html = inline_email_styles(raw_body_html, use_reader_links=use_reader_links)
     current_date = datetime.now().strftime("%d.%m.%Y")
 
     html_template = f"""<!DOCTYPE html>

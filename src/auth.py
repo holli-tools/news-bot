@@ -4,11 +4,14 @@ import time
 import hmac
 import hashlib
 import threading
+import urllib.parse
 from typing import Any
 
 AUTH_SALT_READONLY = b"news_bot_readonly_salt_v1"
 AUTH_SALT_ADMIN = b"news_bot_admin_salt_v1"
 AUTH_SALT_LEGACY = b"news_aggregator_bot_secure_salt_v1"
+AUTH_SALT_READER_URL = b"news_bot_reader_url_salt_v1"
+READER_SIG_LENGTH = 24
 COOKIE_AUTH_NAME = "news_bot_session"
 COOKIE_ADMIN_NAME = "news_bot_admin_session"
 COOKIE_EXPIRY_DAYS = 30
@@ -159,6 +162,76 @@ def get_auth_role(credential: str, password: str) -> str | None:
 def verify_auth_token(token: str, password: str, max_age_days: int = COOKIE_EXPIRY_DAYS) -> bool:
     """Verifiziert, ob ein Token gültig ist (entweder Admin oder Readonly)."""
     return get_auth_role(token, password) is not None
+
+
+def generate_reader_url_signature(url: str, password: str) -> str:
+    """Generates a deterministic per-URL HMAC signature for Streamlit reader links."""
+    from src.filters import sanitize_markdown_url
+
+    clean_url = sanitize_markdown_url(str(url or "")).strip()
+    clean_pw = str(password or "").strip()
+    if not clean_url or not clean_pw:
+        return ""
+    payload = f"reader:{clean_url}:{AUTH_SALT_READER_URL.decode()}".encode()
+    return hmac.new(clean_pw.encode("utf-8"), payload, hashlib.sha256).hexdigest()[:READER_SIG_LENGTH]
+
+
+def verify_reader_url_signature(url: str, signature: str, password: str) -> bool:
+    """Verifies a per-URL HMAC signature for Streamlit reader links using constant-time comparison."""
+    clean_sig = str(signature or "").strip()
+    if not clean_sig or not str(url or "").strip() or not str(password or "").strip():
+        return False
+    expected = generate_reader_url_signature(url, password)
+    if not expected:
+        return False
+    return hmac.compare_digest(clean_sig, expected)
+
+
+def _is_same_streamlit_origin(url: str, base_url: str) -> bool:
+    """Returns True if url already points to the configured Streamlit app origin."""
+    parsed_url = urllib.parse.urlsplit(url)
+    parsed_base = urllib.parse.urlsplit(base_url)
+    if not parsed_url.netloc or not parsed_base.netloc:
+        return False
+    return (
+        parsed_url.scheme.lower() == parsed_base.scheme.lower()
+        and parsed_url.netloc.lower() == parsed_base.netloc.lower()
+    )
+
+
+def build_reader_app_url(
+    article_url: str,
+    streamlit_base_url: str | None = None,
+    password: str | None = None,
+) -> str:
+    """Wraps an external http(s) article URL into a signed Streamlit reader link."""
+    from src.filters import sanitize_markdown_url
+
+    clean_url = sanitize_markdown_url(str(article_url or "")).strip()
+    if not clean_url:
+        return ""
+    parsed = urllib.parse.urlsplit(clean_url)
+    if parsed.scheme.lower() not in ("http", "https") or not parsed.netloc:
+        return clean_url
+
+    if streamlit_base_url is None:
+        from src.summarizer import get_streamlit_app_url
+
+        base_url = get_streamlit_app_url()
+    else:
+        base_url = streamlit_base_url.strip().rstrip("/")
+    if not base_url:
+        return clean_url
+
+    if _is_same_streamlit_origin(clean_url, base_url):
+        return clean_url
+
+    app_pw = get_configured_app_password() if password is None else str(password).strip()
+    params: dict[str, str] = {"read": clean_url}
+    if app_pw:
+        params["auth"] = generate_readonly_auth_token(app_pw)
+        params["rsig"] = generate_reader_url_signature(clean_url, app_pw)
+    return f"{base_url.rstrip('/')}/?{urllib.parse.urlencode(params)}"
 
 
 class LoginRateLimiter:
