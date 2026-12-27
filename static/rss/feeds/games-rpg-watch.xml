@@ -5,26 +5,44 @@
     <link>https://holli-news-bot.streamlit.app/?category=Games&amp;feed=RPG-Watch</link>
     <description>RSS-Feed für die Quelle 'RPG-Watch' (Kategorie: Games).</description>
     <language>de</language>
-    <lastBuildDate>Sat, 26 Dec 2026 06:01:14 GMT</lastBuildDate>
+    <lastBuildDate>Sun, 27 Dec 2026 06:01:13 GMT</lastBuildDate>
     <generator>News Bot RSS Engine</generator>
     <atom:link href="https://cdn.jsdelivr.net/gh/hschenke/news-bot@main/static/rss/feeds/games-rpg-watch.xml" rel="self" type="application/rss+xml" />
     <item>
-      <title>RPG General News - Wccftech: RPG of the Year 2026</title>
-      <link>https://rpgwatch.com/show/newsbit?rwsiteid=1&amp;newsbit=60818</link>
-      <guid isPermaLink="false">https://rpgwatch.com/show/newsbit?rwsiteid=1&amp;newsbit=60818</guid>
-      <pubDate>Fri, 25 Dec 2026 06:55:47 GMT</pubDate>
+      <title>Divinity - Bigger than Baldur's Gate 3</title>
+      <link>https://rpgwatch.com/show/newsbit?rwsiteid=1&amp;newsbit=60822</link>
+      <guid isPermaLink="false">https://rpgwatch.com/show/newsbit?rwsiteid=1&amp;newsbit=60822</guid>
+      <pubDate>Sat, 26 Dec 2026 11:05:12 GMT</pubDate>
       <category>Games</category>
       <source url="https://rpgwatch.com/files/rss1.xml">RPG-Watch</source>
-      <description><![CDATA[Here are Wccftech's five best role-playing games released in 2026, alongside a few other games worth mentioning: Wccftech’s Best Role-Playing Games of 2026 – A Stellar Year for Turn-Based, Tactical, and Action RPGs 2026 has been an excellent year for role-playing games....]]></description>
+      <description><![CDATA[MrHulthen talks about Divinity: DIVINITY: Everything We Know So Far (Larians Next Game)]]></description>
     </item>
     <item>
-      <title>Path of Exile 2 - Review @ PC Gamer</title>
-      <link>https://rpgwatch.com/show/newsbit?rwsiteid=1&amp;newsbit=60817</link>
-      <guid isPermaLink="false">https://rpgwatch.com/show/newsbit?rwsiteid=1&amp;newsbit=60817</guid>
-      <pubDate>Fri, 25 Dec 2026 06:09:24 GMT</pubDate>
+      <title>General News - Inkhaven announced for Q2 2027</title>
+      <link>https://rpgwatch.com/show/newsbit?rwsiteid=1&amp;newsbit=60821</link>
+      <guid isPermaLink="false">https://rpgwatch.com/show/newsbit?rwsiteid=1&amp;newsbit=60821</guid>
+      <pubDate>Sat, 26 Dec 2026 06:53:17 GMT</pubDate>
       <category>Games</category>
       <source url="https://rpgwatch.com/files/rss1.xml">RPG-Watch</source>
-      <description><![CDATA[PC Gamer reviewed Path of Exile 2: Path of Exile 2 review A staggering achievement in the loot-driven genre that feels years ahead of its contemporaries. One might ask if having over 900 hours in an action RPG before it's even left early access is a testament to its quality or an indicator that I might have a problem....]]></description>
+      <description><![CDATA[The colony sim Inkhaven has been announced for Q2 2027: Inkhaven - Official Announcement Trailer A cozy city builder on an old parchment map. Ink in buildings and draw roads. Watch your city grow and prosper. Chart the unknown.]]></description>
+    </item>
+    <item>
+      <title>General News - COG: GotY 2026</title>
+      <link>https://rpgwatch.com/show/newsbit?rwsiteid=1&amp;newsbit=60820</link>
+      <guid isPermaLink="false">https://rpgwatch.com/show/newsbit?rwsiteid=1&amp;newsbit=60820</guid>
+      <pubDate>Sat, 26 Dec 2026 06:39:38 GMT</pubDate>
+      <category>Games</category>
+      <source url="https://rpgwatch.com/files/rss1.xml">RPG-Watch</source>
+      <description><![CDATA[COG Connected presented their GotY 2026 Awards: COGconnected GOTY Awards 2026 - Game of the Year What does it take to follow Ghost of Yotei as COGconnected’s 2025 Game of the Year? In 2026, we were treated to a plethora of quality titles, many of which could contend for Game of the Year outright in other years....]]></description>
+    </item>
+    <item>
+      <title>General News - Nerd Stash: 10 best Games of 2026</title>
+      <link>https://rpgwatch.com/show/newsbit?rwsiteid=1&amp;newsbit=60819</link>
+      <guid isPermaLink="false">https://rpgwatch.com/show/newsbit?rwsiteid=1&amp;newsbit=60819</guid>
+      <pubDate>Sat, 26 Dec 2026 06:34:20 GMT</pubDate>
+      <category>Games</category>
+      <source url="https://rpgwatch.com/files/rss1.xml">RPG-Watch</source>
+      <description><![CDATA[These are the Nerd Stash's favourite games of 2026: The Nerd Stash's 10 Best Games of 2026 Only the best 2026 was the year gaming’s biggest promises finally came due. Rockstar ended a 13-year wait for Grand Theft Auto 6, Capcom reminded everyone why it’s earned the nickname Capgods, and genres that had seemingly fallen out of favor came roaring back to life....]]></description>
     </item>
   </channel>
 </rss>
