@@ -342,7 +342,8 @@ class TestReaderViewAppTest(unittest.TestCase):
             self.assertTrue(any("Test Lesemodus Artikel" in t.value for t in at.title))
             self.assertTrue(any("Erster lesbarer Absatz" in m.value for m in at.markdown))
             self.assertEqual(len([b for b in at.button if b.key == "btn_reader_back"]), 0)
-            self.assertEqual(len([b for b in at.button if b.key == "btn_reader_refresh"]), 1)
+            # Clean full-text load hides the reload button
+            self.assertEqual(len([b for b in at.button if b.key == "btn_reader_refresh"]), 0)
             self.assertEqual(len([b for b in at.sidebar.button if b.key == "btn_reader_sidebar_back"]), 1)
 
             at.sidebar.button(key="btn_reader_sidebar_back").click().run()
@@ -421,7 +422,7 @@ class TestReaderViewAppTest(unittest.TestCase):
             extractor_used="rss-fallback",
             fetcher_used="curl_cffi:chrome",
             is_fallback=True,
-            notice="Bot-/Captcha-Schutz – Feed-Vorschau <script>x</script> (Volltext oben über 'Originalartikel öffnen').",
+            notice="Bot-/Captcha-Schutz – Volltext über Originalartikel öffnen <script>x</script>",
         )
 
         with patch.dict("os.environ", {"APP_PASSWORD": pw}, clear=False), \
@@ -436,17 +437,19 @@ class TestReaderViewAppTest(unittest.TestCase):
         self.assertFalse(at.exception)
         self.assertEqual(len(at.warning), 0)
         self.assertEqual(len(at.info), 0)
+        # Fallback / notice state shows the reload button
+        self.assertEqual(len([b for b in at.button if b.key == "btn_reader_refresh"]), 1)
         notice_blocks = [
             m.value for m in at.markdown
             if '<div class="nb-reader-notice nb-reader-notice-warning"' in m.value
         ]
         self.assertEqual(len(notice_blocks), 1)
-        self.assertIn("Bot-/Captcha-Schutz", notice_blocks[0])
+        self.assertIn("Bot-/Captcha-Schutz – Volltext über Originalartikel öffnen", notice_blocks[0])
         self.assertNotIn("<script>", notice_blocks[0])
         self.assertIn("&lt;script&gt;", notice_blocks[0])
         self.assertTrue(any("27.12.2026, 19:30" in c.value for c in at.caption))
 
-        # Verify notice box is rendered directly before the article title in at.main
+        # Verify notice box -> divider -> title order in at.main
         main_children = list(at.main)
         notice_idx = next(
             i for i, el in enumerate(main_children)
@@ -457,6 +460,8 @@ class TestReaderViewAppTest(unittest.TestCase):
             if getattr(el, "value", None) and "Gated Artikel" in str(el.value)
         )
         self.assertLess(notice_idx, title_idx)
+        between = main_children[notice_idx + 1 : title_idx]
+        self.assertTrue(any(getattr(el, "type", "") == "divider" or getattr(el, "value", "") == "---" for el in between))
 
 
 if __name__ == "__main__":

@@ -104,7 +104,7 @@ def _apply_reader_styles() -> None:
                 align-items: flex-start;
                 gap: 0.5rem;
                 padding: 0.55rem 0.85rem;
-                margin: 0.25rem 0 0.55rem 0;
+                margin: 0.25rem 0 0.2rem 0;
                 border-radius: 0.5rem;
                 font-size: 0.94rem;
                 line-height: 1.42;
@@ -300,17 +300,22 @@ def render_reader_page(target_url: str, is_admin: bool) -> None:
     article = ReaderArticle(**article_dict)
     display_url = article.final_url if article.final_url.startswith(("http://", "https://")) else clean_url
 
-    # Top bar: prominent original link alongside compact reload button
-    col_orig, col_refresh = st.columns([5, 2])
-    with col_orig:
+    # Top bar: show reload button only when article did not load cleanly
+    show_reload = article.is_fallback or bool(article.notice)
+    if show_reload:
+        col_orig, col_refresh = st.columns([5, 2])
+        with col_orig:
+            st.link_button("🔗 Originalartikel öffnen", display_url, type="primary", width="stretch")
+        with col_refresh:
+            if st.button("🔄 Neu laden", key="btn_reader_refresh", width="stretch"):
+                st.session_state[nonce_key] = refresh_nonce + 1
+                st.rerun()
+    else:
         st.link_button("🔗 Originalartikel öffnen", display_url, type="primary", width="stretch")
-    with col_refresh:
-        if st.button("🔄 Neu laden", key="btn_reader_refresh", width="stretch"):
-            st.session_state[nonce_key] = refresh_nonce + 1
-            st.rerun()
 
     if article.notice:
         _render_reader_notice(article.notice, is_fallback=article.is_fallback)
+        st.divider()
 
     st.title(article.title, anchor=False)
     st.caption(_format_meta_line(article))

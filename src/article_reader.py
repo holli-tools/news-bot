@@ -410,9 +410,9 @@ def _build_fallback_article(
 ) -> ReaderArticle:
     """Builds a graceful fallback ReaderArticle when live scraping is blocked or fails."""
     if fetch_res.blocked_reason == "bot_challenge":
-        notice = "Bot-/Captcha-Schutz – Feed-Vorschau (Volltext oben über 'Originalartikel öffnen')."
+        notice = "Bot-/Captcha-Schutz – Volltext über Originalartikel öffnen"
     else:
-        notice = "Seite nicht direkt ladbar – Feed-Vorschau (oben über 'Originalartikel öffnen')."
+        notice = "Seite nicht direkt ladbar – Volltext über Originalartikel öffnen"
     title = rss_art.title if rss_art else (_domain_label(clean_url) or "Artikel")
     summary = clean_html_text(rss_art.summary) if rss_art else ""
     body = summary if summary else "Kein Vorschautext verfügbar."
@@ -490,9 +490,9 @@ def load_reader_article(url: str, force_refresh: bool = False) -> ReaderArticle:
         content_md = next((p.strip() for p in fallback_parts if p and p.strip()), "") or "Kein lesbarer Text erkannt."
         extractor_name = "meta-fallback"
         is_fallback = True
-        notice = "Nur kurzer Auszug erkannt – Volltext oben über 'Originalartikel öffnen'."
+        notice = "Nur kurzer Auszug – Volltext über Originalartikel öffnen"
     elif _detect_paywall_or_truncated(fetch_res.html, len(content_md)):
-        notice = "Möglicherweise gekürzt oder Paywall – Volltext oben über 'Originalartikel öffnen'."
+        notice = "Gekürzt / Paywall – Volltext über Originalartikel öffnen"
 
     title = (
         meta.get("title")
