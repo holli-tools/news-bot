@@ -98,6 +98,13 @@ class TestReaderAuthHelpers(unittest.TestCase):
         # Unset base URL -> returns cleaned original URL
         self.assertEqual(build_reader_app_url(raw + "-", streamlit_base_url="", password=pw), raw)
 
+        # Public RSS mode (include_auth=False) -> no auth/rsig secrets in URL
+        public_wrapped = build_reader_app_url(raw, streamlit_base_url=base, password=pw, include_auth=False)
+        public_qs = urllib.parse.parse_qs(urllib.parse.urlsplit(public_wrapped).query)
+        self.assertEqual(public_qs["read"], [raw])
+        self.assertNotIn("auth", public_qs)
+        self.assertNotIn("rsig", public_qs)
+
         # Non-http(s) scheme -> untouched
         self.assertEqual(build_reader_app_url("mailto:test@example.com", streamlit_base_url=base, password=pw), "mailto:test@example.com")
 
@@ -334,10 +341,11 @@ class TestReaderViewAppTest(unittest.TestCase):
             self.assertFalse(at.exception, f"Unexpected exceptions: {at.exception}")
             self.assertTrue(any("Test Lesemodus Artikel" in t.value for t in at.title))
             self.assertTrue(any("Erster lesbarer Absatz" in m.value for m in at.markdown))
-            self.assertEqual(len([b for b in at.button if b.key == "btn_reader_back"]), 1)
+            self.assertEqual(len([b for b in at.button if b.key == "btn_reader_back"]), 0)
             self.assertEqual(len([b for b in at.button if b.key == "btn_reader_refresh"]), 1)
+            self.assertEqual(len([b for b in at.sidebar.button if b.key == "btn_reader_sidebar_back"]), 1)
 
-            at.button(key="btn_reader_back").click().run()
+            at.sidebar.button(key="btn_reader_sidebar_back").click().run()
             self.assertFalse(at.exception)
             self.assertNotIn("read", dict(at.query_params))
             self.assertNotIn("rsig", dict(at.query_params))
@@ -398,7 +406,7 @@ class TestReaderViewAppTest(unittest.TestCase):
         self.assertFalse(at_ip.exception)
         self.assertEqual(len(at_ip.get("link_button")), 0)
 
-    def test_reader_notice_renders_as_compact_caption(self) -> None:
+    def test_reader_notice_renders_as_compact_box_above_title(self) -> None:
         target = "https://example.com/gated-article"
         pw = "test_secret_password"
         ro_token = generate_readonly_auth_token(pw)
@@ -413,7 +421,7 @@ class TestReaderViewAppTest(unittest.TestCase):
             extractor_used="rss-fallback",
             fetcher_used="curl_cffi:chrome",
             is_fallback=True,
-            notice="Bot-/Captcha-Schutz – Feed-Vorschau (Volltext oben über 'Originalartikel öffnen').",
+            notice="Bot-/Captcha-Schutz – Feed-Vorschau <script>x</script> (Volltext oben über 'Originalartikel öffnen').",
         )
 
         with patch.dict("os.environ", {"APP_PASSWORD": pw}, clear=False), \
@@ -428,8 +436,27 @@ class TestReaderViewAppTest(unittest.TestCase):
         self.assertFalse(at.exception)
         self.assertEqual(len(at.warning), 0)
         self.assertEqual(len(at.info), 0)
-        self.assertTrue(any("Bot-/Captcha-Schutz" in c.value for c in at.caption))
+        notice_blocks = [
+            m.value for m in at.markdown
+            if '<div class="nb-reader-notice nb-reader-notice-warning"' in m.value
+        ]
+        self.assertEqual(len(notice_blocks), 1)
+        self.assertIn("Bot-/Captcha-Schutz", notice_blocks[0])
+        self.assertNotIn("<script>", notice_blocks[0])
+        self.assertIn("&lt;script&gt;", notice_blocks[0])
         self.assertTrue(any("27.12.2026, 19:30" in c.value for c in at.caption))
+
+        # Verify notice box is rendered directly before the article title in at.main
+        main_children = list(at.main)
+        notice_idx = next(
+            i for i, el in enumerate(main_children)
+            if getattr(el, "value", None) and '<div class="nb-reader-notice nb-reader-notice-warning"' in str(el.value)
+        )
+        title_idx = next(
+            i for i, el in enumerate(main_children)
+            if getattr(el, "value", None) and "Gated Artikel" in str(el.value)
+        )
+        self.assertLess(notice_idx, title_idx)
 
 
 if __name__ == "__main__":

@@ -450,6 +450,22 @@ def _export_global_feed(
     }
 
 
+def _get_latest_briefing_markdown() -> str:
+    """Loads the latest briefing markdown from storage (compatible with Turso and SQLite)."""
+    try:
+        from src.storage import get_storage
+
+        latest = get_storage().get_latest_briefing()
+        if not isinstance(latest, dict):
+            return ""
+        content = latest.get("content_markdown") or latest.get("content")
+        if isinstance(content, str) and content.strip() and "MagicMock" not in content:
+            return content
+    except Exception as exc:  # noqa: BLE001 - optional storage lookup
+        logger.debug("Latest briefing lookup failed: %s", exc)
+    return ""
+
+
 def _get_briefing_registry(
     rss_root: Path,
     cdn_prefix: str,
@@ -462,31 +478,34 @@ def _get_briefing_registry(
 
     # Falls briefing.xml noch gar nicht existiert: Versuch, aus DB zu regenerieren
     if not briefing_file.exists():
-        try:
-            from src.storage import get_storage
-            st = get_storage()
-            latest = st.get_latest_briefing()
-            if latest and latest.get("content"):
-                return export_briefing_rss(latest["content"], base_url=base_url, news_data=news_data)
-        except Exception:
-            return None
+        latest_md = _get_latest_briefing_markdown()
+        if latest_md:
+            try:
+                return export_briefing_rss(latest_md, base_url=base_url, news_data=news_data)
+            except Exception:
+                return None
+        return None
 
     try:
         xml_content = briefing_file.read_text(encoding="utf-8")
         item_count = xml_content.count("<item>")
+        needs_reader_links = bool(
+            base_url
+            and item_count > 0
+            and f"{base_url}/?read=" not in xml_content
+            and "<link>http" in xml_content
+        )
 
-        # Automatische Bereinigung: Falls versehentlich Testdaten ("test-app.com") oder das alte Email-HTML vorliegt
-        if "test-app.com" in xml_content or (item_count == 1 and ("<h2>" in xml_content or "<li" in xml_content)):
+        # Automatische Bereinigung: Testdaten, altes Email-HTML oder noch nicht auf Lesemodus-Links migriert
+        if (
+            "test-app.com" in xml_content
+            or (item_count == 1 and ("<h2>" in xml_content or "<li" in xml_content))
+            or needs_reader_links
+        ):
             try:
-                from src.storage import get_storage
-                st = get_storage()
-                latest = st.get_latest_briefing()
-                if (
-                    isinstance(latest, dict)
-                    and isinstance(latest.get("content"), str)
-                    and "MagicMock" not in str(latest.get("content"))
-                ):
-                    migrated = export_briefing_rss(latest["content"], base_url=base_url, news_data=news_data)
+                latest_md = _get_latest_briefing_markdown()
+                if latest_md:
+                    migrated = export_briefing_rss(latest_md, base_url=base_url, news_data=news_data)
                     if migrated and migrated.get("item_count", 0) > 0:
                         return migrated
                 elif ("<h2>" in xml_content or "<li" in xml_content) and "MagicMock" not in xml_content:
@@ -712,11 +731,13 @@ def export_briefing_rss(
     briefing_date_str: str | None = None,
     news_data: dict[str, list[dict[str, Any]]] | None = None,
     target_file: Path | None = None,
+    *,
+    use_reader_links: bool = True,
 ) -> dict[str, Any]:
     """
     Erstellt oder aktualisiert den KI-Briefing RSS-Feed (static/rss/briefing.xml).
     Enthält alle von der KI kuratierten Top-Artikel (Top 5 Links pro Kategorie)
-    als separate RSS-Einträge mit Original-Link und KI-Zusammenfassung.
+    als separate RSS-Einträge mit Streamlit-Lesemodus-Link und KI-Zusammenfassung.
     """
     rss_root = get_static_rss_dir()
     briefing_file_path = target_file if target_file is not None else (rss_root / "briefing.xml")
@@ -840,9 +861,20 @@ def export_briefing_rss(
             else:
                 desc_html = f"<p>Kuratiert im KI-Briefing ({today_str}).</p>"
 
+            if use_reader_links and base_url:
+                from src.auth import build_reader_app_url
+
+                item_link = build_reader_app_url(
+                    link,
+                    streamlit_base_url=base_url,
+                    include_auth=False,
+                )
+            else:
+                item_link = link
+
             feed_items.append({
                 "title": display_title,
-                "link": link,
+                "link": item_link,
                 "guid": guid,
                 "published": pub_date,
                 "summary": desc_html,

@@ -203,8 +203,14 @@ def build_reader_app_url(
     article_url: str,
     streamlit_base_url: str | None = None,
     password: str | None = None,
+    *,
+    include_auth: bool = True,
 ) -> str:
-    """Wraps an external http(s) article URL into a signed Streamlit reader link."""
+    """Wraps an external http(s) article URL into a Streamlit reader link.
+
+    Set ``include_auth=False`` for publicly hosted RSS feeds so no auth tokens
+    are ever committed to Git or exposed via CDN.
+    """
     from src.filters import sanitize_markdown_url
 
     clean_url = sanitize_markdown_url(str(article_url or "")).strip()
@@ -226,11 +232,12 @@ def build_reader_app_url(
     if _is_same_streamlit_origin(clean_url, base_url):
         return clean_url
 
-    app_pw = get_configured_app_password() if password is None else str(password).strip()
     params: dict[str, str] = {"read": clean_url}
-    if app_pw:
-        params["auth"] = generate_readonly_auth_token(app_pw)
-        params["rsig"] = generate_reader_url_signature(clean_url, app_pw)
+    if include_auth:
+        app_pw = get_configured_app_password() if password is None else str(password).strip()
+        if app_pw:
+            params["auth"] = generate_readonly_auth_token(app_pw)
+            params["rsig"] = generate_reader_url_signature(clean_url, app_pw)
     return f"{base_url.rstrip('/')}/?{urllib.parse.urlencode(params)}"
 
 

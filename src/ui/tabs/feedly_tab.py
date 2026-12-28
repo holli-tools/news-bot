@@ -12,16 +12,34 @@ from typing import Any
 
 import streamlit as st
 
-from src.summarizer import get_streamlit_app_url
 from src.aggregator import (
     sync_sources_to_github,
     trigger_rss_update_workflow,
 )
 from src.rss_generator import export_all_rss_feeds
+from src.storage import get_storage
+from src.summarizer import get_streamlit_app_url
 from src.ui.state import get_news_data
 from src.ui.styles import render_dismissible_notice, set_dismissible_notice
 
 logger = logging.getLogger(__name__)
+
+
+def _resolve_briefing_markdown() -> str:
+    """Returns cached briefing markdown from session state or latest briefing from storage."""
+    cached = str(st.session_state.get("cached_summary") or "").strip()
+    if cached:
+        return cached
+    try:
+        latest = get_storage().get_latest_briefing()
+        if isinstance(latest, dict):
+            content = latest.get("content_markdown") or latest.get("content")
+            if isinstance(content, str) and content.strip():
+                st.session_state["cached_summary"] = content
+                return content
+    except Exception as exc:  # noqa: BLE001 - optional DB lookup must not block Feedly tab
+        logger.debug("Could not load latest briefing for Feedly RSS export: %s", exc)
+    return ""
 
 
 def render_feedly_tab(
@@ -44,7 +62,7 @@ def render_feedly_tab(
 
     # Export / build feeds (gecached im session_state, um Festplatten-I/O bei jedem Rerun zu vermeiden)
     if "cached_rss_registry" not in st.session_state:
-        briefing_md = st.session_state.get("cached_summary", "")
+        briefing_md = _resolve_briefing_markdown()
         st.session_state["cached_rss_registry"] = export_all_rss_feeds(
             news_data,
             config=working_config,
@@ -61,7 +79,7 @@ def render_feedly_tab(
             "🔄 Feeds neu generieren & publizieren",
             key="btn_refresh_and_push_rss",
             type="primary",
-            use_container_width=True,
+            width="stretch",
             disabled=is_publishing_rss,
             help="Generiert alle RSS-Feeds neu und pusht sie anschließend direkt zu GitHub & jsDelivr CDN.",
         ):
@@ -72,7 +90,7 @@ def render_feedly_tab(
                 st.session_state.pop("cached_rss_registry", None)
                 fresh_news = get_news_data(force_live_fetch=False)
                 st.session_state["cached_news_data"] = fresh_news
-                briefing_md = st.session_state.get("cached_summary", "")
+                briefing_md = _resolve_briefing_markdown()
                 st.session_state["cached_rss_registry"] = export_all_rss_feeds(
                     fresh_news,
                     config=working_config,
@@ -128,7 +146,7 @@ def render_feedly_tab(
         st.caption("Alle aggregierten Nachrichten der letzten 24 Stunden.")
         if all_url:
             st.code(all_url, language="text")
-            st.link_button("↗️ Im Browser öffnen", all_url, use_container_width=True)
+            st.link_button("↗️ Im Browser öffnen", all_url, width="stretch")
 
     # 2. KI-Briefing Feed
     briefing_info = rss_registry.get("briefing", {})
@@ -137,7 +155,7 @@ def render_feedly_tab(
 
     with st.container(border=True):
         st.markdown(f"#### 🧠 KI-Briefing Feed — **{briefing_count}** Eintrag / Top-Meldungen")
-        st.caption("Kuriertes Tages-Briefing und Top-Empfehlungen.")
+        st.caption("Kuriertes Tages-Briefing und Top-Empfehlungen (Artikellinks im Streamlit-Lesemodus).")
         if briefing_url:
             st.code(briefing_url, language="text")
-            st.link_button("↗️ Im Browser öffnen", briefing_url, use_container_width=True)
+            st.link_button("↗️ Im Browser öffnen", briefing_url, width="stretch")

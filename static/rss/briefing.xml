@@ -5,12 +5,12 @@
     <link>https://holli-news-bot.streamlit.app/?tab=ki</link>
     <description>Die von der Gemini KI kuratierten Top-Nachrichten aus allen Kategorien.</description>
     <language>de</language>
-    <lastBuildDate>Mon, 28 Dec 2026 06:02:25 GMT</lastBuildDate>
+    <lastBuildDate>Mon, 28 Dec 2026 13:23:29 GMT</lastBuildDate>
     <generator>News Bot RSS Engine</generator>
     <atom:link href="https://cdn.jsdelivr.net/gh/hschenke/news-bot@main/static/rss/briefing.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[Mahlsdorf] Nächtlicher Brand auf ALBA-Recyclinghof: Glutnester rufen Feuerwehr ein zweites Mal auf den Plan</title>
-      <link>https://marzahn-hellersdorf.com/naechtlicher-brand-auf-alba-recyclinghof-glutnester-rufen-feuerwehr-ein-zweites-mal-auf-den-plan/</link>
+      <link>https://holli-news-bot.streamlit.app/?read=https%3A%2F%2Fmarzahn-hellersdorf.com%2Fnaechtlicher-brand-auf-alba-recyclinghof-glutnester-rufen-feuerwehr-ein-zweites-mal-auf-den-plan%2F</link>
       <guid isPermaLink="false">tag:google.com,2013:googlealerts/feed:4682207797614249180</guid>
       <pubDate>Sun, 27 Dec 2026 09:32:27 +0000</pubDate>
       <category>Berlin</category>
@@ -19,7 +19,7 @@
     </item>
     <item>
       <title>[Mahlsdorf] Weihnachtsbaum-Abholung 2027: Zwei Termine für Marzahn-Hellersdorf</title>
-      <link>https://marzahn-hellersdorf.com/weihnachtsbaum-abholung-2027-zwei-termine-fuer-marzahn-hellersdorf/</link>
+      <link>https://holli-news-bot.streamlit.app/?read=https%3A%2F%2Fmarzahn-hellersdorf.com%2Fweihnachtsbaum-abholung-2027-zwei-termine-fuer-marzahn-hellersdorf%2F</link>
       <guid isPermaLink="false">tag:google.com,2013:googlealerts/feed:9472646444500927648</guid>
       <pubDate>Sun, 27 Dec 2026 06:38:09 +0000</pubDate>
       <category>Berlin</category>
@@ -28,7 +28,7 @@
     </item>
     <item>
       <title>[Hertha Alert] So ist Stefan Leitl bei Hertha das Comeback des Jahres gelungen</title>
-      <link>https://www.rbb24.de/sport/beitrag/2026/12/fussball-hertha-bsc-stefan-leitl-trainer-goerlich-erfolg-aufstieg-comeback.html</link>
+      <link>https://holli-news-bot.streamlit.app/?read=https%3A%2F%2Fwww.rbb24.de%2Fsport%2Fbeitrag%2F2026%2F12%2Ffussball-hertha-bsc-stefan-leitl-trainer-goerlich-erfolg-aufstieg-comeback.html</link>
       <guid isPermaLink="false">tag:google.com,2013:googlealerts/feed:16973836255165455754</guid>
       <pubDate>Sun, 27 Dec 2026 14:07:34 +0000</pubDate>
       <category>Berlin</category>
@@ -37,7 +37,7 @@
     </item>
     <item>
       <title>[RBB Sport] Amateurfußball-Jahr 2026: Self-Made-Stadion, 31:0 und Comeback</title>
-      <link>https://www.rbb24.de/sport/beitrag/2026/12/berlin-brandenburg-fussball-amateure-jahresrueckblick.html</link>
+      <link>https://holli-news-bot.streamlit.app/?read=https%3A%2F%2Fwww.rbb24.de%2Fsport%2Fbeitrag%2F2026%2F12%2Fberlin-brandenburg-fussball-amateure-jahresrueckblick.html</link>
       <guid isPermaLink="false">https://www.rbb24.de/sport/beitrag/2026/12/berlin-brandenburg-fussball-amateure-jahresrueckblick.html</guid>
       <pubDate>Sun, 27 Dec 2026 16:56:36 +0000</pubDate>
       <category>Berlin</category>
@@ -46,7 +46,7 @@
     </item>
     <item>
       <title>[RBB Sport] Zwölf-Tore-Spektakel: Eisbären Berlin gewinnen in Wolfsburg</title>
-      <link>https://www.rbb24.de/sport/beitrag/2026/12/eishockey-del-eisbaeren-berlin-grizzlys-wolfsburg-auswaerts-spielbericht.html</link>
+      <link>https://holli-news-bot.streamlit.app/?read=https%3A%2F%2Fwww.rbb24.de%2Fsport%2Fbeitrag%2F2026%2F12%2Feishockey-del-eisbaeren-berlin-grizzlys-wolfsburg-auswaerts-spielbericht.html</link>
       <guid isPermaLink="false">https://www.rbb24.de/sport/beitrag/2026/12/eishockey-del-eisbaeren-berlin-grizzlys-wolfsburg-auswaerts-spielbericht.html</guid>
       <pubDate>Sun, 27 Dec 2026 15:47:39 +0000</pubDate>
       <category>Berlin</category>
@@ -55,7 +55,7 @@
     </item>
     <item>
       <title>[Witz des Tages] Ein Trabbi bleibt auf der Autobahn stehen.</title>
-      <link>https://www.hahaha.de/witze/auto/trabbi/13179/ein-trabbi-bleibt-auf-der-autobahn-stehen.html</link>
+      <link>https://holli-news-bot.streamlit.app/?read=https%3A%2F%2Fwww.hahaha.de%2Fwitze%2Fauto%2Ftrabbi%2F13179%2Fein-trabbi-bleibt-auf-der-autobahn-stehen.html</link>
       <guid isPermaLink="false">https://www.hahaha.de/witze/auto/trabbi/13179/ein-trabbi-bleibt-auf-der-autobahn-stehen.html</guid>
       <pubDate>Mon, 28 Dec 2026 00:00:00 +0000</pubDate>
       <category>Fun</category>
@@ -64,7 +64,7 @@
     </item>
     <item>
       <title>[Hertha Alert] Hertha geht hoch - und wer noch? Die 5 Zweitliga-Aufstiegskandidaten im Check - 90min</title>
-      <link>https://www.90min.de/hertha-geht-hoch-und-wer-noch-die-5-zweitliga-aufstiegskandidaten-im-check</link>
+      <link>https://holli-news-bot.streamlit.app/?read=https%3A%2F%2Fwww.90min.de%2Fhertha-geht-hoch-und-wer-noch-die-5-zweitliga-aufstiegskandidaten-im-check</link>
       <guid isPermaLink="false">tag:google.com,2013:googlealerts/feed:13800092550686237923</guid>
       <pubDate>Sun, 27 Dec 2026 14:21:50 +0000</pubDate>
       <category>Fußball</category>
@@ -73,7 +73,7 @@
     </item>
     <item>
       <title>[Hertha Alert] Hertha BSC: Berater von Julian Eitschberger enthüllt Anfragen für Verteidiger - Berliner Morgenpost</title>
-      <link>https://www.morgenpost.de/sport/hertha/article414010299/berater-von-hertha-verteidiger-es-gibt-anfragen-fuer-julian-eitschberger.html</link>
+      <link>https://holli-news-bot.streamlit.app/?read=https%3A%2F%2Fwww.morgenpost.de%2Fsport%2Fhertha%2Farticle414010299%2Fberater-von-hertha-verteidiger-es-gibt-anfragen-fuer-julian-eitschberger.html</link>
       <guid isPermaLink="false">tag:google.com,2013:googlealerts/feed:15914952904690699790</guid>
       <pubDate>Sun, 27 Dec 2026 11:44:36 +0000</pubDate>
       <category>Fußball</category>
@@ -81,17 +81,17 @@
       <description><![CDATA[<p>Nach seiner Entwicklung zur Stammkraft bei Hertha BSC liegen für den Abwehrspieler Julian Eitschberger konkrete Anfragen anderer Vereine vor.</p>]]></description>
     </item>
     <item>
-      <title>Meister-Ansage aus Leverkusen: Hier sieht Ibrahim Maza die Werkself gegenüber Bayern im Vorteil</title>
-      <link>https://www.tages24.de/sport/fussball/verein/bayer-04-leverkusen/meister-ansage-aus-leverkusen-hier-sieht-ibrahim-maza-die-werkself-gegenueber-bayern-im-vorteil-3560244</link>
-      <guid isPermaLink="false">https://www.tages24.de/sport/fussball/verein/bayer-04-leverkusen/meister-ansage-aus-leverkusen-hier-sieht-ibrahim-maza-die-werkself-gegenueber-bayern-im-vorteil-3560244</guid>
-      <pubDate>Mon, 28 Dec 2026 06:02:25 +0000</pubDate>
+      <title>[Hertha Alert] Meister-Ansage aus Leverkusen: Hier sieht Ibrahim Maza die Werkself gegenüber Bayern im Vorteil</title>
+      <link>https://holli-news-bot.streamlit.app/?read=https%3A%2F%2Fwww.tag24.de%2Fsport%2Ffussball%2Fverein%2Fbayer-04-leverkusen%2Fmeister-ansage-aus-leverkusen-hier-sieht-ibrahim-maza-die-werkself-gegenueber-bayern-im-vorteil-3560244</link>
+      <guid isPermaLink="false">tag:google.com,2013:googlealerts/feed:1116184729830724527</guid>
+      <pubDate>Sun, 27 Dec 2026 17:27:07 +0000</pubDate>
       <category>Fußball</category>
-      <source url="https://holli-news-bot.streamlit.app">KI-Briefing</source>
-      <description><![CDATA[<p>Der aus der Hertha-Jugend stammende Ibrahim Maza äußert sich zu den Meisterschaftschancen von Bayer Leverkusen im Vergleich zum FC Bayern. *(Hinweis: Ursprünglicher Link-Domain-Abgleich)*</p>]]></description>
+      <source url="https://www.google.de/alerts/feeds/04536167566068725751/1980631152170714655">Hertha Alert</source>
+      <description><![CDATA[<p>Der aus der Hertha-Jugend stammende Ibrahim Maza äußert sich zu den Meisterschaftschancen von Bayer Leverkusen im Vergleich zum FC Bayern.</p>]]></description>
     </item>
     <item>
       <title>[Hertha Alert] 2. Bundesliga Marktwerte: Neues Update &amp; teuerste Spieler - Tipsterio</title>
-      <link>https://tipsterio.de/2-bundesliga-marktwerte/</link>
+      <link>https://holli-news-bot.streamlit.app/?read=https%3A%2F%2Ftipsterio.de%2F2-bundesliga-marktwerte%2F</link>
       <guid isPermaLink="false">tag:google.com,2013:googlealerts/feed:13091366891245052212</guid>
       <pubDate>Sun, 27 Dec 2026 23:10:22 +0000</pubDate>
       <category>Fußball</category>
@@ -100,7 +100,7 @@
     </item>
     <item>
       <title>[Transfermarkt] Größte Marktwert-Gewinner 2026: Diomande unerreicht – Olise fünfmal aufgewertet</title>
-      <link>https://www.transfermarkt.de/grosste-marktwert-gewinner-2026-diomande-unerreicht-olise-funfmal-aufgewertet/view/news/492990</link>
+      <link>https://holli-news-bot.streamlit.app/?read=https%3A%2F%2Fwww.transfermarkt.de%2Fgrosste-marktwert-gewinner-2026-diomande-unerreicht-olise-funfmal-aufgewertet%2Fview%2Fnews%2F492990</link>
       <guid isPermaLink="false">https://www.transfermarkt.de/grosste-marktwert-gewinner-2026-diomande-unerreicht-olise-funfmal-aufgewertet/view/news/492990</guid>
       <pubDate>Sun, 27 Dec 2026 18:30:01 +0000</pubDate>
       <category>Fußball</category>
@@ -109,7 +109,7 @@
     </item>
     <item>
       <title>[Might &amp; Magic Alert] Heroes of Might &amp; Magic: Olden Era Key kaufen – Preisvergleich für PC (Steam) - MMOBase</title>
-      <link>https://www.mmobase.de/preisvergleich/heroes-of-might-magic-olden-era/</link>
+      <link>https://holli-news-bot.streamlit.app/?read=https%3A%2F%2Fwww.mmobase.de%2Fpreisvergleich%2Fheroes-of-might-magic-olden-era%2F</link>
       <guid isPermaLink="false">tag:google.com,2013:googlealerts/feed:6406734355558328833</guid>
       <pubDate>Sun, 27 Dec 2026 22:52:41 +0000</pubDate>
       <category>Games</category>
@@ -118,7 +118,7 @@
     </item>
     <item>
       <title>[Might &amp; Magic Alert] Heroes of Might and Magic III: The Board Game Naval Battles Expansion (DE)</title>
-      <link>https://www.dersockelshop.de/Heroes-of-Might-and-Magic-III-The-Board-Game-Naval-Battles-Expansion-DE.html</link>
+      <link>https://holli-news-bot.streamlit.app/?read=https%3A%2F%2Fwww.dersockelshop.de%2FHeroes-of-Might-and-Magic-III-The-Board-Game-Naval-Battles-Expansion-DE.html</link>
       <guid isPermaLink="false">tag:google.com,2013:googlealerts/feed:286463398752747045</guid>
       <pubDate>Sun, 27 Dec 2026 19:12:29 +0000</pubDate>
       <category>Games</category>
@@ -127,7 +127,7 @@
     </item>
     <item>
       <title>[Dungeon crawler] Diablo: So machte uns Blizzard damals alle süchtig - PC Games</title>
-      <link>https://www.pcgames.de/Diablo-Spiel-21364/Specials/Retro-Rueckblick-Blizzard-Video-Special-Hellfire-DevilutionX-Playstation-1563300/2/</link>
+      <link>https://holli-news-bot.streamlit.app/?read=https%3A%2F%2Fwww.pcgames.de%2FDiablo-Spiel-21364%2FSpecials%2FRetro-Rueckblick-Blizzard-Video-Special-Hellfire-DevilutionX-Playstation-1563300%2F2%2F</link>
       <guid isPermaLink="false">tag:google.com,2013:googlealerts/feed:6153914618575045255</guid>
       <pubDate>Sun, 27 Dec 2026 13:44:49 +0000</pubDate>
       <category>Games</category>
@@ -136,7 +136,7 @@
     </item>
     <item>
       <title>[RPG-Watch] Queen's Domain - Review</title>
-      <link>https://rpgwatch.com/show/newsbit?rwsiteid=1&amp;newsbit=60825</link>
+      <link>https://holli-news-bot.streamlit.app/?read=https%3A%2F%2Frpgwatch.com%2Fshow%2Fnewsbit%3Frwsiteid%3D1%26newsbit%3D60825</link>
       <guid isPermaLink="false">https://rpgwatch.com/show/newsbit?rwsiteid=1&amp;newsbit=60825</guid>
       <pubDate>Sun, 27 Dec 2026 09:10:46 +0000</pubDate>
       <category>Games</category>
@@ -145,7 +145,7 @@
     </item>
     <item>
       <title>[RPG-Watch] Silver Palace - Review</title>
-      <link>https://rpgwatch.com/show/newsbit?rwsiteid=1&amp;newsbit=60824</link>
+      <link>https://holli-news-bot.streamlit.app/?read=https%3A%2F%2Frpgwatch.com%2Fshow%2Fnewsbit%3Frwsiteid%3D1%26newsbit%3D60824</link>
       <guid isPermaLink="false">https://rpgwatch.com/show/newsbit?rwsiteid=1&amp;newsbit=60824</guid>
       <pubDate>Sun, 27 Dec 2026 09:03:28 +0000</pubDate>
       <category>Games</category>
@@ -154,7 +154,7 @@
     </item>
     <item>
       <title>[TechCrunch AI] Trump warns Republicans that chip export bill would make attack on Taiwan ‘inevitable’</title>
-      <link>https://techcrunch.com/2026/12/27/trump-warns-republicans-that-chip-export-bill-would-make-attack-on-taiwan-inevitable/</link>
+      <link>https://holli-news-bot.streamlit.app/?read=https%3A%2F%2Ftechcrunch.com%2F2026%2F12%2F27%2Ftrump-warns-republicans-that-chip-export-bill-would-make-attack-on-taiwan-inevitable%2F</link>
       <guid isPermaLink="false">https://techcrunch.com/?p=3203733</guid>
       <pubDate>Sun, 27 Dec 2026 22:15:00 +0000</pubDate>
       <category>Tech &amp; AI</category>
@@ -163,7 +163,7 @@
     </item>
     <item>
       <title>[TechCrunch AI] Google says it’s adding guardrails to prevent Gemini from weakening cryptography</title>
-      <link>https://techcrunch.com/2026/12/27/google-says-its-adding-guardrails-to-prevent-gemini-from-weakening-cryptography/</link>
+      <link>https://holli-news-bot.streamlit.app/?read=https%3A%2F%2Ftechcrunch.com%2F2026%2F12%2F27%2Fgoogle-says-its-adding-guardrails-to-prevent-gemini-from-weakening-cryptography%2F</link>
       <guid isPermaLink="false">https://techcrunch.com/?p=3203724</guid>
       <pubDate>Sun, 27 Dec 2026 19:32:22 +0000</pubDate>
       <category>Tech &amp; AI</category>
@@ -172,7 +172,7 @@
     </item>
     <item>
       <title>[TechCrunch AI] Asia-Pacific ends 2026 on high cyber alert</title>
-      <link>https://techcrunch.com/2026/12/27/asia-pacific-ends-2026-on-high-cyber-alert/</link>
+      <link>https://holli-news-bot.streamlit.app/?read=https%3A%2F%2Ftechcrunch.com%2F2026%2F12%2F27%2Fasia-pacific-ends-2026-on-high-cyber-alert%2F</link>
       <guid isPermaLink="false">https://techcrunch.com/?p=3203711</guid>
       <pubDate>Sun, 27 Dec 2026 17:00:00 +0000</pubDate>
       <category>Tech &amp; AI</category>
@@ -181,7 +181,7 @@
     </item>
     <item>
       <title>[Hacker News] Nvidia's AI chips use 6–9% of world EUV capacity, up from 1% in 2023</title>
-      <link>https://epoch.ai/data-insights/nvidia-euv-capacity-share</link>
+      <link>https://holli-news-bot.streamlit.app/?read=https%3A%2F%2Fepoch.ai%2Fdata-insights%2Fnvidia-euv-capacity-share</link>
       <guid isPermaLink="false">https://epoch.ai/data-insights/nvidia-euv-capacity-share</guid>
       <pubDate>Sun, 27 Dec 2026 13:29:24 +0000</pubDate>
       <category>Tech &amp; AI</category>
@@ -190,7 +190,7 @@
     </item>
     <item>
       <title>[Hacker News] New stool test detects 90% of colorectal cancer cases</title>
-      <link>https://www.sciencedaily.com/releases/2026/12/261220230524.htm</link>
+      <link>https://holli-news-bot.streamlit.app/?read=https%3A%2F%2Fwww.sciencedaily.com%2Freleases%2F2026%2F12%2F261220230524.htm</link>
       <guid isPermaLink="false">https://www.sciencedaily.com/releases/2026/12/261220230524.htm</guid>
       <pubDate>Sun, 27 Dec 2026 18:46:34 +0000</pubDate>
       <category>Tech &amp; AI</category>

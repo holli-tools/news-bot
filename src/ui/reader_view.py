@@ -8,6 +8,7 @@ from __future__ import annotations
 import base64
 import email.utils
 import hashlib
+import html
 import ipaddress
 import logging
 import urllib.parse
@@ -95,8 +96,50 @@ def _apply_reader_styles() -> None:
                 font-family: var(--nb-font-display, Georgia, serif) !important;
                 font-size: clamp(1.5rem, 4.5vw, 2.15rem) !important;
                 line-height: 1.2 !important;
-                margin-top: 0.65rem !important;
+                margin-top: 0.35rem !important;
                 margin-bottom: 0.25rem !important;
+            }
+            .nb-reader-notice {
+                display: flex;
+                align-items: flex-start;
+                gap: 0.5rem;
+                padding: 0.55rem 0.85rem;
+                margin: 0.25rem 0 0.55rem 0;
+                border-radius: 0.5rem;
+                font-size: 0.94rem;
+                line-height: 1.42;
+                font-weight: 500;
+                overflow-wrap: anywhere;
+            }
+            .nb-reader-notice-icon {
+                flex: 0 0 auto;
+                line-height: 1.4;
+            }
+            .nb-reader-notice-warning {
+                background-color: #fffbeb;
+                border: 1px solid #fcd34d;
+                border-left: 4px solid #d97706;
+                color: #92400e;
+            }
+            .nb-reader-notice-info {
+                background-color: #eff6ff;
+                border: 1px solid #bfdbfe;
+                border-left: 4px solid #2563eb;
+                color: #1e3a8a;
+            }
+            @media (prefers-color-scheme: dark) {
+                .nb-reader-notice-warning {
+                    background-color: rgba(120, 53, 15, 0.38);
+                    border-color: rgba(251, 191, 36, 0.42);
+                    border-left-color: #fbbf24;
+                    color: #fef3c7;
+                }
+                .nb-reader-notice-info {
+                    background-color: rgba(30, 58, 138, 0.38);
+                    border-color: rgba(96, 165, 250, 0.42);
+                    border-left-color: #60a5fa;
+                    color: #dbeafe;
+                }
             }
             @media only screen and (max-width: 600px) {
                 .block-container {
@@ -181,6 +224,23 @@ def _format_meta_line(article: ReaderArticle) -> str:
     return " · ".join(parts)
 
 
+def _render_reader_notice(notice: str, *, is_fallback: bool) -> None:
+    """Renders a compact, clearly legible notice box directly above the article title."""
+    clean_notice = str(notice or "").strip()
+    if not clean_notice:
+        return
+    icon = "⚠️" if is_fallback else "ℹ️"
+    variant = "nb-reader-notice-warning" if is_fallback else "nb-reader-notice-info"
+    escaped = html.escape(clean_notice)
+    st.markdown(
+        f'<div class="nb-reader-notice {variant}" role="status">'
+        f'<span class="nb-reader-notice-icon">{icon}</span>'
+        f"<span>{escaped}</span>"
+        f"</div>",
+        unsafe_allow_html=True,
+    )
+
+
 def _render_invalid_url_state(clean_url: str, reason: str) -> None:
     """Shows a clear error message and an external link button when the URL is safely linkable."""
     if _can_offer_external_link(clean_url):
@@ -197,8 +257,6 @@ def _render_invalid_url_state(clean_url: str, reason: str) -> None:
         )
     else:
         st.error(f"Ungültige Artikel-URL ({reason}).")
-    if st.button("← Alle News", key="btn_reader_invalid_back", width="stretch"):
-        _exit_reader_mode()
 
 
 def _render_lead_image(article: ReaderArticle) -> None:
@@ -225,8 +283,6 @@ def render_reader_page(target_url: str, is_admin: bool) -> None:
     rsig = str(st.query_params.get("rsig") or "").strip()
     if not is_reader_request_authorized(target_url, rsig, is_admin):
         st.error("Zugriff verweigert: Ungültiger oder fehlender Lesemodus-Link.")
-        if st.button("← Alle News", key="btn_reader_unauth_back", width="stretch"):
-            _exit_reader_mode()
         return
 
     clean_url = unwrap_and_clean_url(str(target_url or "").strip())
@@ -244,23 +300,20 @@ def render_reader_page(target_url: str, is_admin: bool) -> None:
     article = ReaderArticle(**article_dict)
     display_url = article.final_url if article.final_url.startswith(("http://", "https://")) else clean_url
 
-    # Top bar: prominent original link first, compact actions directly below
-    st.link_button("🔗 Originalartikel öffnen", display_url, type="primary", width="stretch")
-    col_back, col_refresh = st.columns(2)
-    with col_back:
-        if st.button("← Alle News", key="btn_reader_back", width="stretch"):
-            _exit_reader_mode()
+    # Top bar: prominent original link alongside compact reload button
+    col_orig, col_refresh = st.columns([5, 2])
+    with col_orig:
+        st.link_button("🔗 Originalartikel öffnen", display_url, type="primary", width="stretch")
     with col_refresh:
         if st.button("🔄 Neu laden", key="btn_reader_refresh", width="stretch"):
             st.session_state[nonce_key] = refresh_nonce + 1
             st.rerun()
 
+    if article.notice:
+        _render_reader_notice(article.notice, is_fallback=article.is_fallback)
+
     st.title(article.title, anchor=False)
     st.caption(_format_meta_line(article))
-
-    if article.notice:
-        icon = "⚠️" if article.is_fallback else "ℹ️"
-        st.caption(f"{icon} {article.notice}")
 
     _render_lead_image(article)
     st.divider()

@@ -139,15 +139,20 @@ class TestRssGenerator(unittest.TestCase):
         }
 
         with tempfile.TemporaryDirectory() as tmp_dir:
+            from unittest.mock import patch
+
             test_target = Path(tmp_dir) / "briefing.xml"
-            res = export_briefing_rss(
-                md,
-                base_url="https://test-app.com",
-                news_data=news_data,
-                target_file=test_target,
-            )
+            with patch.dict("os.environ", {"APP_PASSWORD": "super_secret_pw"}, clear=False):
+                res = export_briefing_rss(
+                    md,
+                    base_url="https://test-app.com",
+                    news_data=news_data,
+                    target_file=test_target,
+                )
             self.assertEqual(res["item_count"], 2)
             self.assertTrue(test_target.exists())
+            self.assertNotIn("auth=", res["xml_preview"])
+            self.assertNotIn("rsig=", res["xml_preview"])
 
             root = ET.fromstring(res["xml_preview"])
             channel = root.find("channel")
@@ -157,7 +162,11 @@ class TestRssGenerator(unittest.TestCase):
 
             item1 = items[0]
             self.assertEqual(item1.find("title").text, "[Tech News Daily] Neues KI-Modell")
-            self.assertEqual(item1.find("link").text, "https://example.com/ai")
+            self.assertEqual(
+                item1.find("link").text,
+                "https://test-app.com/?read=https%3A%2F%2Fexample.com%2Fai",
+            )
+            self.assertEqual(item1.find("guid").text, "https://example.com/ai")
             self.assertEqual(item1.find("category").text, "Tech & AI")
             self.assertEqual(item1.find("source").text, "Tech News Daily")
             self.assertEqual(item1.find("source").get("url"), "https://example.com/rss")
@@ -165,9 +174,24 @@ class TestRssGenerator(unittest.TestCase):
 
             item2 = items[1]
             self.assertEqual(item2.find("title").text, "Hardware Innovation")
-            self.assertEqual(item2.find("link").text, "https://example.com/hardware")
+            self.assertEqual(
+                item2.find("link").text,
+                "https://test-app.com/?read=https%3A%2F%2Fexample.com%2Fhardware",
+            )
+            self.assertEqual(item2.find("guid").text, "https://example.com/hardware")
             self.assertEqual(item2.find("category").text, "Tech & AI")
             self.assertEqual(item2.find("source").text, "KI-Briefing")
+
+            # Opt-out preserves direct external URLs
+            raw_res = export_briefing_rss(
+                md,
+                base_url="https://test-app.com",
+                news_data=news_data,
+                target_file=test_target,
+                use_reader_links=False,
+            )
+            raw_items = ET.fromstring(raw_res["xml_preview"]).find("channel").findall("item")
+            self.assertEqual(raw_items[0].find("link").text, "https://example.com/ai")
 
     def test_export_briefing_rss_fallback_when_no_links(self):
         import tempfile
