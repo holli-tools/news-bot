@@ -5,17 +5,17 @@
     <link>https://holli-news-bot.streamlit.app/?category=Fun&amp;feed=Witz+des+Tages</link>
     <description>RSS-Feed für die Quelle 'Witz des Tages' (Kategorie: Fun).</description>
     <language>de</language>
-    <lastBuildDate>Sun, 27 Dec 2026 06:01:13 GMT</lastBuildDate>
+    <lastBuildDate>Mon, 28 Dec 2026 06:01:18 GMT</lastBuildDate>
     <generator>News Bot RSS Engine</generator>
     <atom:link href="https://cdn.jsdelivr.net/gh/hschenke/news-bot@main/static/rss/feeds/fun-witz-des-tages.xml" rel="self" type="application/rss+xml" />
     <item>
-      <title>Michael Ballack, Ruud van Niestelrooy und</title>
-      <link>https://www.hahaha.de/witze/sport/fussball/13634/michael-ballack-ruud-van-niestelrooy-und.html</link>
-      <guid isPermaLink="false">https://www.hahaha.de/witze/sport/fussball/13634/michael-ballack-ruud-van-niestelrooy-und.html</guid>
-      <pubDate>Sun, 27 Dec 2026 00:00:00 GMT</pubDate>
+      <title>Ein Trabbi bleibt auf der Autobahn stehen.</title>
+      <link>https://www.hahaha.de/witze/auto/trabbi/13179/ein-trabbi-bleibt-auf-der-autobahn-stehen.html</link>
+      <guid isPermaLink="false">https://www.hahaha.de/witze/auto/trabbi/13179/ein-trabbi-bleibt-auf-der-autobahn-stehen.html</guid>
+      <pubDate>Mon, 28 Dec 2026 00:00:00 GMT</pubDate>
       <category>Fun</category>
       <source url="https://www.hahaha.de/witze/witzdestages.xml">Witz des Tages</source>
-      <description><![CDATA[Michael Ballack, Ruud van Niestelrooy und Thierry Henry sitzen vor dem Kreissaal. Der Doktor kommt raus und sagt: "Ich habe eine gute und eine schlechte Nachricht. Die Gute: Sie sind alle drei glückliche Väter. Die Schlechte ist: Wir haben leider die Babys vertauscht." Michael Ballack rennt los und greift sich das schwarze Baby. Daraufhin meint Henry: "Michael, meinst du nicht, dass das eher mein Kind ist?" Ballack: "Ist mir egal, Hauptsache nicht den Holländer!"]]></description>
+      <description><![CDATA[Ein Trabbi bleibt auf der Autobahn stehen. Ein freudlicher Porschefahrer hält an und schleppt ihn ab. Als ein Ferrari an den beiden vorbeizieht, denkt sich der Porschefahrer: "Den hol' ich ein!" Der Trabbifahrer bekommt bei 200 km/h Angst, blinkt und hupt heftig. Bei der nächsten Tankstelle sieht der Tankwart das und sagt zu seinem Kunden: "Haben Sie das gesehen? Vorne ein Ferrari mit 240, dahinter ein Porsche mit 240, dann ein Trabbi, der hupt und blinkt und die lassen ihn nicht vorbei!"]]></description>
     </item>
   </channel>
 </rss>
