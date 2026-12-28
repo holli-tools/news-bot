@@ -488,29 +488,82 @@ def _match_category_name(raw_title: str, available_categories: list[str]) -> str
     return None
 
 
+def _normalize_match_title(title: str) -> str:
+    """Normalisiert einen Artikeltitel für den Fallback-Abgleich mit Original-URLs."""
+    return re.sub(r"\W+", "", (title or "").lower())
+
+
+def _build_known_titles_map(
+    categorized_news: dict[str, list[dict[str, Any]]],
+) -> dict[str, str]:
+    """Erstellt eine eindeutige Zuordnung von normalisierten Artikeltiteln zur Original-URL."""
+    raw_map: dict[str, str | None] = {}
+    for items in categorized_news.values():
+        for item in items:
+            norm_title = _normalize_match_title(str(item.get("title") or ""))
+            link = str(item.get("link") or "").strip()
+            if len(norm_title) < 15 or not link:
+                continue
+            if norm_title not in raw_map:
+                raw_map[norm_title] = link
+            elif raw_map[norm_title] != link:
+                raw_map[norm_title] = None
+    return {k: v for k, v in raw_map.items() if v is not None}
+
+
+def _strip_llm_meta_notes(text: str) -> str:
+    """Entfernt halluzinierte LLM-Meta-Hinweise zu Links oder Domains."""
+    return re.sub(
+        r"[ \t]*\*?\(Hinweis:\s*[^)\n]*(?:Link|Domain|URL)[^)\n]*\)\*?",
+        "",
+        text,
+        flags=re.IGNORECASE,
+    )
+
+
 def _sanitize_briefing_urls(
     text: str,
     known_urls_map: dict[str, str] | None = None,
+    known_titles_map: dict[str, str] | None = None,
 ) -> str:
     """
     Bereinigt alle Markdown-Links in einem Text:
     - Entfernt störende Bindestriche (-) oder Satzzeichen am Ende der URLs.
-    - Gleicht die URL gegen bekannte Original-URLs aus den Feeds ab, falls vorhanden.
+    - Gleicht die URL gegen bekannte Original-URLs (exakt, Pfad oder Titel) ab.
     """
     from src.filters import sanitize_markdown_url
+
+    path_to_url: dict[str, str | None] = {}
+    if known_urls_map:
+        for orig_url in set(known_urls_map.values()):
+            path = urllib.parse.urlsplit(orig_url).path.rstrip("/").lower()
+            if len(path) < 16:
+                continue
+            if path not in path_to_url:
+                path_to_url[path] = orig_url
+            elif path_to_url[path] != orig_url:
+                path_to_url[path] = None
 
     def _replace_link(match: re.Match) -> str:
         title = match.group(1)
         raw_url = match.group(2)
         cleaned_url = sanitize_markdown_url(raw_url)
+        canonical: str | None = None
         if known_urls_map:
             canonical = (
                 known_urls_map.get(cleaned_url)
                 or known_urls_map.get(cleaned_url.rstrip("/"))
                 or known_urls_map.get(cleaned_url.rstrip("-/"))
             )
-            if canonical:
-                cleaned_url = canonical
+            if not canonical:
+                path = urllib.parse.urlsplit(cleaned_url).path.rstrip("/").lower()
+                canonical = path_to_url.get(path)
+        if not canonical and known_titles_map:
+            norm_title = _normalize_match_title(title)
+            if len(norm_title) >= 15:
+                canonical = known_titles_map.get(norm_title)
+        if canonical:
+            cleaned_url = canonical
         return f"[{title}]({cleaned_url})"
 
     return re.sub(r"\[([^\]]+)\]\((https?://[^\s\)]+)\)", _replace_link, text)
@@ -521,12 +574,14 @@ def _clean_and_enhance_briefing(
     category_links: dict[str, str],
     max_items_per_category: int = 5,
     known_urls_map: dict[str, str] | None = None,
+    known_titles_map: dict[str, str] | None = None,
 ) -> str:
     """
     Bereinigt das KI-Briefing:
     - Entfernt jegliches Executive Summary oder einleitende Vorab-Zusammenfassungen
     - Entfernt jegliche Infoboxen oder Kompakt-Zusammenfassungs-Boxen (> 💡 Kompakt: etc.)
     - Entfernt das Wort 'TL;DR:' vor den Einträgen
+    - Entfernt halluzinierte LLM-Meta-Hinweise zu Links/Domains
     - Bereinigt alle Markdown-Links (entfernt nachgestellte Bindestriche/Satzzeichen und gleicht mit Original-URLs ab)
     - Platziert direkt unter jeder Kategorie die Quicklinks-Zeile zur Streamlit-App & Feeds
     - Begrenzt die Artikelanzahl pro Kategorie strikt auf maximal TOP 5
@@ -534,7 +589,8 @@ def _clean_and_enhance_briefing(
     """
     text = _strip_executive_summaries(text)
     text = _strip_tldr_markers(text)
-    text = _sanitize_briefing_urls(text, known_urls_map)
+    text = _strip_llm_meta_notes(text)
+    text = _sanitize_briefing_urls(text, known_urls_map, known_titles_map=known_titles_map)
 
     lines = text.split("\n")
     processed_lines: list[str] = []
@@ -790,6 +846,7 @@ def generate_news_briefing(
         raw_text,
         category_links,
         known_urls_map=known_urls_map,
+        known_titles_map=_build_known_titles_map(categorized_news),
     )
     res = BriefingResult(
         markdown=cleaned_result,

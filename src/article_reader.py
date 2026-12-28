@@ -387,6 +387,22 @@ def _build_offline_cache_article(offline_art: OfflineArticle, clean_url: str) ->
     )
 
 
+_BOT_GATE_CONTENT_MARKERS: tuple[str, ...] = (
+    "javascript is disabled",
+    "verify that you're not a robot",
+    "verify that you are not a robot",
+    "enable javascript and then reload",
+)
+
+
+def _is_extracted_bot_gate(title: str, content_md: str) -> bool:
+    """Detects short extracted content that is actually a JS/robot verification gate."""
+    if len(content_md.strip()) >= 400:
+        return False
+    combined = f"{title}\n{content_md}".lower()
+    return any(marker in combined for marker in _BOT_GATE_CONTENT_MARKERS)
+
+
 def _build_fallback_article(
     clean_url: str,
     rss_art: Article | None,
@@ -394,15 +410,9 @@ def _build_fallback_article(
 ) -> ReaderArticle:
     """Builds a graceful fallback ReaderArticle when live scraping is blocked or fails."""
     if fetch_res.blocked_reason == "bot_challenge":
-        notice = (
-            "Diese Seite nutzt Bot- oder Captcha-Schutz und konnte nicht direkt abgerufen werden. "
-            "Nutze den Button 'Originalartikel öffnen' ganz oben."
-        )
+        notice = "Bot-/Captcha-Schutz – Feed-Vorschau (Volltext oben über 'Originalartikel öffnen')."
     else:
-        notice = (
-            "Die Zielseite konnte aktuell nicht geladen werden. "
-            "Nutze den Button 'Originalartikel öffnen' ganz oben."
-        )
+        notice = "Seite nicht direkt ladbar – Feed-Vorschau (oben über 'Originalartikel öffnen')."
     title = rss_art.title if rss_art else (_domain_label(clean_url) or "Artikel")
     summary = clean_html_text(rss_art.summary) if rss_art else ""
     body = summary if summary else "Kein Vorschautext verfügbar."
@@ -453,6 +463,22 @@ def load_reader_article(url: str, force_refresh: bool = False) -> ReaderArticle:
         return _build_fallback_article(clean_url, rss_art, fetch_res)
 
     content_md, extractor_name, meta = extract_article_content(fetch_res.html, fetch_res.final_url)
+    extracted_title = meta.get("title", "")
+    if _is_extracted_bot_gate(extracted_title, content_md):
+        return _build_fallback_article(
+            clean_url,
+            rss_art,
+            FetchResult(
+                ok=False,
+                url=clean_url,
+                final_url=fetch_res.final_url,
+                status_code=fetch_res.status_code,
+                html="",
+                fetcher=fetch_res.fetcher,
+                blocked_reason="bot_challenge",
+                error="bot_gate_content",
+            ),
+        )
     is_fallback = False
     notice = ""
 
@@ -464,12 +490,9 @@ def load_reader_article(url: str, force_refresh: bool = False) -> ReaderArticle:
         content_md = next((p.strip() for p in fallback_parts if p and p.strip()), "") or "Kein lesbarer Text erkannt."
         extractor_name = "meta-fallback"
         is_fallback = True
-        notice = "Es konnte nur ein kurzer Auszug erkannt werden. Nutze 'Originalartikel öffnen' für die volle Ansicht."
+        notice = "Nur kurzer Auszug erkannt – Volltext oben über 'Originalartikel öffnen'."
     elif _detect_paywall_or_truncated(fetch_res.html, len(content_md)):
-        notice = (
-            "Hinweis: Dieser Artikel ist möglicherweise gekürzt oder hinter einer Paywall. "
-            "Über 'Originalartikel öffnen' kannst du ihn direkt im Browser lesen."
-        )
+        notice = "Möglicherweise gekürzt oder Paywall – Volltext oben über 'Originalartikel öffnen'."
 
     title = (
         meta.get("title")

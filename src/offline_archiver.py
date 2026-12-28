@@ -365,15 +365,18 @@ def is_bot_challenge_response(
             return True
         if "cf-mitigated" in low_headers:
             return True
+        if low_headers.get("x-amzn-waf-action") in ("challenge", "captcha"):
+            return True
     if not raw_html:
         return False
-    low_body = raw_html[:4000].lower()
+    low_body = raw_html[:16000].lower()
     challenge_indicators = (
         "ich bin kein roboter",
         "please enable js and disable any ad blocker",
         "challenges.cloudflare.com",
         "captcha-delivery.com",
         "edge.sdk.awswaf.com",
+        "captcha.awswaf.com",
         "just a moment...",
         "<title>kicker.de</title>",
         "wir überprüfen schnell, dass du kein roboter",
@@ -381,6 +384,13 @@ def is_bot_challenge_response(
         "attention required! | cloudflare",
         "waf protection",
         "bot detection",
+        "verify that you're not a robot",
+        "verify that you are not a robot",
+        "verify you are human",
+        "enable javascript and then reload the page",
+        "human verification",
+        "checking your browser before accessing",
+        "ddos-guard",
     )
     return any(marker in low_body for marker in challenge_indicators)
 

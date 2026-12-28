@@ -76,6 +76,36 @@ class TestUrlSanitizationAndArticleLayout(unittest.TestCase):
         self.assertIn("https://www.all-ai.de/news/news26top/chatgpt-abos-switch-sperre", result)
         self.assertNotIn("chatgpt-abos-switch-sperre-", result)
 
+    def test_sanitize_briefing_urls_recovers_hallucinated_domain_and_strips_meta_note(self) -> None:
+        """Restores original feed URLs when an LLM mutates the domain and strips hallucinated meta-notes."""
+        orig_url = (
+            "https://www.tag24.de/sport/fussball/verein/bayer-04-leverkusen/"
+            "meister-ansage-aus-leverkusen-hier-sieht-ibrahim-maza-die-werkself-gegenueber-bayern-im-vorteil-3560244"
+        )
+        bad_url = orig_url.replace("www.tag24.de", "www.tages24.de")
+        title = "Meister-Ansage aus Leverkusen: Hier sieht Ibrahim Maza die Werkself gegenüber Bayern im Vorteil"
+
+        # 1. Recovery via unique URL path
+        md_path = f"## Fußball\n\n- **[{title}]({bad_url})**: Kurzer Text. *(Hinweis: Ursprünglicher Link-Domain-Abgleich)*\n"
+        cleaned_path = _clean_and_enhance_briefing(
+            md_path,
+            category_links={},
+            known_urls_map={orig_url: orig_url},
+        )
+        self.assertIn(orig_url, cleaned_path)
+        self.assertNotIn("tages24.de", cleaned_path)
+        self.assertNotIn("Link-Domain-Abgleich", cleaned_path)
+
+        # 2. Recovery via unique normalized title
+        md_title = f"## Fußball\n\n- **[{title}](https://www.broken-domain.invalid/x)**: Kurzer Text.\n"
+        cleaned_title = _sanitize_briefing_urls(
+            md_title,
+            known_urls_map={},
+            known_titles_map={"meisteransageausleverkusenhiersiehtibrahimmazadiewerkselfgegenüberbayernimvorteil": orig_url},
+        )
+        self.assertIn(orig_url, cleaned_title)
+        self.assertNotIn("broken-domain.invalid", cleaned_title)
+
     def test_email_html_generation_has_no_trailing_hyphens_in_links(self) -> None:
         """Prüft, dass die erzeugte HTML-E-Mail keine Links mit nachgestelltem Bindestrich enthält."""
         import html

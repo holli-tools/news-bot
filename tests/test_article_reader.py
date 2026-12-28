@@ -136,6 +136,19 @@ class TestReaderSSRFProtection(unittest.TestCase):
         self.assertIn("127.0.0.1", final_url)
         self.assertEqual(err, "unsafe_ip")
 
+    def test_validate_reader_url_distinguishes_dns_error_from_unsafe_ip(self) -> None:
+        import socket
+
+        with patch("src.reader_fetcher.is_safe_external_url", return_value=False), \
+             patch("src.reader_fetcher.socket.getaddrinfo", side_effect=socket.gaierror("NXDOMAIN")):
+            ok, reason = validate_reader_url("https://www.tages24.de/sport/test")
+        self.assertFalse(ok)
+        self.assertEqual(reason, "dns_error")
+
+        ok_ip, reason_ip = validate_reader_url("http://127.0.0.1/secret")
+        self.assertFalse(ok_ip)
+        self.assertEqual(reason_ip, "unsafe_ip")
+
 
 class TestReaderExtraction(unittest.TestCase):
     def test_sanitize_reader_markdown_strips_scripts_and_js_links(self) -> None:
@@ -222,6 +235,40 @@ class TestReaderExtraction(unittest.TestCase):
         self.assertEqual(art.title, "Fallback Titel")
         self.assertIn("RSS-Teaser", art.content_markdown)
         self.assertIn("Originalartikel öffnen", art.notice)
+
+    def test_load_reader_article_detects_extracted_js_bot_gate(self) -> None:
+        rss_item = Article(
+            title="Transfermarkt Artikel",
+            link="https://www.transfermarkt.de/news/1",
+            summary="Echte RSS-Zusammenfassung des Artikels.",
+            source="Transfermarkt",
+        )
+        ok_fetch = FetchResult(
+            ok=True,
+            url="https://www.transfermarkt.de/news/1",
+            final_url="https://www.transfermarkt.de/news/1",
+            status_code=200,
+            html="<html><title>JavaScript is disabled</title><body><p>JavaScript is disabled In order to continue, we need to verify that you're not a robot.</p></body></html>",
+            fetcher="curl_cffi:chrome",
+        )
+        with patch("src.article_reader.validate_reader_url", return_value=(True, "")), \
+             patch("src.article_reader._lookup_db_context", return_value=(None, rss_item)), \
+             patch("src.article_reader.fetch_article_html", return_value=ok_fetch), \
+             patch(
+                 "src.article_reader.extract_article_content",
+                 return_value=(
+                     "JavaScript is disabled In order to continue, we need to verify that you're not a robot.",
+                     "trafilatura",
+                     {"title": "JavaScript is disabled"},
+                 ),
+             ):
+            art = load_reader_article("https://www.transfermarkt.de/news/1")
+
+        self.assertTrue(art.is_fallback)
+        self.assertEqual(art.extractor_used, "rss-fallback")
+        self.assertEqual(art.title, "Transfermarkt Artikel")
+        self.assertIn("Echte RSS-Zusammenfassung", art.content_markdown)
+        self.assertIn("Bot-/Captcha-Schutz", art.notice)
 
 
 class TestEmailReaderRewriting(unittest.TestCase):
@@ -315,6 +362,74 @@ class TestReaderViewAppTest(unittest.TestCase):
         self.assertFalse(at.exception)
         self.assertTrue(any("Zugriff verweigert" in e.value for e in at.error))
         mock_load.assert_not_called()
+
+    def test_dns_error_offers_original_link_but_loopback_does_not(self) -> None:
+        from src.ui.reader_view import _can_offer_external_link
+
+        pw = "test_secret_password"
+        ro_token = generate_readonly_auth_token(pw)
+
+        bad_domain = "https://www.tages24.de/sport/test-article"
+        self.assertTrue(_can_offer_external_link(bad_domain))
+        self.assertFalse(_can_offer_external_link("http://127.0.0.1/secret"))
+        self.assertFalse(_can_offer_external_link("http://localhost:8501/"))
+
+        with patch.dict("os.environ", {"APP_PASSWORD": pw}, clear=False), \
+             patch("src.ui.reader_view.validate_reader_url", return_value=(False, "dns_error")):
+            at = AppTest.from_file(APP_PATH, default_timeout=30)
+            at.query_params["read"] = bad_domain
+            at.query_params["auth"] = ro_token
+            at.query_params["rsig"] = generate_reader_url_signature(bad_domain, pw)
+            at.run()
+
+        self.assertFalse(at.exception)
+        self.assertTrue(any("DNS-Fehler" in e.value for e in at.error))
+        link_buttons = at.get("link_button")
+        self.assertEqual(len(link_buttons), 1)
+
+        with patch.dict("os.environ", {"APP_PASSWORD": pw}, clear=False), \
+             patch("src.ui.reader_view.validate_reader_url", return_value=(False, "unsafe_ip")):
+            at_ip = AppTest.from_file(APP_PATH, default_timeout=30)
+            at_ip.query_params["read"] = "http://127.0.0.1/secret"
+            at_ip.query_params["auth"] = ro_token
+            at_ip.query_params["rsig"] = generate_reader_url_signature("http://127.0.0.1/secret", pw)
+            at_ip.run()
+
+        self.assertFalse(at_ip.exception)
+        self.assertEqual(len(at_ip.get("link_button")), 0)
+
+    def test_reader_notice_renders_as_compact_caption(self) -> None:
+        target = "https://example.com/gated-article"
+        pw = "test_secret_password"
+        ro_token = generate_readonly_auth_token(pw)
+        rsig = generate_reader_url_signature(target, pw)
+        fallback_art = ReaderArticle(
+            url=target,
+            final_url=target,
+            title="Gated Artikel",
+            content_markdown="Feed-Vorschau Text.",
+            published="Sun, 27 Dec 2026 19:30:01 +0100",
+            site_name="transfermarkt.de",
+            extractor_used="rss-fallback",
+            fetcher_used="curl_cffi:chrome",
+            is_fallback=True,
+            notice="Bot-/Captcha-Schutz – Feed-Vorschau (Volltext oben über 'Originalartikel öffnen').",
+        )
+
+        with patch.dict("os.environ", {"APP_PASSWORD": pw}, clear=False), \
+             patch("src.ui.reader_view.validate_reader_url", return_value=(True, "")), \
+             patch("src.ui.reader_view.load_reader_article", return_value=fallback_art):
+            at = AppTest.from_file(APP_PATH, default_timeout=30)
+            at.query_params["read"] = target
+            at.query_params["auth"] = ro_token
+            at.query_params["rsig"] = rsig
+            at.run()
+
+        self.assertFalse(at.exception)
+        self.assertEqual(len(at.warning), 0)
+        self.assertEqual(len(at.info), 0)
+        self.assertTrue(any("Bot-/Captcha-Schutz" in c.value for c in at.caption))
+        self.assertTrue(any("27.12.2026, 19:30" in c.value for c in at.caption))
 
 
 if __name__ == "__main__":

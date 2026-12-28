@@ -6,8 +6,10 @@ enforcing strict URL validation, manual safe redirects, timeouts, and byte limit
 
 from __future__ import annotations
 
+import ipaddress
 import logging
 import re
+import socket
 import urllib.parse
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -81,6 +83,15 @@ def validate_reader_url(url: str) -> tuple[bool, str]:
         return False, "blocked_host"
 
     if not is_safe_external_url(raw):
+        try:
+            ipaddress.ip_address(hostname)
+            return False, "unsafe_ip"
+        except ValueError:
+            pass
+        try:
+            socket.getaddrinfo(hostname, None)
+        except socket.gaierror:
+            return False, "dns_error"
         return False, "unsafe_ip"
     return True, ""
 

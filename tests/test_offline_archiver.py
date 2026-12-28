@@ -527,6 +527,13 @@ class TestOfflineArchiverFeature(unittest.TestCase):
         self.assertTrue(is_bot_challenge_response(200, "<html><title>Ich bin kein Roboter</title></html>"))
         self.assertTrue(is_bot_challenge_response(200, "<p id='cmsg'>Please enable JS and disable any ad blocker</p>"))
         self.assertTrue(is_bot_challenge_response(200, "", {"x-datadome": "protected"}))
+        self.assertTrue(is_bot_challenge_response(202, "", {"x-amzn-waf-action": "challenge"}))
+        self.assertTrue(
+            is_bot_challenge_response(
+                200,
+                (" " * 5000) + "<p>JavaScript is disabled. In order to continue, we need to verify that you're not a robot.</p>",
+            )
+        )
         self.assertFalse(is_bot_challenge_response(200, "<html><body><article><p>Normaler Artikeltext</p></article></body></html>"))
 
         # Real Estate enrichment (ImmoScout24)

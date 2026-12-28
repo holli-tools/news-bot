@@ -6,9 +6,13 @@ Renders extracted article content cleanly with a prominent top link to the origi
 from __future__ import annotations
 
 import base64
+import email.utils
 import hashlib
+import ipaddress
 import logging
+import urllib.parse
 from dataclasses import asdict
+from datetime import datetime
 from typing import Any
 
 import streamlit as st
@@ -127,13 +131,74 @@ def _render_reader_sidebar(is_admin: bool) -> None:
     render_sidebar_auth(is_admin)
 
 
+def _can_offer_external_link(url: str) -> bool:
+    """Returns True only for safe external http(s) URLs that can be linked for the user."""
+    try:
+        parsed = urllib.parse.urlparse(str(url or "").strip())
+    except ValueError:
+        return False
+    if parsed.scheme.lower() not in ("http", "https") or parsed.username or parsed.password:
+        return False
+    hostname = (parsed.hostname or "").strip().lower()
+    if not hostname or hostname == "localhost" or hostname.endswith((".local", ".internal", ".localhost")):
+        return False
+    try:
+        ip_obj = ipaddress.ip_address(hostname)
+        return not (
+            ip_obj.is_private
+            or ip_obj.is_loopback
+            or ip_obj.is_link_local
+            or ip_obj.is_multicast
+            or ip_obj.is_reserved
+            or ip_obj.is_unspecified
+        )
+    except ValueError:
+        return True
+
+
+def _format_published_date(raw: str) -> str:
+    """Formats RFC-822 or ISO-8601 timestamps into a compact German date string."""
+    cleaned = str(raw or "").strip()
+    if not cleaned:
+        return ""
+    for parser in (email.utils.parsedate_to_datetime, datetime.fromisoformat):
+        try:
+            dt = parser(cleaned)
+            if dt is not None:
+                return dt.strftime("%d.%m.%Y, %H:%M")
+        except (TypeError, ValueError):
+            continue
+    return cleaned
+
+
 def _format_meta_line(article: ReaderArticle) -> str:
     """Formats a single compact inline metadata caption for the reader header."""
-    parts = [p.strip() for p in (article.site_name, article.author, article.published) if p and p.strip()]
+    published = _format_published_date(article.published)
+    parts = [p.strip() for p in (article.site_name, article.author, published) if p and p.strip()]
     parts.append(f"~{article.reading_time_minutes} Min. Lesezeit")
     if article.extractor_used:
         parts.append(f"Extractor: {article.extractor_used}")
     return " · ".join(parts)
+
+
+def _render_invalid_url_state(clean_url: str, reason: str) -> None:
+    """Shows a clear error message and an external link button when the URL is safely linkable."""
+    if _can_offer_external_link(clean_url):
+        st.link_button("🔗 Originalartikel öffnen", clean_url, type="primary", width="stretch")
+    if reason == "dns_error":
+        st.error(
+            "Die Domain dieser Artikel-URL konnte nicht aufgelöst werden (DNS-Fehler). "
+            "Nutze oben 'Originalartikel öffnen'."
+        )
+    elif reason == "unsafe_ip":
+        st.error(
+            "Diese Artikel-URL konnte vom Server nicht abgerufen werden (Sicherheitsprüfung / DNS). "
+            "Nutze oben 'Originalartikel öffnen'."
+        )
+    else:
+        st.error(f"Ungültige Artikel-URL ({reason}).")
+    if st.button("← Alle News", key="btn_reader_invalid_back", width="stretch"):
+        _exit_reader_mode()
 
 
 def _render_lead_image(article: ReaderArticle) -> None:
@@ -167,9 +232,7 @@ def render_reader_page(target_url: str, is_admin: bool) -> None:
     clean_url = unwrap_and_clean_url(str(target_url or "").strip())
     is_valid, reason = validate_reader_url(clean_url)
     if not is_valid:
-        st.error(f"Ungültige Artikel-URL ({reason}).")
-        if st.button("← Alle News", key="btn_reader_invalid_back", width="stretch"):
-            _exit_reader_mode()
+        _render_invalid_url_state(clean_url, reason)
         return
 
     url_hash = hashlib.sha256(clean_url.encode("utf-8")).hexdigest()[:12]
@@ -196,10 +259,8 @@ def render_reader_page(target_url: str, is_admin: bool) -> None:
     st.caption(_format_meta_line(article))
 
     if article.notice:
-        if article.is_fallback:
-            st.warning(article.notice)
-        else:
-            st.info(article.notice)
+        icon = "⚠️" if article.is_fallback else "ℹ️"
+        st.caption(f"{icon} {article.notice}")
 
     _render_lead_image(article)
     st.divider()
