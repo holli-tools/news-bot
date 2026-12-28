@@ -110,31 +110,17 @@ def _apply_reader_styles() -> None:
                 line-height: 1.42;
                 font-weight: 500;
                 overflow-wrap: anywhere;
-            }
-            .nb-reader-notice-icon {
-                flex: 0 0 auto;
-                line-height: 1.4;
-            }
-            .nb-reader-notice-warning {
-                background-color: #fffbeb;
-                border: 1px solid #fcd34d;
-                border-left: 4px solid #d97706;
-                color: #92400e;
-            }
-            .nb-reader-notice-info {
                 background-color: #eff6ff;
                 border: 1px solid #bfdbfe;
                 border-left: 4px solid #2563eb;
                 color: #1e3a8a;
             }
+            .nb-reader-notice-icon {
+                flex: 0 0 auto;
+                line-height: 1.4;
+            }
             @media (prefers-color-scheme: dark) {
-                .nb-reader-notice-warning {
-                    background-color: rgba(120, 53, 15, 0.38);
-                    border-color: rgba(251, 191, 36, 0.42);
-                    border-left-color: #fbbf24;
-                    color: #fef3c7;
-                }
-                .nb-reader-notice-info {
+                .nb-reader-notice {
                     background-color: rgba(30, 58, 138, 0.38);
                     border-color: rgba(96, 165, 250, 0.42);
                     border-left-color: #60a5fa;
@@ -224,19 +210,17 @@ def _format_meta_line(article: ReaderArticle) -> str:
     return " · ".join(parts)
 
 
-def _render_reader_notice(notice: str, *, is_fallback: bool) -> None:
-    """Renders a compact, clearly legible notice box directly above the article title."""
+def _render_reader_notice(notice: str) -> None:
+    """Renders a compact, clearly legible cobalt-blue notice box directly above the title."""
     clean_notice = str(notice or "").strip()
     if not clean_notice:
         return
-    icon = "⚠️" if is_fallback else "ℹ️"
-    variant = "nb-reader-notice-warning" if is_fallback else "nb-reader-notice-info"
     escaped = html.escape(clean_notice)
     st.markdown(
-        f'<div class="nb-reader-notice {variant}" role="status">'
-        f'<span class="nb-reader-notice-icon">{icon}</span>'
+        '<div class="nb-reader-notice" role="status">'
+        '<span class="nb-reader-notice-icon">ℹ️</span>'
         f"<span>{escaped}</span>"
-        f"</div>",
+        "</div>",
         unsafe_allow_html=True,
     )
 
@@ -314,7 +298,7 @@ def render_reader_page(target_url: str, is_admin: bool) -> None:
         st.link_button("🔗 Originalartikel öffnen", display_url, type="primary", width="stretch")
 
     if article.notice:
-        _render_reader_notice(article.notice, is_fallback=article.is_fallback)
+        _render_reader_notice(article.notice)
         st.divider()
 
     st.title(article.title, anchor=False)

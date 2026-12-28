@@ -441,7 +441,7 @@ class TestReaderViewAppTest(unittest.TestCase):
         self.assertEqual(len([b for b in at.button if b.key == "btn_reader_refresh"]), 1)
         notice_blocks = [
             m.value for m in at.markdown
-            if '<div class="nb-reader-notice nb-reader-notice-warning"' in m.value
+            if '<div class="nb-reader-notice" role="status">' in m.value
         ]
         self.assertEqual(len(notice_blocks), 1)
         self.assertIn("Bot-/Captcha-Schutz – Volltext über Originalartikel öffnen", notice_blocks[0])
@@ -453,7 +453,7 @@ class TestReaderViewAppTest(unittest.TestCase):
         main_children = list(at.main)
         notice_idx = next(
             i for i, el in enumerate(main_children)
-            if getattr(el, "value", None) and '<div class="nb-reader-notice nb-reader-notice-warning"' in str(el.value)
+            if getattr(el, "value", None) and '<div class="nb-reader-notice" role="status">' in str(el.value)
         )
         title_idx = next(
             i for i, el in enumerate(main_children)
