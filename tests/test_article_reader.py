@@ -188,6 +188,62 @@ class TestReaderExtraction(unittest.TestCase):
         self.assertIn("moderne Softwareentwicklung", md)
         self.assertNotIn("javascript:", md)
 
+    def test_extract_hahaha_joke_uses_h2_title_and_strips_comments(self) -> None:
+        hahaha_html = """<!DOCTYPE html>
+        <html><head>
+          <title>HAHAHA.DE - Zwei Frauen spielen Golf. Die eine macht ...</title>
+        </head><body>
+          <div id="inhalt">
+            <h1>Witze - Sport - Allgemein</h1>
+            <div class="witz" id="witz_6831">
+              <h2>Zwei Frauen spielen Golf. Die eine macht ...</h2>
+              <p>... den Abschlag - kräftig, schnell, weit - und mitten in eine Gruppe Golfer hinein.</p>
+              <p class="bewertung">3477 Stimmen:</p>
+              <h2 class="nd">Witz als E-Mail verschicken</h2>
+              <form method="post"><input name="witztext" type="hidden" value="Zwei Frauen spielen Golf. Die eine macht den Abschlag - kräftig, schnell, weit - und mitten in eine Gruppe Golfer hinein." /></form>
+            </div>
+            <h3 id="kommentar">24 Kommentare zum Witz</h3>
+            <p class="text">Voll gut der Witz. Lache immernoch.</p>
+          </div>
+        </body></html>
+        """
+        url = "https://www.hahaha.de/witze/sport/allgemein/6831/zwei-frauen-spielen-golf.html"
+        md, extractor, meta = extract_article_content(hahaha_html, url)
+        self.assertEqual(extractor, "hahaha-extractor")
+        self.assertEqual(meta["title"], "Zwei Frauen spielen Golf. Die eine macht ...")
+        self.assertIn("... den Abschlag - kräftig, schnell, weit", md)
+        self.assertNotIn("3477 Stimmen", md)
+        self.assertNotIn("Lache immernoch", md)
+
+        # Short joke where <p> only contains "..." falls back to hidden witztext without false paywall notice
+        short_joke_html = """<!DOCTYPE html>
+        <html><head><title>HAHAHA.DE - Kurzwitz</title></head><body>
+          <h1>Witze - Kurz</h1>
+          <div class="witz" id="witz_5111">
+            <h2>Warum sind Machos wie Kaulquappen? - Nur Kopf und Schwanz! ...</h2>
+            <p>...</p>
+            <form method="post"><input name="witztext" type="hidden" value="Warum sind Machos wie Kaulquappen? - Nur Kopf und Schwanz!" /></form>
+          </div>
+        </body></html>
+        """
+        short_url = "https://www.hahaha.de/witze/kurz/5111/kaulquappen.html"
+        ok_fetch = FetchResult(
+            ok=True,
+            url=short_url,
+            final_url=short_url,
+            status_code=200,
+            html=short_joke_html,
+            fetcher="curl_cffi:chrome",
+        )
+        with patch("src.article_reader.validate_reader_url", return_value=(True, "")), \
+             patch("src.article_reader._lookup_db_context", return_value=(None, None)), \
+             patch("src.article_reader.fetch_article_html", return_value=ok_fetch):
+            art = load_reader_article(short_url)
+        self.assertEqual(art.extractor_used, "hahaha-extractor")
+        self.assertEqual(art.title, "Warum sind Machos wie Kaulquappen? - Nur Kopf und Schwanz!")
+        self.assertEqual(art.content_markdown, "Warum sind Machos wie Kaulquappen? - Nur Kopf und Schwanz!")
+        self.assertEqual(art.notice, "")
+
     def test_extract_article_content_preserves_police_district(self) -> None:
         police_html = """
         <html><head><title>Polizeimeldung</title></head><body>
@@ -342,8 +398,9 @@ class TestReaderViewAppTest(unittest.TestCase):
             self.assertTrue(any("Test Lesemodus Artikel" in t.value for t in at.title))
             self.assertTrue(any("Erster lesbarer Absatz" in m.value for m in at.markdown))
             self.assertEqual(len([b for b in at.button if b.key == "btn_reader_back"]), 0)
-            # Clean full-text load hides the reload button
+            # Clean full-text load hides the reload button and clears the full-screen loading overlay
             self.assertEqual(len([b for b in at.button if b.key == "btn_reader_refresh"]), 0)
+            self.assertFalse(any('<div class="nb-reader-loading-screen"' in m.value for m in at.markdown))
             self.assertEqual(len([b for b in at.sidebar.button if b.key == "btn_reader_sidebar_back"]), 1)
 
             at.sidebar.button(key="btn_reader_sidebar_back").click().run()

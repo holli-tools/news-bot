@@ -66,13 +66,22 @@ from src.ui.theme_switcher import (
     render_theme_sync_bridge,
 )
 
-# Page Configuration
-st.set_page_config(
-    page_title="News Bot | AI Briefing",
-    page_icon="📰",
-    layout="wide",
-    initial_sidebar_state="auto",
-)
+# Page Configuration (Lesemodus startet mit eingeklappter Sidebar für ruhige Blank-Page)
+_is_reader_request = bool(str(st.query_params.get("read") or "").strip())
+if _is_reader_request:
+    st.set_page_config(
+        page_title="News Bot | AI Briefing",
+        page_icon="📰",
+        layout="wide",
+        initial_sidebar_state="collapsed",
+    )
+else:
+    st.set_page_config(
+        page_title="News Bot | AI Briefing",
+        page_icon="📰",
+        layout="wide",
+        initial_sidebar_state="auto",
+    )
 
 # Custom Styles anwenden & Theme-Sync-Observer direkt vor dem Auth-Gate mounten
 apply_custom_styles()

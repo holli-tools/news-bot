@@ -334,17 +334,23 @@ class TestRssGenerator(unittest.TestCase):
         ]
 
         with tempfile.TemporaryDirectory() as tmp_dir:
+            from unittest.mock import patch
+
             rss_dir = Path(tmp_dir)
-            result = _export_global_feed(
-                all_articles=articles,
-                rss_root=rss_dir,
-                cdn_prefix="https://cdn.example.com",
-                raw_prefix="https://raw.example.com",
-                base_url="https://app.example.com",
-            )
+            with patch.dict("os.environ", {"APP_PASSWORD": "super_secret_pw"}, clear=False):
+                result = _export_global_feed(
+                    all_articles=articles,
+                    rss_root=rss_dir,
+                    cdn_prefix="https://cdn.example.com",
+                    raw_prefix="https://raw.example.com",
+                    base_url="https://app.example.com",
+                )
 
             # Prüfe, dass ursprüngliche Artikel-Objekte unverändert geblieben sind (keine Seiteneffekte)
             self.assertEqual(articles[0]["title"], "Großbrand unter Kontrolle")
+            self.assertEqual(articles[0]["link"], "https://example.com/berlin/1")
+            self.assertNotIn("auth=", result["xml_preview"])
+            self.assertNotIn("rsig=", result["xml_preview"])
 
             # Parse generiertes XML
             xml_path = rss_dir / "all.xml"
@@ -354,12 +360,22 @@ class TestRssGenerator(unittest.TestCase):
             self.assertEqual(len(items), 5)
 
             # Items sind sortiert nach timestamp absteigend:
-            # 1. Finanzen (ts=2000, kein doppeltes Präfix, <category> bleibt erhalten)
+            # 1. Finanzen (ts=2000, kein doppeltes Präfix, <category> & <guid> bleiben erhalten, <link> im Lesemodus)
             self.assertEqual(items[0].find("title").text, "[Handelsblatt] Neuer ETF zugelassen")
             self.assertEqual(items[0].find("category").text, "Finanzen & Coins")
+            self.assertEqual(
+                items[0].find("link").text,
+                "https://app.example.com/?read=https%3A%2F%2Fexample.com%2Ffinanzen%2F1",
+            )
+            self.assertEqual(items[0].find("guid").text, "https://example.com/finanzen/1")
             # 2. Games (ts=1500, inkl. XML-Escaping für '&')
             self.assertEqual(items[1].find("title").text, "[Might & Magic Alert] Patch Notes 1.2")
             self.assertEqual(items[1].find("category").text, "Games")
+            self.assertEqual(
+                items[1].find("link").text,
+                "https://app.example.com/?read=https%3A%2F%2Fexample.com%2Fgames%2F1",
+            )
+            self.assertEqual(items[1].find("guid").text, "https://example.com/games/1")
             # 3. Berlin (ts=1000)
             self.assertEqual(items[2].find("title").text, "[Polizeimeldungen Berlin] Großbrand unter Kontrolle")
             self.assertEqual(items[2].find("category").text, "Berlin")
@@ -367,6 +383,18 @@ class TestRssGenerator(unittest.TestCase):
             self.assertEqual(items[3].find("title").text, "[Heise] Wichtige Systemmeldung")
             # 5. Allgemein ohne Quelle (ts=500)
             self.assertEqual(items[4].find("title").text, "Allgemeine Meldung ohne Quelle")
+
+            # Opt-out preserves direct external URLs
+            raw_result = _export_global_feed(
+                all_articles=articles,
+                rss_root=rss_dir,
+                cdn_prefix="https://cdn.example.com",
+                raw_prefix="https://raw.example.com",
+                base_url="https://app.example.com",
+                use_reader_links=False,
+            )
+            raw_items = ET.fromstring(raw_result["xml_preview"]).find("channel").findall("item")
+            self.assertEqual(raw_items[0].find("link").text, "https://example.com/finanzen/1")
 
 
 if __name__ == "__main__":

@@ -164,6 +164,33 @@ class TestGeneralLoginGateUI(unittest.TestCase):
         self.assertFalse(at.session_state["authenticated"])
         self.assertTrue(len(at.tabs) > 0, "Read-only briefing links should open the articles view")
 
+    def test_url_encoded_admin_cookie_authenticates_immediately(self) -> None:
+        import urllib.parse
+        from types import SimpleNamespace
+
+        from src.auth import COOKIE_ADMIN_NAME
+        from src.ui.auth import get_current_role
+
+        secret = "test_secret_password"
+        token = generate_admin_token(secret)
+        encoded_cookie = urllib.parse.quote(token, safe="")
+        self.assertIn("%3A", encoded_cookie)
+
+        fake_st = SimpleNamespace(
+            session_state={},
+            query_params={},
+            context=SimpleNamespace(cookies={COOKIE_ADMIN_NAME: encoded_cookie}),
+        )
+        with patch.dict("os.environ", {"APP_PASSWORD": secret}, clear=False), \
+             patch("src.ui.auth.st", fake_st), \
+             patch("src.ui.auth._get_cookie_controller") as mock_ctrl:
+            role = get_current_role()
+
+        self.assertEqual(role, ROLE_ADMIN)
+        self.assertTrue(fake_st.session_state["authenticated"])
+        self.assertEqual(fake_st.session_state["_pending_admin_token"], token)
+        mock_ctrl.assert_not_called()
+
     def test_logged_out_flag_renders_login_gate(self) -> None:
         with patch.dict("os.environ", {"APP_PASSWORD": "test_secret_password"}, clear=False):
             at = self._create_app_test()

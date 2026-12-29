@@ -5,26 +5,9 @@
     <link>https://holli-news-bot.streamlit.app/?category=Tech+%26+AI&amp;feed=AI+News</link>
     <description>RSS-Feed für die Quelle 'AI News' (Kategorie: Tech &amp; AI).</description>
     <language>de</language>
-    <lastBuildDate>Tue, 29 Dec 2026 06:01:14 GMT</lastBuildDate>
+    <lastBuildDate>Tue, 29 Dec 2026 15:29:28 GMT</lastBuildDate>
     <generator>News Bot RSS Engine</generator>
     <atom:link href="https://cdn.jsdelivr.net/gh/hschenke/news-bot@main/static/rss/feeds/tech-und-ai-ai-news.xml" rel="self" type="application/rss+xml" />
-    <item>
-      <title>Elon Musk sendet mit ersten Benchmarks zu Grok 4.8 ein Lebenszeichen</title>
-      <link>https://www.all-ai.de/news/news26top/elon-musk-grok-4-8-anfang</link>
-      <guid isPermaLink="false">https://www.all-ai.de/news/news26top/elon-musk-grok-4-8-anfang</guid>
-      <pubDate>Mon, 28 Dec 2026 08:06:19 GMT</pubDate>
-      <category>Tech &amp; AI</category>
-      <source url="https://www.all-ai.de/component/jmap/sitemap/rss?format=rss">AI News</source>
-      <description><![CDATA[Nach langer Funkstille zeigt Elon Musk erste Benchmarks zu Grok 4.8. Dank neuer Looped-Architektur springt das KI-Modell von xAI auf Platz sechs vor.]]></description>
-    </item>
-    <item>
-      <title>Yann LeCun wirft Anthropic Stimmungsmache gegen offene KI-Modelle vor</title>
-      <link>https://www.all-ai.de/news/news26top/lecun-weltuntergang-ki</link>
-      <guid isPermaLink="false">https://www.all-ai.de/news/news26top/lecun-weltuntergang-ki</guid>
-      <pubDate>Mon, 28 Dec 2026 07:51:19 GMT</pubDate>
-      <category>Tech &amp; AI</category>
-      <source url="https://www.all-ai.de/component/jmap/sitemap/rss?format=rss">AI News</source>
-      <description><![CDATA[KI-Pionier Yann LeCun wirft Anthropic Lobbyarbeit gegen offene KI-Modelle vor und erklärt, warum heutige KI-Agenten wieder verschwinden sollen.]]></description>
-    </item>
+
   </channel>
 </rss>

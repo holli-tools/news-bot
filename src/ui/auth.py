@@ -9,6 +9,7 @@ from __future__ import annotations
 import hmac
 import logging
 import re
+import urllib.parse
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
@@ -113,11 +114,24 @@ def _render_clear_storage_script() -> None:
     )
 
 
-def _render_auto_restore_script() -> None:
-    """Stellt gespeichertes 30-Tage-Admin-Token aus localStorage/Cookie beim Start wieder her."""
-    embed_client_script(
-        f"""
+def _render_auto_restore_script(*, show_loading_veil: bool = False, is_reader_request: bool = False) -> None:
+    """Stellt gespeichertes 30-Tage-Admin-Token aus localStorage/Cookie wieder her ohne Login-Flash."""
+    veil_markup = ""
+    if show_loading_veil:
+        loading_label = "Artikel wird geladen …" if is_reader_request else "Anmeldung wird geprüft …"
+        veil_markup = (
+            '<div id="nb-auth-check-veil" class="nb-auth-check-veil" role="status" aria-live="polite">'
+            '<div class="nb-auth-check-spinner" aria-hidden="true"></div>'
+            f'<div class="nb-auth-check-label">{loading_label}</div>'
+            "</div>"
+        )
+
+    js_code = f"""
         (function() {{
+            var removeVeil = function() {{
+                var el = document.getElementById("nb-auth-check-veil");
+                if (el) el.remove();
+            }};
             try {{
                 var token = "";
                 try {{ token = localStorage.getItem("{COOKIE_ADMIN_NAME}") || ""; }} catch(e) {{}}
@@ -146,13 +160,19 @@ def _render_auto_restore_script() -> None:
                     var url = new URL(targetWin.location.href);
                     if (url.searchParams.get("auth") !== token) {{
                         url.searchParams.set("auth", token);
+                        setTimeout(removeVeil, 2500);
                         targetWin.location.replace(url.toString());
+                        return;
                     }}
                 }}
             }} catch(e) {{}}
+            removeVeil();
         }})();
-        """
-    )
+    """
+    if veil_markup:
+        st.html(f"{veil_markup}<script>{js_code}</script>", unsafe_allow_javascript=True)
+    else:
+        embed_client_script(js_code)
 
 
 def _set_cookie_val(token: str) -> None:
@@ -212,28 +232,30 @@ def get_current_role() -> str:
         st.session_state["auth_role"] = ROLE_ADMIN
         return ROLE_ADMIN
 
-    # 2. Request-Header-Cookies (st.context.cookies)
+    # 2. Request-Header-Cookies (st.context.cookies; URL-dekodieren wegen encodeURIComponent '%3A')
     if hasattr(st, "context") and hasattr(st.context, "cookies"):
-        admin_cookie = st.context.cookies.get(COOKIE_ADMIN_NAME)
+        raw_admin_cookie = st.context.cookies.get(COOKIE_ADMIN_NAME)
+        admin_cookie = urllib.parse.unquote(str(raw_admin_cookie)).strip() if raw_admin_cookie else ""
         if admin_cookie and verify_admin_token(
             admin_cookie, expected_password, max_age_seconds=ADMIN_EXPIRY_SECONDS
         ):
             st.session_state["authenticated"] = True
             st.session_state["auth_role"] = ROLE_ADMIN
-            st.session_state["_pending_admin_token"] = str(admin_cookie).strip()
+            st.session_state["_pending_admin_token"] = admin_cookie
             return ROLE_ADMIN
 
     # 3. CookieController
     cookie_controller = _get_cookie_controller()
     if cookie_controller:
         try:
-            admin_ctrl = cookie_controller.get(COOKIE_ADMIN_NAME)
+            raw_admin_ctrl = cookie_controller.get(COOKIE_ADMIN_NAME)
+            admin_ctrl = urllib.parse.unquote(str(raw_admin_ctrl)).strip() if raw_admin_ctrl else ""
             if admin_ctrl and verify_admin_token(
                 admin_ctrl, expected_password, max_age_seconds=ADMIN_EXPIRY_SECONDS
             ):
                 st.session_state["authenticated"] = True
                 st.session_state["auth_role"] = ROLE_ADMIN
-                st.session_state["_pending_admin_token"] = str(admin_ctrl).strip()
+                st.session_state["_pending_admin_token"] = admin_ctrl
                 return ROLE_ADMIN
         except Exception as exc:
             logger.debug("CookieController-Zugriff fehlgeschlagen: %s", exc)
@@ -364,8 +386,9 @@ def enforce_authentication() -> str:
             _remove_cookie_val()
             _render_clear_storage_script()
             st.session_state["_logout_storage_cleared"] = True
-    else:
-        _render_auto_restore_script()
+    elif not force_admin:
+        is_reader_req = bool(str(st.query_params.get("read") or "").strip())
+        _render_auto_restore_script(show_loading_veil=True, is_reader_request=is_reader_req)
 
     _render_login_gate()
     st.stop()

@@ -143,7 +143,7 @@ def render_feedly_tab(
 
     with st.container(border=True):
         st.markdown(f"#### 🌟 Gesamt-Feed (Alle Nachrichten) — **{all_count}** Artikel")
-        st.caption("Alle aggregierten Nachrichten der letzten 24 Stunden.")
+        st.caption("Alle aggregierten Nachrichten der letzten 24 Stunden (Artikellinks im Streamlit-Lesemodus).")
         if all_url:
             st.code(all_url, language="text")
             st.link_button("↗️ Im Browser öffnen", all_url, width="stretch")

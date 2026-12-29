@@ -12,7 +12,7 @@ import urllib.parse
 from dataclasses import dataclass
 from typing import Any
 
-from bs4 import BeautifulSoup, NavigableString, Tag
+from bs4 import BeautifulSoup, Comment, NavigableString, Tag
 
 from src.filters import clean_html_text, get_canonical_url, unwrap_and_clean_url
 from src.models import Article, OfflineArticle
@@ -103,6 +103,8 @@ def _sanitize_reader_markdown(md_text: str, base_url: str) -> str:
 
 def _node_to_markdown(node: Any, base_url: str) -> str:
     """Converts a BeautifulSoup node subtree into clean Markdown."""
+    if isinstance(node, Comment):
+        return ""
     if isinstance(node, NavigableString):
         return re.sub(r"\s+", " ", str(node))
     if not isinstance(node, Tag):
@@ -287,9 +289,69 @@ def _ensure_police_district(md_text: str, raw_html: str, url: str) -> str:
     return md_text
 
 
+def _extract_hahaha_joke(raw_html: str, url: str) -> tuple[str, str]:
+    """Extracts clean joke title and body from hahaha.de without comments or category H1."""
+    if "hahaha.de" not in url.lower():
+        return "", ""
+    try:
+        soup = BeautifulSoup(raw_html, "html.parser")
+        witz_div = soup.find("div", class_="witz")
+        if not isinstance(witz_div, Tag):
+            return "", ""
+
+        title = ""
+        for h2 in witz_div.find_all("h2", recursive=False):
+            classes = {str(c).lower() for c in (h2.get("class") or [])}
+            if "nd" in classes:
+                continue
+            candidate = clean_html_text(h2.get_text(" ", strip=True))
+            if candidate:
+                title = candidate
+                break
+
+        body_parts: list[str] = []
+        for p in witz_div.find_all("p", recursive=False):
+            classes = {str(c).lower() for c in (p.get("class") or [])}
+            if "bewertung" in classes:
+                continue
+            text = _sanitize_reader_markdown(
+                "".join(_node_to_markdown(c, url) for c in p.children),
+                base_url=url,
+            )
+            if text.strip(" .\u2026"):
+                body_parts.append(text)
+
+        hidden_input = witz_div.find("input", attrs={"name": "witztext"})
+        hidden_joke = (
+            clean_html_text(str(hidden_input.get("value") or ""))
+            if isinstance(hidden_input, Tag)
+            else ""
+        )
+
+        if body_parts:
+            body_md = "\n\n".join(body_parts)
+            return title or (hidden_joke[:80] if hidden_joke else ""), body_md
+        if hidden_joke:
+            clean_title = title.rstrip(" .\u2026").strip() or hidden_joke[:80]
+            return clean_title, _sanitize_reader_markdown(hidden_joke, base_url=url)
+        if title:
+            clean_title = title.rstrip(" .\u2026").strip() or title
+            return clean_title, clean_title
+    except Exception as exc:  # noqa: BLE001 - site-specific parser falls back to generic extractors
+        logger.debug("hahaha.de joke extraction failed for %s: %s", url, exc)
+    return "", ""
+
+
 def extract_article_content(raw_html: str, url: str) -> tuple[str, str, dict[str, str]]:
     """Runs multi-engine extraction cascade and returns (markdown, extractor_name, metadata)."""
     metadata = _extract_metadata(raw_html, url)
+
+    joke_title, joke_md = _extract_hahaha_joke(raw_html, url)
+    if joke_md:
+        if joke_title:
+            metadata["title"] = joke_title
+        return joke_md.strip(), "hahaha-extractor", metadata
+
     candidates: list[tuple[str, str]] = []
 
     traf_md = _extract_with_trafilatura(raw_html, url)
@@ -491,7 +553,7 @@ def load_reader_article(url: str, force_refresh: bool = False) -> ReaderArticle:
         extractor_name = "meta-fallback"
         is_fallback = True
         notice = "Nur kurzer Auszug – Volltext über Originalartikel öffnen"
-    elif _detect_paywall_or_truncated(fetch_res.html, len(content_md)):
+    elif extractor_name != "hahaha-extractor" and _detect_paywall_or_truncated(fetch_res.html, len(content_md)):
         notice = "Gekürzt / Paywall – Volltext über Originalartikel öffnen"
 
     title = (

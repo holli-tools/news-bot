@@ -331,7 +331,7 @@ def apply_custom_styles() -> None:
         --nb-switcher-hover-bg: rgba(15, 23, 42, 0.06);
     }
 
-    /* Hide 0px Theme Sync Bridge component container */
+    /* Hide 0px Theme Sync Bridge & CookieController component containers */
     .st-key-nb_theme_sync_bridge,
     [data-testid="stElementContainer"]:has(.nb-theme-sync-bridge),
     [data-testid="stCustomComponentV2"]:has(.nb-theme-sync-bridge) {
@@ -343,6 +343,52 @@ def apply_custom_styles() -> None:
         overflow: hidden !important;
         border: none !important;
         pointer-events: none !important;
+    }
+    .st-key-news_bot_auth_cookie_ctrl,
+    [data-testid="stElementContainer"]:has(iframe[title*="streamlit_cookies_controller"]) {
+        position: fixed !important;
+        width: 0 !important;
+        height: 0 !important;
+        min-height: 0 !important;
+        opacity: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: hidden !important;
+        border: none !important;
+        pointer-events: none !important;
+    }
+
+    /* Full-screen blank loading screen for Reader Mode & auth check hydration */
+    .nb-auth-check-veil,
+    .nb-reader-loading-screen {
+        position: fixed !important;
+        inset: 0 !important;
+        z-index: 999995 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 0.9rem !important;
+        background-color: var(--nb-bg) !important;
+        color: var(--nb-ink) !important;
+    }
+    .nb-auth-check-spinner,
+    .nb-reader-spinner {
+        width: 40px !important;
+        height: 40px !important;
+        border: 3px solid var(--nb-border-strong) !important;
+        border-top-color: var(--nb-accent) !important;
+        border-radius: 50% !important;
+        animation: nbFullscreenSpin 0.8s linear infinite !important;
+    }
+    .nb-auth-check-label,
+    .nb-reader-loading-label {
+        font-size: 0.95rem !important;
+        font-weight: 500 !important;
+        color: var(--nb-muted) !important;
+    }
+    @keyframes nbFullscreenSpin {
+        to { transform: rotate(360deg); }
     }
 
     /* Flicker-free native menu silencing during programmatic theme switch */

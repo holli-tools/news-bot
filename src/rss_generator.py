@@ -406,8 +406,12 @@ def _export_global_feed(
     cdn_prefix: str,
     raw_prefix: str,
     base_url: str,
+    *,
+    use_reader_links: bool = True,
 ) -> dict[str, Any]:
-    """Erzeugt den globalen Gesamt-Feed (all.xml)."""
+    """Erzeugt den globalen Gesamt-Feed (all.xml) mit Streamlit-Lesemodus-Artikellinks."""
+    from src.auth import build_reader_app_url
+
     sorted_all_articles = sorted(all_articles, key=_sort_article_key, reverse=True)
     all_filename = "all.xml"
     all_file_path = rss_root / all_filename
@@ -423,6 +427,15 @@ def _export_global_feed(
 
         global_item = dict(art)
         global_item["title"] = display_title
+        orig_link = str(art.get("link") or "").strip()
+        if orig_link and not global_item.get("guid"):
+            global_item["guid"] = orig_link
+        if use_reader_links and base_url and orig_link:
+            global_item["link"] = build_reader_app_url(
+                orig_link,
+                streamlit_base_url=base_url,
+                include_auth=False,
+            )
         if category and not global_item.get("category"):
             global_item["category"] = category
         global_items.append(global_item)

@@ -30,6 +30,12 @@ logger = logging.getLogger(__name__)
 
 READER_CACHE_TTL_SECONDS = 1800
 READER_CACHE_MAX_ENTRIES = 100
+_READER_LOADING_SCREEN_HTML = (
+    '<div class="nb-reader-loading-screen" role="status" aria-live="polite">'
+    '<div class="nb-reader-spinner" aria-hidden="true"></div>'
+    '<div class="nb-reader-loading-label">Artikel wird geladen …</div>'
+    "</div>"
+)
 
 
 @st.cache_data(ttl=READER_CACHE_TTL_SECONDS, max_entries=READER_CACHE_MAX_ENTRIES, show_spinner=False)
@@ -258,16 +264,17 @@ def _render_lead_image(article: ReaderArticle) -> None:
 def render_reader_page(target_url: str, is_admin: bool) -> None:
     """Renders the dedicated distraction-free reader page for a signed email article link."""
     _apply_reader_styles()
-    _render_reader_sidebar(is_admin)
 
     rsig = str(st.query_params.get("rsig") or "").strip()
     if not is_reader_request_authorized(target_url, rsig, is_admin):
+        _render_reader_sidebar(is_admin)
         st.error("Zugriff verweigert: Ungültiger oder fehlender Lesemodus-Link.")
         return
 
     clean_url = unwrap_and_clean_url(str(target_url or "").strip())
     is_valid, reason = validate_reader_url(clean_url)
     if not is_valid:
+        _render_reader_sidebar(is_admin)
         _render_invalid_url_state(clean_url, reason)
         return
 
@@ -275,8 +282,15 @@ def render_reader_page(target_url: str, is_admin: bool) -> None:
     nonce_key = f"_reader_nonce_{url_hash}"
     refresh_nonce = int(st.session_state.get(nonce_key, 0))
 
-    with st.spinner("Lade Artikel im Lesemodus..."):
+    # Blank full-screen loading view while fetching/extracting; render article only when ready
+    loading_slot = st.empty()
+    loading_slot.markdown(_READER_LOADING_SCREEN_HTML, unsafe_allow_html=True)
+    try:
         article_dict = _cached_load_reader_article_dict(clean_url, refresh_nonce)
+    finally:
+        loading_slot.empty()
+
+    _render_reader_sidebar(is_admin)
     article = ReaderArticle(**article_dict)
     display_url = article.final_url if article.final_url.startswith(("http://", "https://")) else clean_url
 
