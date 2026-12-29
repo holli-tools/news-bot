@@ -345,6 +345,7 @@ def apply_custom_styles() -> None:
         pointer-events: none !important;
     }
     .st-key-news_bot_auth_cookie_ctrl,
+    .st-key-news_bot_auth_cookie_reader,
     [data-testid="stElementContainer"]:has(iframe[title*="streamlit_cookies_controller"]) {
         position: fixed !important;
         width: 0 !important;
@@ -363,7 +364,7 @@ def apply_custom_styles() -> None:
     .nb-reader-loading-screen {
         position: fixed !important;
         inset: 0 !important;
-        z-index: 999995 !important;
+        z-index: 2147483000 !important;
         display: flex !important;
         flex-direction: column !important;
         align-items: center !important;

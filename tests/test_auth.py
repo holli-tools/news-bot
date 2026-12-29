@@ -183,13 +183,37 @@ class TestGeneralLoginGateUI(unittest.TestCase):
         )
         with patch.dict("os.environ", {"APP_PASSWORD": secret}, clear=False), \
              patch("src.ui.auth.st", fake_st), \
-             patch("src.ui.auth._get_cookie_controller") as mock_ctrl:
+             patch("src.ui.auth._poll_browser_cookies") as mock_poll:
             role = get_current_role()
 
         self.assertEqual(role, ROLE_ADMIN)
         self.assertTrue(fake_st.session_state["authenticated"])
         self.assertEqual(fake_st.session_state["_pending_admin_token"], token)
-        mock_ctrl.assert_not_called()
+        mock_poll.assert_not_called()
+
+    def test_unhydrated_browser_shows_blank_loading_screen_without_login_flash(self) -> None:
+        with patch.dict("os.environ", {"APP_PASSWORD": "test_secret_password"}, clear=False), \
+             patch("src.ui.auth._is_browser_client", return_value=True), \
+             patch("src.ui.auth._poll_browser_cookies", return_value=(None, False)):
+            at = self._create_app_test()
+            at.query_params["read"] = "https://example.com/article"
+            at.run()
+
+        self.assertFalse(at.exception, f"Unexpected exceptions: {at.exception}")
+        self.assertEqual(len(at.text_input), 0, "Login form must NOT render before cookie hydration finishes")
+        self.assertTrue(any("nb-auth-check-veil" in m.value for m in at.markdown))
+        self.assertTrue(any("Artikel wird geladen" in m.value for m in at.markdown))
+
+    def test_hydrated_unauthenticated_browser_renders_login_gate(self) -> None:
+        with patch.dict("os.environ", {"APP_PASSWORD": "test_secret_password"}, clear=False), \
+             patch("src.ui.auth._is_browser_client", return_value=True), \
+             patch("src.ui.auth._poll_browser_cookies", return_value=({}, True)):
+            at = self._create_app_test()
+            at.run()
+
+        self.assertFalse(at.exception, f"Unexpected exceptions: {at.exception}")
+        pwd_inputs = [inp for inp in at.text_input if inp.key == "login_gate_pwd_input"]
+        self.assertEqual(len(pwd_inputs), 1)
 
     def test_logged_out_flag_renders_login_gate(self) -> None:
         with patch.dict("os.environ", {"APP_PASSWORD": "test_secret_password"}, clear=False):

@@ -10,7 +10,7 @@ import hmac
 import logging
 import re
 import urllib.parse
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import streamlit as st
@@ -19,7 +19,6 @@ from src.auth import (
     ADMIN_EXPIRY_SECONDS,
     COOKIE_ADMIN_NAME,
     COOKIE_AUTH_NAME,
-    COOKIE_EXPIRY_DAYS,
     ROLE_ADMIN,
     ROLE_GUEST,
     ROLE_READONLY,
@@ -34,11 +33,44 @@ from src.ui.styles import embed_client_script
 logger = logging.getLogger(__name__)
 
 _ADMIN_TOKEN_PATTERN = re.compile(r"^adm:\d+:[0-9a-f]{64}$")
+_COOKIE_READER_KEY = "news_bot_auth_cookie_reader"
 
 try:
     from streamlit_cookies_controller import CookieController
-except Exception:
+    from streamlit_cookies_controller.cookie_controller import (
+        _cookie_controller as _raw_cookie_controller,
+    )
+except ImportError:
     CookieController = None  # type: ignore[assignment, misc]
+    _raw_cookie_controller = None
+
+
+def _is_browser_client() -> bool:
+    """Returns True when serving a real browser request (HTTP headers present), False in headless AppTest."""
+    try:
+        headers = getattr(getattr(st, "context", None), "headers", None)
+        return bool(headers)
+    except (AttributeError, RuntimeError):
+        return False
+
+
+def _poll_browser_cookies() -> tuple[dict[str, Any] | None, bool]:
+    """Reads browser cookies via the Streamlit component and reports whether hydration completed.
+
+    Returns ``(cookies_dict, True)`` once the frontend component has replied (or when
+    no component is available), and ``(None, False)`` on the very first run before the
+    browser iframe has sent its response.
+    """
+    if _raw_cookie_controller is None:
+        return {}, True
+    try:
+        raw = _raw_cookie_controller(method="getAll", key=_COOKIE_READER_KEY, default=None)
+        if isinstance(raw, dict):
+            return raw, True
+        return None, False
+    except Exception as exc:  # noqa: BLE001 - optional third-party cookie component
+        logger.debug("CookieController hydration read failed: %s", exc)
+        return {}, True
 
 
 def _get_cookie_controller() -> Any | None:
@@ -47,7 +79,7 @@ def _get_cookie_controller() -> Any | None:
         return None
     try:
         return CookieController(key="news_bot_auth_cookie_ctrl")
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 - optional third-party cookie component
         logger.debug("CookieController konnte nicht initialisiert werden: %s", exc)
         return None
 
@@ -114,24 +146,75 @@ def _render_clear_storage_script() -> None:
     )
 
 
-def _render_auto_restore_script(*, show_loading_veil: bool = False, is_reader_request: bool = False) -> None:
-    """Stellt gespeichertes 30-Tage-Admin-Token aus localStorage/Cookie wieder her ohne Login-Flash."""
-    veil_markup = ""
-    if show_loading_veil:
-        loading_label = "Artikel wird geladen …" if is_reader_request else "Anmeldung wird geprüft …"
-        veil_markup = (
-            '<div id="nb-auth-check-veil" class="nb-auth-check-veil" role="status" aria-live="polite">'
-            '<div class="nb-auth-check-spinner" aria-hidden="true"></div>'
-            f'<div class="nb-auth-check-label">{loading_label}</div>'
-            "</div>"
-        )
-
-    js_code = f"""
+def _render_auth_hydration_screen(*, is_reader_request: bool = False) -> None:
+    """Renders a clean full-screen blank loading screen while waiting for browser cookie hydration."""
+    loading_label = "Artikel wird geladen …" if is_reader_request else "Anmeldung wird geprüft …"
+    st.markdown(
+        """
+        <style>
+            section[data-testid="stSidebar"],
+            [data-testid="stSidebarCollapsedControl"] {
+                display: none !important;
+            }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+    st.markdown(
+        '<div id="nb-auth-check-veil" class="nb-auth-check-veil" role="status" aria-live="polite">'
+        '<div class="nb-auth-check-spinner" aria-hidden="true"></div>'
+        f'<div class="nb-auth-check-label">{loading_label}</div>'
+        "</div>",
+        unsafe_allow_html=True,
+    )
+    # Also check localStorage/document.cookie and set a safety fallback if component never replies
+    embed_client_script(
+        f"""
         (function() {{
-            var removeVeil = function() {{
-                var el = document.getElementById("nb-auth-check-veil");
-                if (el) el.remove();
-            }};
+            try {{
+                var token = "";
+                try {{ token = localStorage.getItem("{COOKIE_ADMIN_NAME}") || ""; }} catch(e) {{}}
+                if (!token) {{
+                    try {{
+                        if (window.parent && window.parent !== window) {{
+                            token = window.parent.localStorage.getItem("{COOKIE_ADMIN_NAME}") || "";
+                        }}
+                    }} catch(e) {{}}
+                }}
+                if (token && /^adm:\\d+:[0-9a-f]{{64}}$/.test(token)) {{
+                    var targetWin = window;
+                    try {{
+                        if (window.parent && window.parent !== window && window.parent.location && window.parent.location.href) {{
+                            targetWin = window.parent;
+                        }}
+                    }} catch(e) {{}}
+                    var url = new URL(targetWin.location.href);
+                    if (url.searchParams.get("auth") !== token) {{
+                        url.searchParams.set("auth", token);
+                        targetWin.location.replace(url.toString());
+                        return;
+                    }}
+                }}
+                setTimeout(function() {{
+                    if (document.getElementById("nb-auth-check-veil")) {{
+                        var u = new URL(window.location.href);
+                        if (u.searchParams.get("_ck") !== "1") {{
+                            u.searchParams.set("_ck", "1");
+                            window.location.replace(u.toString());
+                        }}
+                    }}
+                }}, 3500);
+            }} catch(e) {{}}
+        }})();
+        """
+    )
+
+
+def _render_auto_restore_script() -> None:
+    """Stellt gespeichertes 30-Tage-Admin-Token aus localStorage/Cookie wieder her."""
+    embed_client_script(
+        f"""
+        (function() {{
             try {{
                 var token = "";
                 try {{ token = localStorage.getItem("{COOKIE_ADMIN_NAME}") || ""; }} catch(e) {{}}
@@ -160,19 +243,13 @@ def _render_auto_restore_script(*, show_loading_veil: bool = False, is_reader_re
                     var url = new URL(targetWin.location.href);
                     if (url.searchParams.get("auth") !== token) {{
                         url.searchParams.set("auth", token);
-                        setTimeout(removeVeil, 2500);
                         targetWin.location.replace(url.toString());
-                        return;
                     }}
                 }}
             }} catch(e) {{}}
-            removeVeil();
         }})();
-    """
-    if veil_markup:
-        st.html(f"{veil_markup}<script>{js_code}</script>", unsafe_allow_javascript=True)
-    else:
-        embed_client_script(js_code)
+        """
+    )
 
 
 def _set_cookie_val(token: str) -> None:
@@ -181,7 +258,7 @@ def _set_cookie_val(token: str) -> None:
     if not cookie_controller or not _is_valid_admin_token_format(token):
         return
     try:
-        expires_at = datetime.now(timezone.utc) + timedelta(seconds=ADMIN_EXPIRY_SECONDS)
+        expires_at = datetime.now(UTC) + timedelta(seconds=ADMIN_EXPIRY_SECONDS)
         cookie_controller.set(
             COOKIE_ADMIN_NAME,
             token,
@@ -189,7 +266,7 @@ def _set_cookie_val(token: str) -> None:
             expires=expires_at,
             same_site="lax",
         )
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 - optional third-party cookie component
         logger.debug("Fehler beim Setzen des Auth-Cookies: %s", exc)
 
 
@@ -201,7 +278,7 @@ def _remove_cookie_val() -> None:
     for name in (COOKIE_AUTH_NAME, COOKIE_ADMIN_NAME):
         try:
             cookie_controller.remove(name, same_site="lax")
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - optional third-party cookie component
             logger.debug("Fehler beim Entfernen des Cookies %s: %s", name, exc)
 
 
@@ -244,21 +321,19 @@ def get_current_role() -> str:
             st.session_state["_pending_admin_token"] = admin_cookie
             return ROLE_ADMIN
 
-    # 3. CookieController
-    cookie_controller = _get_cookie_controller()
-    if cookie_controller:
-        try:
-            raw_admin_ctrl = cookie_controller.get(COOKIE_ADMIN_NAME)
-            admin_ctrl = urllib.parse.unquote(str(raw_admin_ctrl)).strip() if raw_admin_ctrl else ""
-            if admin_ctrl and verify_admin_token(
-                admin_ctrl, expected_password, max_age_seconds=ADMIN_EXPIRY_SECONDS
-            ):
-                st.session_state["authenticated"] = True
-                st.session_state["auth_role"] = ROLE_ADMIN
-                st.session_state["_pending_admin_token"] = admin_ctrl
-                return ROLE_ADMIN
-        except Exception as exc:
-            logger.debug("CookieController-Zugriff fehlgeschlagen: %s", exc)
+    # 3. CookieController (mit expliziter Hydration-Erkennung gegen Login-Flash)
+    cookies_dict, cookies_hydrated = _poll_browser_cookies()
+    st.session_state["_auth_cookies_hydrated"] = cookies_hydrated
+    if cookies_dict:
+        raw_admin_ctrl = cookies_dict.get(COOKIE_ADMIN_NAME)
+        admin_ctrl = urllib.parse.unquote(str(raw_admin_ctrl)).strip() if raw_admin_ctrl else ""
+        if admin_ctrl and verify_admin_token(
+            admin_ctrl, expected_password, max_age_seconds=ADMIN_EXPIRY_SECONDS
+        ):
+            st.session_state["authenticated"] = True
+            st.session_state["auth_role"] = ROLE_ADMIN
+            st.session_state["_pending_admin_token"] = admin_ctrl
+            return ROLE_ADMIN
 
     # 4. Query-Parameter (?auth=... oder ?token=...)
     url_auth = str(st.query_params.get("auth") or st.query_params.get("token") or "").strip()
@@ -387,8 +462,14 @@ def enforce_authentication() -> str:
             _render_clear_storage_script()
             st.session_state["_logout_storage_cleared"] = True
     elif not force_admin:
-        is_reader_req = bool(str(st.query_params.get("read") or "").strip())
-        _render_auto_restore_script(show_loading_veil=True, is_reader_request=is_reader_req)
+        cookies_hydrated = bool(st.session_state.get("_auth_cookies_hydrated", True))
+        skip_hydration = str(st.query_params.get("_ck") or "").strip() == "1"
+        if not cookies_hydrated and not skip_hydration and _is_browser_client():
+            is_reader_req = bool(str(st.query_params.get("read") or "").strip())
+            _render_auth_hydration_screen(is_reader_request=is_reader_req)
+            st.stop()
+            return ROLE_GUEST
+        _render_auto_restore_script()
 
     _render_login_gate()
     st.stop()
@@ -453,12 +534,15 @@ def _render_login_gate() -> None:
                 st.error("Ungültiges Passwort.")
 
         return_token = str(st.session_state.get("readonly_return_token", "")).strip()
-        if st.session_state.get("force_admin_login") and return_token:
-            if st.button(
+        if (
+            st.session_state.get("force_admin_login")
+            and return_token
+            and st.button(
                 "Zurück zur Leseansicht",
                 key="btn_login_back_readonly",
-                use_container_width=True,
-            ):
+                width="stretch",
+            )
+        ):
                 st.session_state.pop("force_admin_login", None)
                 st.session_state["auth_role"] = ROLE_READONLY
                 st.query_params["auth"] = return_token
