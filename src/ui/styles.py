@@ -671,9 +671,9 @@ __LIGHT_THEME_TOKENS__
         border-right: 1px solid var(--nb-border) !important;
     }
 
-    /* Main container spacing - balanced editorial layout */
+    /* Main container spacing - balanced editorial layout with full stHeader clearance */
     .block-container {
-        padding-top: 2.1rem !important;
+        padding-top: 3.65rem !important;
         padding-bottom: 2.5rem !important;
         padding-left: 1.5rem !important;
         padding-right: 1.5rem !important;

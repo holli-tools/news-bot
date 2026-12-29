@@ -178,33 +178,39 @@ def _render_auth_hydration_screen(
         (function() {{
             try {{
                 setTimeout(function() {{
-                    if (!document.getElementById("nb-auth-check-veil")) return;
-                    var token = "";
-                    try {{ token = localStorage.getItem("{COOKIE_ADMIN_NAME}") || ""; }} catch(e) {{}}
-                    if (!token) {{
+                    try {{
+                        if (!document.getElementById("nb-auth-check-veil")) return;
+                        var token = "";
+                        try {{ token = localStorage.getItem("{COOKIE_ADMIN_NAME}") || ""; }} catch(e) {{}}
+                        if (!token) {{
+                            try {{
+                                if (window.parent && window.parent !== window) {{
+                                    token = window.parent.localStorage.getItem("{COOKIE_ADMIN_NAME}") || "";
+                                }}
+                            }} catch(e) {{}}
+                        }}
+                        var targetWin = window;
                         try {{
-                            if (window.parent && window.parent !== window) {{
-                                token = window.parent.localStorage.getItem("{COOKIE_ADMIN_NAME}") || "";
+                            if (window.parent && window.parent !== window && window.parent.location && window.parent.location.href) {{
+                                targetWin = window.parent;
                             }}
                         }} catch(e) {{}}
-                    }}
-                    var targetWin = window;
-                    try {{
-                        if (window.parent && window.parent !== window && window.parent.location && window.parent.location.href) {{
-                            targetWin = window.parent;
+                        var url = new URL(targetWin.location.href);
+                        if (token && /^adm:\\d+:[0-9a-f]{{64}}$/.test(token) && url.searchParams.get("auth") !== token) {{
+                            url.searchParams.set("auth", token);
+                            try {{
+                                targetWin.location.replace(url.toString());
+                            }} catch(e) {{
+                                try {{ window.location.replace(url.toString()); }} catch(e2) {{}}
+                            }}
+                            return;
+                        }}
+                        var localUrl = new URL(window.location.href);
+                        if (localUrl.searchParams.get("_ck") !== "1") {{
+                            localUrl.searchParams.set("_ck", "1");
+                            try {{ window.location.replace(localUrl.toString()); }} catch(e) {{}}
                         }}
                     }} catch(e) {{}}
-                    var url = new URL(targetWin.location.href);
-                    if (token && /^adm:\\d+:[0-9a-f]{{64}}$/.test(token) && url.searchParams.get("auth") !== token) {{
-                        url.searchParams.set("auth", token);
-                        targetWin.location.replace(url.toString());
-                        return;
-                    }}
-                    var localUrl = new URL(window.location.href);
-                    if (localUrl.searchParams.get("_ck") !== "1") {{
-                        localUrl.searchParams.set("_ck", "1");
-                        window.location.replace(localUrl.toString());
-                    }}
                 }}, 3500);
             }} catch(e) {{}}
         }})();
@@ -245,7 +251,11 @@ def _render_auto_restore_script() -> None:
                     var url = new URL(targetWin.location.href);
                     if (url.searchParams.get("auth") !== token) {{
                         url.searchParams.set("auth", token);
-                        targetWin.location.replace(url.toString());
+                        try {{
+                            targetWin.location.replace(url.toString());
+                        }} catch(e) {{
+                            try {{ window.location.replace(url.toString()); }} catch(e2) {{}}
+                        }}
                     }}
                 }}
             }} catch(e) {{}}

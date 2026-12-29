@@ -275,6 +275,20 @@ class TestThemeSwitcherAppRender(unittest.TestCase):
             ["btn_reader_sidebar_back", "btn_sidebar_switch_admin"],
         )
 
+    def test_main_block_container_clears_streamlit_header(self) -> None:
+        src = (REPO_ROOT / "src" / "ui" / "styles.py").read_text(encoding="utf-8")
+        matches = re.findall(
+            r"\.block-container\s*\{[^}]*padding-top:\s*([0-9.]+)rem",
+            src,
+        )
+        self.assertGreaterEqual(len(matches), 2, "Expected both reader and dashboard .block-container padding-top")
+        for rem_val in matches:
+            self.assertGreaterEqual(
+                float(rem_val),
+                3.5,
+                f".block-container padding-top ({rem_val}rem) must clear fixed 60px stHeader",
+            )
+
 
 if __name__ == "__main__":
     unittest.main()
