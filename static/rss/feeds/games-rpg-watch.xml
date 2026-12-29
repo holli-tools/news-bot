@@ -5,35 +5,53 @@
     <link>https://holli-news-bot.streamlit.app/?category=Games&amp;feed=RPG-Watch</link>
     <description>RSS-Feed für die Quelle 'RPG-Watch' (Kategorie: Games).</description>
     <language>de</language>
-    <lastBuildDate>Mon, 28 Dec 2026 06:01:18 GMT</lastBuildDate>
+    <lastBuildDate>Tue, 29 Dec 2026 06:01:14 GMT</lastBuildDate>
     <generator>News Bot RSS Engine</generator>
     <atom:link href="https://cdn.jsdelivr.net/gh/hschenke/news-bot@main/static/rss/feeds/games-rpg-watch.xml" rel="self" type="application/rss+xml" />
     <item>
-      <title>Queen's Domain - Review</title>
-      <link>https://rpgwatch.com/show/newsbit?rwsiteid=1&amp;newsbit=60825</link>
-      <guid isPermaLink="false">https://rpgwatch.com/show/newsbit?rwsiteid=1&amp;newsbit=60825</guid>
-      <pubDate>Sun, 27 Dec 2026 09:10:46 GMT</pubDate>
+      <title>Lufia I &amp; II - Release Date: April 22, 2027</title>
+      <link>https://rpgwatch.com/show/newsbit?rwsiteid=1&amp;newsbit=60830</link>
+      <guid isPermaLink="false">https://rpgwatch.com/show/newsbit?rwsiteid=1&amp;newsbit=60830</guid>
+      <pubDate>Mon, 28 Dec 2026 08:47:43 GMT</pubDate>
       <category>Games</category>
       <source url="https://rpgwatch.com/files/rss1.xml">RPG-Watch</source>
-      <description><![CDATA[Digitaltrends reviewed Queen's Domain: Queen’s Domain review: A love letter to old-school RPGs that reignited my love for exploration Queen’s Domain understands the joy of letting players figure things out for themselves. Queens's Domain is a retro fantasy action RPG with traversal-focused exploration developed by Freshly Baked Games, a two-person indie studio that started working on this project 3 years ago....]]></description>
+      <description><![CDATA[Lufia I & II will be released on April 22, 2027: Lufia I & II The Sinistrals Saga Two thrilling adventures from the golden age of 16-bit JRPGs. One epic, interconnected story that spans generations. Lufia is back: better, friendlier,...]]></description>
     </item>
     <item>
-      <title>Silver Palace - Review</title>
-      <link>https://rpgwatch.com/show/newsbit?rwsiteid=1&amp;newsbit=60824</link>
-      <guid isPermaLink="false">https://rpgwatch.com/show/newsbit?rwsiteid=1&amp;newsbit=60824</guid>
-      <pubDate>Sun, 27 Dec 2026 09:03:28 GMT</pubDate>
+      <title>Muramasa: Revenant Blades - Announced for February 4, 2027</title>
+      <link>https://rpgwatch.com/show/newsbit?rwsiteid=1&amp;newsbit=60829</link>
+      <guid isPermaLink="false">https://rpgwatch.com/show/newsbit?rwsiteid=1&amp;newsbit=60829</guid>
+      <pubDate>Mon, 28 Dec 2026 08:40:34 GMT</pubDate>
       <category>Games</category>
       <source url="https://rpgwatch.com/files/rss1.xml">RPG-Watch</source>
-      <description><![CDATA[Sportskeeda reviewed the first chapter of Silver Palace: Silver Palace Review: A gritty detective twist on open-world gacha Silver Palace has been one of the more interesting experiences I've had with a gacha game. Over the past few weeks, I've spent my time roaming the streets of Silvernia, solving mysteries hidden in its darker corners, and taking part in the many activities the city has to offer....]]></description>
+      <description><![CDATA[Muramasa: Revenant Blades will be released on February 4, 2027: Muramasa: Revenant Blades - Official Kisuke Gameplay Trailer Vanillaware x Marvelous present an action RPG for the ages. Hack and slash your way through a world of restless spirits and Demon Blades....]]></description>
     </item>
     <item>
-      <title>Turn Based Lovers - 15 Turn-Based RPG Demos</title>
-      <link>https://rpgwatch.com/show/newsbit?rwsiteid=1&amp;newsbit=60823</link>
-      <guid isPermaLink="false">https://rpgwatch.com/show/newsbit?rwsiteid=1&amp;newsbit=60823</guid>
-      <pubDate>Sun, 27 Dec 2026 06:37:34 GMT</pubDate>
+      <title>Dungeon Automata - Release Date: January 26, 2027</title>
+      <link>https://rpgwatch.com/show/newsbit?rwsiteid=1&amp;newsbit=60828</link>
+      <guid isPermaLink="false">https://rpgwatch.com/show/newsbit?rwsiteid=1&amp;newsbit=60828</guid>
+      <pubDate>Mon, 28 Dec 2026 08:13:22 GMT</pubDate>
       <category>Games</category>
       <source url="https://rpgwatch.com/files/rss1.xml">RPG-Watch</source>
-      <description><![CDATA[The Turn Based Lovers present 15 turn-based games that can be checked out: 15 Turn-Based RPGs You Can Try for FREE Right Now With the holiday season bringing very few new releases, I decided to dedicate this special Christmas edition to 15 turn-based RPGs, tactical games, and strategy titles you can try for free right now....]]></description>
+      <description><![CDATA[The autobattler Dungeon Automata will be released on January 26, 2027: Dungeon Automata「Algolemeth」| Date announce | Coming Jan 26th, 2027! | Dub Ver. Dungeon Automata「Algolemeth」is an "autologic": a JRPG dungeon crawler meets auto battler where you control your party with visual node-based programming....]]></description>
+    </item>
+    <item>
+      <title>Quester: The Abyss - Announced</title>
+      <link>https://rpgwatch.com/show/newsbit?rwsiteid=1&amp;newsbit=60827</link>
+      <guid isPermaLink="false">https://rpgwatch.com/show/newsbit?rwsiteid=1&amp;newsbit=60827</guid>
+      <pubDate>Mon, 28 Dec 2026 07:55:25 GMT</pubDate>
+      <category>Games</category>
+      <source url="https://rpgwatch.com/files/rss1.xml">RPG-Watch</source>
+      <description><![CDATA[The dungeon crawler Quester: The Abyss has been announced: Announcing QUESTER: The Abyss! We are excited to reveal the truth behind the Super Sekkrit Project™.QUESTER: The Abyss is a dungeon crawler that combines the laid-back gameplay of Dragon Ruins with the setting and characters of the QUESTER series....]]></description>
+    </item>
+    <item>
+      <title>RPGamer - Most Anticipated Games 2027</title>
+      <link>https://rpgwatch.com/show/newsbit?rwsiteid=1&amp;newsbit=60826</link>
+      <guid isPermaLink="false">https://rpgwatch.com/show/newsbit?rwsiteid=1&amp;newsbit=60826</guid>
+      <pubDate>Mon, 28 Dec 2026 06:14:41 GMT</pubDate>
+      <category>Games</category>
+      <source url="https://rpgwatch.com/files/rss1.xml">RPG-Watch</source>
+      <description><![CDATA[RPGamer's volunteer team wants to play these games in 2027: RPGamer’s Most Anticipated Games: 2027 Edition 2026 was hardly short of top-drawer RPGs for us to sink our teeth into, but 2027’s upcoming slate looks even more daunting. It’s packed with some fascinating new beginnings as well as grand continuations and finales....]]></description>
     </item>
   </channel>
 </rss>

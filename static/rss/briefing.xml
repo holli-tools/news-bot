@@ -5,197 +5,197 @@
     <link>https://holli-news-bot.streamlit.app/?tab=ki</link>
     <description>Die von der Gemini KI kuratierten Top-Nachrichten aus allen Kategorien.</description>
     <language>de</language>
-    <lastBuildDate>Mon, 28 Dec 2026 13:23:29 GMT</lastBuildDate>
+    <lastBuildDate>Tue, 29 Dec 2026 06:02:22 GMT</lastBuildDate>
     <generator>News Bot RSS Engine</generator>
     <atom:link href="https://cdn.jsdelivr.net/gh/hschenke/news-bot@main/static/rss/briefing.xml" rel="self" type="application/rss+xml" />
     <item>
-      <title>[Mahlsdorf] Nächtlicher Brand auf ALBA-Recyclinghof: Glutnester rufen Feuerwehr ein zweites Mal auf den Plan</title>
-      <link>https://holli-news-bot.streamlit.app/?read=https%3A%2F%2Fmarzahn-hellersdorf.com%2Fnaechtlicher-brand-auf-alba-recyclinghof-glutnester-rufen-feuerwehr-ein-zweites-mal-auf-den-plan%2F</link>
-      <guid isPermaLink="false">tag:google.com,2013:googlealerts/feed:4682207797614249180</guid>
-      <pubDate>Sun, 27 Dec 2026 09:32:27 +0000</pubDate>
+      <title>[Mahlsdorf] S-Bahn Berlin on X: "Update: #S5 Der Polizeieinsatz in #Mahlsdorf ist beendet. Der ...</title>
+      <link>https://holli-news-bot.streamlit.app/?read=https%3A%2F%2Fx.com%2FSBahnBerlin%2Fstatus%2F2137640507626901684</link>
+      <guid isPermaLink="false">tag:google.com,2013:googlealerts/feed:9825112549580976682</guid>
+      <pubDate>Mon, 28 Dec 2026 21:09:49 +0000</pubDate>
       <category>Berlin</category>
       <source url="https://www.google.de/alerts/feeds/04536167566068725751/5122145494998449956">Mahlsdorf</source>
-      <description><![CDATA[<p>Nach einem nächtlichen Brand auf dem ALBA-Recyclinghof flammten Glutnester auf, sodass die Feuerwehr ein zweites Mal ausrücken musste.</p>]]></description>
+      <description><![CDATA[<p>Nach dem Ende des Polizeieinsatzes in Mahlsdorf wurde der Zugverkehr auf der Linie S5 wieder aufgenommen, es kommt jedoch noch zu Verspätungen.</p>]]></description>
     </item>
     <item>
-      <title>[Mahlsdorf] Weihnachtsbaum-Abholung 2027: Zwei Termine für Marzahn-Hellersdorf</title>
-      <link>https://holli-news-bot.streamlit.app/?read=https%3A%2F%2Fmarzahn-hellersdorf.com%2Fweihnachtsbaum-abholung-2027-zwei-termine-fuer-marzahn-hellersdorf%2F</link>
-      <guid isPermaLink="false">tag:google.com,2013:googlealerts/feed:9472646444500927648</guid>
-      <pubDate>Sun, 27 Dec 2026 06:38:09 +0000</pubDate>
+      <title>[Polizeimeldungen Berlin] Jugendlicher bei Auseinandersetzung durch Messerstich verletzt</title>
+      <link>https://holli-news-bot.streamlit.app/?read=https%3A%2F%2Fwww.berlin.de%2Fpolizei%2Fpolizeimeldungen%2F2026%2Fpressemitteilung.1756448.php</link>
+      <guid isPermaLink="false">/polizei/polizeimeldungen/2026/pressemitteilung.1756448.php</guid>
+      <pubDate>Mon, 28 Dec 2026 10:32:03 +0000</pubDate>
+      <category>Berlin</category>
+      <source url="https://www.berlin.de/polizei/polizeimeldungen/index.php/rss">Polizeimeldungen Berlin</source>
+      <description><![CDATA[<p>Bei einer Auseinandersetzung an einer Straßenbahnhaltestelle in Hellersdorf wurde ein 17-jähriger Jugendlicher durch einen Messerstich verletzt.</p>]]></description>
+    </item>
+    <item>
+      <title>[Mahlsdorf] S5: Verspätungen und Zugausfälle nach Polizeieinsatz in Mahlsdorf - S-Bahn Meldungen</title>
+      <link>https://holli-news-bot.streamlit.app/?read=https%3A%2F%2Fsbahn-meldungen.de%2Fberlin%2Fmeldungen%2Fnach-einem-polizeieinsatz-in-mahlsdorf-kommt-es-auf-der-linie-s</link>
+      <guid isPermaLink="false">tag:google.com,2013:googlealerts/feed:6214571000553153053</guid>
+      <pubDate>Mon, 28 Dec 2026 20:36:25 +0000</pubDate>
       <category>Berlin</category>
       <source url="https://www.google.de/alerts/feeds/04536167566068725751/5122145494998449956">Mahlsdorf</source>
-      <description><![CDATA[<p>Für den gesamten Bezirk Marzahn-Hellersdorf wurden zwei kostenlose Termine zur Abholung von Weihnachtsbäumen im Jahr 2027 bekannt gegeben.</p>]]></description>
+      <description><![CDATA[<p>Infolge eines Polizeieinsatzes in Mahlsdorf kommt es auf der S-Bahn-Linie S5 weiterhin zu Verspätungen und Zugausfällen.</p>]]></description>
     </item>
     <item>
-      <title>[Hertha Alert] So ist Stefan Leitl bei Hertha das Comeback des Jahres gelungen</title>
-      <link>https://holli-news-bot.streamlit.app/?read=https%3A%2F%2Fwww.rbb24.de%2Fsport%2Fbeitrag%2F2026%2F12%2Ffussball-hertha-bsc-stefan-leitl-trainer-goerlich-erfolg-aufstieg-comeback.html</link>
-      <guid isPermaLink="false">tag:google.com,2013:googlealerts/feed:16973836255165455754</guid>
-      <pubDate>Sun, 27 Dec 2026 14:07:34 +0000</pubDate>
-      <category>Berlin</category>
-      <source url="https://www.google.de/alerts/feeds/04536167566068725751/1980631152170714655">Hertha Alert</source>
-      <description><![CDATA[<p>Nach anhaltender Kritik am Ende der Vorsaison hat sich Stefan Leitl bei Hertha BSC innerhalb von sieben Monaten zum gefeierten Trainer entwickelt.</p>]]></description>
-    </item>
-    <item>
-      <title>[RBB Sport] Amateurfußball-Jahr 2026: Self-Made-Stadion, 31:0 und Comeback</title>
-      <link>https://holli-news-bot.streamlit.app/?read=https%3A%2F%2Fwww.rbb24.de%2Fsport%2Fbeitrag%2F2026%2F12%2Fberlin-brandenburg-fussball-amateure-jahresrueckblick.html</link>
-      <guid isPermaLink="false">https://www.rbb24.de/sport/beitrag/2026/12/berlin-brandenburg-fussball-amateure-jahresrueckblick.html</guid>
-      <pubDate>Sun, 27 Dec 2026 16:56:36 +0000</pubDate>
+      <title>[RBB Sport] Selbstverteidigungs-Coach: "Zivilcourage hat deutlich abgenommen"</title>
+      <link>https://holli-news-bot.streamlit.app/?read=https%3A%2F%2Fwww.rbb24.de%2Fsport%2Fbeitrag%2F2026%2F12%2Fberlin-brandenburg-selbstverteidigung-gewalt-notwehr-frauen-kinder-winter-training-interview.html</link>
+      <guid isPermaLink="false">https://www.rbb24.de/sport/beitrag/2026/12/berlin-brandenburg-selbstverteidigung-gewalt-notwehr-frauen-kinder-winter-training-interview.html</guid>
+      <pubDate>Mon, 28 Dec 2026 16:23:20 +0000</pubDate>
       <category>Berlin</category>
       <source url="https://www.rbb24.de/sport/index.xml/feed=rss.xml">RBB Sport</source>
-      <description><![CDATA[<p>Der Amateurfußball in Berlin und Brandenburg sorgte im Jahr 2026 unter anderem mit ungewöhnlichen Spielausgängen und besonderen Geschichten für Aufsehen.</p>]]></description>
+      <description><![CDATA[<p>Trainer Sven Mattiß bietet in Berlin und Brandenburg Selbstverteidigungskurse an und analysiert die Ursachen für mangelnde Zivilcourage im öffentlichen Raum.</p>]]></description>
     </item>
     <item>
-      <title>[RBB Sport] Zwölf-Tore-Spektakel: Eisbären Berlin gewinnen in Wolfsburg</title>
-      <link>https://holli-news-bot.streamlit.app/?read=https%3A%2F%2Fwww.rbb24.de%2Fsport%2Fbeitrag%2F2026%2F12%2Feishockey-del-eisbaeren-berlin-grizzlys-wolfsburg-auswaerts-spielbericht.html</link>
-      <guid isPermaLink="false">https://www.rbb24.de/sport/beitrag/2026/12/eishockey-del-eisbaeren-berlin-grizzlys-wolfsburg-auswaerts-spielbericht.html</guid>
-      <pubDate>Sun, 27 Dec 2026 15:47:39 +0000</pubDate>
+      <title>[RBB Sport] Krise in Köpenick: Union Berlin kämpft mit der eigenen Mannschaft</title>
+      <link>https://holli-news-bot.streamlit.app/?read=https%3A%2F%2Fwww.rbb24.de%2Fsport%2Fbeitrag%2F2026%2F12%2Ffussball-bundesliga-union-berlin-analyse-2026-krise-klassenerhalt.html</link>
+      <guid isPermaLink="false">https://www.rbb24.de/sport/beitrag/2026/12/fussball-bundesliga-union-berlin-analyse-2026-krise-klassenerhalt.html</guid>
+      <pubDate>Mon, 28 Dec 2026 08:47:00 +0000</pubDate>
       <category>Berlin</category>
       <source url="https://www.rbb24.de/sport/index.xml/feed=rss.xml">RBB Sport</source>
-      <description><![CDATA[<p>Die Eisbären Berlin konnten ein torreiches Eishockey-Duell auswärts gegen die Grizzlys Wolfsburg für sich entscheiden.</p>]]></description>
+      <description><![CDATA[<p>Union Berlin befindet sich nach mehreren Trainerwechseln und einem schwachen Start in den Abstiegskampf der Fußball-Bundesliga.</p>]]></description>
     </item>
     <item>
-      <title>[Witz des Tages] Ein Trabbi bleibt auf der Autobahn stehen.</title>
-      <link>https://holli-news-bot.streamlit.app/?read=https%3A%2F%2Fwww.hahaha.de%2Fwitze%2Fauto%2Ftrabbi%2F13179%2Fein-trabbi-bleibt-auf-der-autobahn-stehen.html</link>
-      <guid isPermaLink="false">https://www.hahaha.de/witze/auto/trabbi/13179/ein-trabbi-bleibt-auf-der-autobahn-stehen.html</guid>
-      <pubDate>Mon, 28 Dec 2026 00:00:00 +0000</pubDate>
+      <title>[Witz des Tages] Zwei Frauen spielen Golf. Die eine macht</title>
+      <link>https://holli-news-bot.streamlit.app/?read=https%3A%2F%2Fwww.hahaha.de%2Fwitze%2Fsport%2Fallgemein%2F6831%2Fzwei-frauen-spielen-golf-die-eine-macht.html</link>
+      <guid isPermaLink="false">https://www.hahaha.de/witze/sport/allgemein/6831/zwei-frauen-spielen-golf-die-eine-macht.html</guid>
+      <pubDate>Tue, 29 Dec 2026 00:00:00 +0000</pubDate>
       <category>Fun</category>
       <source url="https://www.hahaha.de/witze/witzdestages.xml">Witz des Tages</source>
-      <description><![CDATA[<p>Ein Trabbi bleibt auf der Autobahn stehen. Ein freudlicher Porschefahrer hält an und schleppt ihn ab. Als ein Ferrari an den beiden vorbeizieht, denkt sich der Porschefahrer: "Den hol' ich ein!" Der Trabbifahrer bekommt bei 200 km/h Angst, blinkt und hupt heftig. Bei der nächsten Tankstelle sieht der Tankwart das und sagt zu seinem Kunden: "Haben Sie das gesehen? Vorne ein Ferrari mit 240, dahinter ein Porsche mit 240, dann ein Trabbi, der hupt und blinkt und die lassen ihn nicht vorbei!"</p>]]></description>
+      <description><![CDATA[<p>Zwei Frauen spielen Golf. Die eine macht den Abschlag - kräftig, schnell, weit - und mitten in eine Gruppe Golfer hinein. Einer der Männer greift sich zwischen die Beine und fällt wie ein gefällter Baum um. Die beiden Frauen eilen hinzu, um zu helfen. Der arme Kerl wälzt sich stöhnend am Boden, die Hände immer noch zwischen den Beinen. Die eine kniet sich herunter und sagt zu dem Verletzten: "Ich bin Masseurin, vielleicht kann ich Ihnen helfen und Ihr Leiden lindern." Er lehnt stöhnend ab. Sie fühlt sich schuldig für die Verfassung des Mannes und schiebt mit sanfter Gewalt seine Hände zu Seite, öffnet vorsichtig seine Hose und fängt an, ihn im Genitalbereich zu massieren. Sein Gesichtsaudruck zeigt nach kurzer Zeit, dass es ihm offenbar besser geht. Auf ihre Frage wie denn sein Befinden nun sei antwortet er: "Da unten geht´s mir großartig, aber mein Daumen tut immer noch höllisch weh!"</p>]]></description>
     </item>
     <item>
-      <title>[Hertha Alert] Hertha geht hoch - und wer noch? Die 5 Zweitliga-Aufstiegskandidaten im Check - 90min</title>
-      <link>https://holli-news-bot.streamlit.app/?read=https%3A%2F%2Fwww.90min.de%2Fhertha-geht-hoch-und-wer-noch-die-5-zweitliga-aufstiegskandidaten-im-check</link>
-      <guid isPermaLink="false">tag:google.com,2013:googlealerts/feed:13800092550686237923</guid>
-      <pubDate>Sun, 27 Dec 2026 14:21:50 +0000</pubDate>
+      <title>[Hertha Alert] Ticketinfos zum Auswärtsspiel beim 1. FC Heidenheim - Hertha BSC</title>
+      <link>https://holli-news-bot.streamlit.app/?read=https%3A%2F%2Fwww.herthabsc.com%2Fde%2Fnachrichten%2F2026%2F12%2Ftickets-fchbsc-2627</link>
+      <guid isPermaLink="false">tag:google.com,2013:googlealerts/feed:16573653688912283383</guid>
+      <pubDate>Mon, 28 Dec 2026 16:21:30 +0000</pubDate>
       <category>Fußball</category>
       <source url="https://www.google.de/alerts/feeds/04536167566068725751/1980631152170714655">Hertha Alert</source>
-      <description><![CDATA[<p>Eine Analyse beleuchtet die Aussichten der aktuellen Aufstiegskandidaten in der 2. Bundesliga, in der Hertha BSC nach starkem Umbruch eine Rolle spielt.</p>]]></description>
+      <description><![CDATA[<p>Hertha BSC hat die Ticketinformationen für das kommende Auswärtsspiel der Rückrunde beim 1. FC Heidenheim veröffentlicht.</p>]]></description>
     </item>
     <item>
-      <title>[Hertha Alert] Hertha BSC: Berater von Julian Eitschberger enthüllt Anfragen für Verteidiger - Berliner Morgenpost</title>
-      <link>https://holli-news-bot.streamlit.app/?read=https%3A%2F%2Fwww.morgenpost.de%2Fsport%2Fhertha%2Farticle414010299%2Fberater-von-hertha-verteidiger-es-gibt-anfragen-fuer-julian-eitschberger.html</link>
-      <guid isPermaLink="false">tag:google.com,2013:googlealerts/feed:15914952904690699790</guid>
-      <pubDate>Sun, 27 Dec 2026 11:44:36 +0000</pubDate>
+      <title>[Hertha Alert] Blau-weißer Jahresrückblick - Hertha BSC</title>
+      <link>https://holli-news-bot.streamlit.app/?read=https%3A%2F%2Fwww.herthabsc.com%2Fde%2Fnachrichten%2F2026%2F12%2Fkurzpass-kw53-2627</link>
+      <guid isPermaLink="false">tag:google.com,2013:googlealerts/feed:14339534868738512674</guid>
+      <pubDate>Mon, 28 Dec 2026 15:25:19 +0000</pubDate>
       <category>Fußball</category>
       <source url="https://www.google.de/alerts/feeds/04536167566068725751/1980631152170714655">Hertha Alert</source>
-      <description><![CDATA[<p>Nach seiner Entwicklung zur Stammkraft bei Hertha BSC liegen für den Abwehrspieler Julian Eitschberger konkrete Anfragen anderer Vereine vor.</p>]]></description>
+      <description><![CDATA[<p>Hertha BSC blickt in einem ausführlichen Jahresrückblick auf zwölf ereignisreiche Monate zurück.</p>]]></description>
     </item>
     <item>
-      <title>[Hertha Alert] Meister-Ansage aus Leverkusen: Hier sieht Ibrahim Maza die Werkself gegenüber Bayern im Vorteil</title>
-      <link>https://holli-news-bot.streamlit.app/?read=https%3A%2F%2Fwww.tag24.de%2Fsport%2Ffussball%2Fverein%2Fbayer-04-leverkusen%2Fmeister-ansage-aus-leverkusen-hier-sieht-ibrahim-maza-die-werkself-gegenueber-bayern-im-vorteil-3560244</link>
-      <guid isPermaLink="false">tag:google.com,2013:googlealerts/feed:1116184729830724527</guid>
-      <pubDate>Sun, 27 Dec 2026 17:27:07 +0000</pubDate>
+      <title>[Hertha Alert] Der 100-Punkte-Song von Hertha BSC: Das Lied wird ungeschlagen sein - 11FREUNDE</title>
+      <link>https://holli-news-bot.streamlit.app/?read=https%3A%2F%2Fwww.11freunde.de%2F2-bundesliga%2Fder-100-punkte-song-von-hertha-bsc-das-lied-wird-ungeschlagen-sein-a-8fe35f10-244d-42f0-a76f-0540c23167a8</link>
+      <guid isPermaLink="false">tag:google.com,2013:googlealerts/feed:10112635673002008052</guid>
+      <pubDate>Mon, 28 Dec 2026 15:11:54 +0000</pubDate>
       <category>Fußball</category>
       <source url="https://www.google.de/alerts/feeds/04536167566068725751/1980631152170714655">Hertha Alert</source>
-      <description><![CDATA[<p>Der aus der Hertha-Jugend stammende Ibrahim Maza äußert sich zu den Meisterschaftschancen von Bayer Leverkusen im Vergleich zum FC Bayern.</p>]]></description>
+      <description><![CDATA[<p>Das 100-Punkte-Lied von Hertha BSC hat sich in der Hinrunde als unerwarteter und viraler Ohrwurm erwiesen.</p>]]></description>
     </item>
     <item>
-      <title>[Hertha Alert] 2. Bundesliga Marktwerte: Neues Update &amp; teuerste Spieler - Tipsterio</title>
-      <link>https://holli-news-bot.streamlit.app/?read=https%3A%2F%2Ftipsterio.de%2F2-bundesliga-marktwerte%2F</link>
-      <guid isPermaLink="false">tag:google.com,2013:googlealerts/feed:13091366891245052212</guid>
-      <pubDate>Sun, 27 Dec 2026 23:10:22 +0000</pubDate>
+      <title>[Hertha Alert] Nicht Adewumi oder Pedersen: Jon Dagur Thorsteinsson ist Hertha BSCs größte Überraschung</title>
+      <link>https://holli-news-bot.streamlit.app/?read=https%3A%2F%2Fwww.tag24.de%2Fsport%2Ffussball%2Fverein%2Fhertha-bsc%2Fnicht-adewumi-oder-pedersen-er-ist-herthas-groesste-ueberraschung-3560349</link>
+      <guid isPermaLink="false">tag:google.com,2013:googlealerts/feed:9401052748651505054</guid>
+      <pubDate>Mon, 28 Dec 2026 15:09:05 +0000</pubDate>
       <category>Fußball</category>
       <source url="https://www.google.de/alerts/feeds/04536167566068725751/1980631152170714655">Hertha Alert</source>
-      <description><![CDATA[<p>Das aktuelle Marktwerte-Update der 2. Bundesliga zeigt die wertvollsten Akteure der Liga, darunter auch Spieler von Hertha BSC und Nürnberg.</p>]]></description>
+      <description><![CDATA[<p>Nach einer starken Hinrunde sticht Jon Dagur Thorsteinsson als besonders positive sportliche Überraschung im Kader von Hertha BSC heraus.</p>]]></description>
     </item>
     <item>
-      <title>[Transfermarkt] Größte Marktwert-Gewinner 2026: Diomande unerreicht – Olise fünfmal aufgewertet</title>
-      <link>https://holli-news-bot.streamlit.app/?read=https%3A%2F%2Fwww.transfermarkt.de%2Fgrosste-marktwert-gewinner-2026-diomande-unerreicht-olise-funfmal-aufgewertet%2Fview%2Fnews%2F492990</link>
-      <guid isPermaLink="false">https://www.transfermarkt.de/grosste-marktwert-gewinner-2026-diomande-unerreicht-olise-funfmal-aufgewertet/view/news/492990</guid>
-      <pubDate>Sun, 27 Dec 2026 18:30:01 +0000</pubDate>
+      <title>[Hertha Alert] Hallenmasters in Wiesbaden: 14 Teams jagen den Titel der U15-Juniorinnen</title>
+      <link>https://holli-news-bot.streamlit.app/?read=https%3A%2F%2Fwiesbadenaktuell.de%2F2026%2F12%2F28%2Fhallenmasters-in-wiesbaden-14-teams-jagen-den-titel-der-u15-juniorinnen%2F</link>
+      <guid isPermaLink="false">tag:google.com,2013:googlealerts/feed:7770396402224787695</guid>
+      <pubDate>Mon, 28 Dec 2026 21:43:48 +0000</pubDate>
       <category>Fußball</category>
-      <source url="https://www.transfermarkt.de/rss/news">Transfermarkt</source>
-      <description><![CDATA[<p>Transfermarkt blickt auf die Profis zurück, die ihren Marktwert im Kalenderjahr 2026 am stärksten gesteigert haben.</p>]]></description>
+      <source url="https://www.google.de/alerts/feeds/04536167566068725751/1980631152170714655">Hertha Alert</source>
+      <description><![CDATA[<p>Beim Hallenmasters der U15-Juniorinnen in Wiesbaden nehmen unter anderem die Teams von Schalke, Hoffenheim und Hertha BSC teil.</p>]]></description>
     </item>
     <item>
-      <title>[Might &amp; Magic Alert] Heroes of Might &amp; Magic: Olden Era Key kaufen – Preisvergleich für PC (Steam) - MMOBase</title>
-      <link>https://holli-news-bot.streamlit.app/?read=https%3A%2F%2Fwww.mmobase.de%2Fpreisvergleich%2Fheroes-of-might-magic-olden-era%2F</link>
-      <guid isPermaLink="false">tag:google.com,2013:googlealerts/feed:6406734355558328833</guid>
-      <pubDate>Sun, 27 Dec 2026 22:52:41 +0000</pubDate>
-      <category>Games</category>
-      <source url="https://www.google.de/alerts/feeds/04536167566068725751/6987430504538823876">Might &amp; Magic Alert</source>
-      <description><![CDATA[<p>Ein Live-Preisvergleich listet Angebote für den Steam-Key des PC-Titels Heroes of Might & Magic: Olden Era auf.</p>]]></description>
-    </item>
-    <item>
-      <title>[Might &amp; Magic Alert] Heroes of Might and Magic III: The Board Game Naval Battles Expansion (DE)</title>
-      <link>https://holli-news-bot.streamlit.app/?read=https%3A%2F%2Fwww.dersockelshop.de%2FHeroes-of-Might-and-Magic-III-The-Board-Game-Naval-Battles-Expansion-DE.html</link>
-      <guid isPermaLink="false">tag:google.com,2013:googlealerts/feed:286463398752747045</guid>
-      <pubDate>Sun, 27 Dec 2026 19:12:29 +0000</pubDate>
-      <category>Games</category>
-      <source url="https://www.google.de/alerts/feeds/04536167566068725751/6987430504538823876">Might &amp; Magic Alert</source>
-      <description><![CDATA[<p>Die deutsche Ausgabe der Erweiterung "Naval Battles" für das Brettspiel zu Heroes of Might and Magic III ist im Handel erhältlich.</p>]]></description>
-    </item>
-    <item>
-      <title>[Dungeon crawler] Diablo: So machte uns Blizzard damals alle süchtig - PC Games</title>
-      <link>https://holli-news-bot.streamlit.app/?read=https%3A%2F%2Fwww.pcgames.de%2FDiablo-Spiel-21364%2FSpecials%2FRetro-Rueckblick-Blizzard-Video-Special-Hellfire-DevilutionX-Playstation-1563300%2F2%2F</link>
-      <guid isPermaLink="false">tag:google.com,2013:googlealerts/feed:6153914618575045255</guid>
-      <pubDate>Sun, 27 Dec 2026 13:44:49 +0000</pubDate>
-      <category>Games</category>
-      <source url="https://www.google.com/alerts/feeds/04536167566068725751/1080678925900630527">Dungeon crawler</source>
-      <description><![CDATA[<p>Ein Retro-Rückblick widmet sich dem ersten Teil der Diablo-Reihe und beleuchtet die Faszination des klassischen Dungeon Crawlers.</p>]]></description>
-    </item>
-    <item>
-      <title>[RPG-Watch] Queen's Domain - Review</title>
-      <link>https://holli-news-bot.streamlit.app/?read=https%3A%2F%2Frpgwatch.com%2Fshow%2Fnewsbit%3Frwsiteid%3D1%26newsbit%3D60825</link>
-      <guid isPermaLink="false">https://rpgwatch.com/show/newsbit?rwsiteid=1&amp;newsbit=60825</guid>
-      <pubDate>Sun, 27 Dec 2026 09:10:46 +0000</pubDate>
+      <title>[RPG-Watch] Lufia I &amp; II - Release Date: April 22, 2027</title>
+      <link>https://holli-news-bot.streamlit.app/?read=https%3A%2F%2Frpgwatch.com%2Fshow%2Fnewsbit%3Frwsiteid%3D1%26newsbit%3D60830</link>
+      <guid isPermaLink="false">https://rpgwatch.com/show/newsbit?rwsiteid=1&amp;newsbit=60830</guid>
+      <pubDate>Mon, 28 Dec 2026 08:47:43 +0000</pubDate>
       <category>Games</category>
       <source url="https://rpgwatch.com/files/rss1.xml">RPG-Watch</source>
-      <description><![CDATA[<p>Das Action-RPG Queen's Domain wird in einer Review als Liebeserklärung an alte Rollenspiele und exploratives Gameplay beschrieben.</p>]]></description>
+      <description><![CDATA[<p>Die Neuauflage "Lufia I & II The Sinistrals Saga" erscheint am 22. April 2027 für Fans klassischer JRPGs.</p>]]></description>
     </item>
     <item>
-      <title>[RPG-Watch] Silver Palace - Review</title>
-      <link>https://holli-news-bot.streamlit.app/?read=https%3A%2F%2Frpgwatch.com%2Fshow%2Fnewsbit%3Frwsiteid%3D1%26newsbit%3D60824</link>
-      <guid isPermaLink="false">https://rpgwatch.com/show/newsbit?rwsiteid=1&amp;newsbit=60824</guid>
-      <pubDate>Sun, 27 Dec 2026 09:03:28 +0000</pubDate>
+      <title>[RPG-Watch] Muramasa: Revenant Blades - Announced for February 4, 2027</title>
+      <link>https://holli-news-bot.streamlit.app/?read=https%3A%2F%2Frpgwatch.com%2Fshow%2Fnewsbit%3Frwsiteid%3D1%26newsbit%3D60829</link>
+      <guid isPermaLink="false">https://rpgwatch.com/show/newsbit?rwsiteid=1&amp;newsbit=60829</guid>
+      <pubDate>Mon, 28 Dec 2026 08:40:34 +0000</pubDate>
       <category>Games</category>
       <source url="https://rpgwatch.com/files/rss1.xml">RPG-Watch</source>
-      <description><![CDATA[<p>Eine Spielbesprechung beleuchtet den ersten Teil des Titels Silver Palace als offenen Detektiv-Gacha-Mix.</p>]]></description>
+      <description><![CDATA[<p>Vanillaware und Marvelous haben das Action-RPG "Muramasa: Revenant Blades" für den 4. Februar 2027 angekündigt.</p>]]></description>
     </item>
     <item>
-      <title>[TechCrunch AI] Trump warns Republicans that chip export bill would make attack on Taiwan ‘inevitable’</title>
-      <link>https://holli-news-bot.streamlit.app/?read=https%3A%2F%2Ftechcrunch.com%2F2026%2F12%2F27%2Ftrump-warns-republicans-that-chip-export-bill-would-make-attack-on-taiwan-inevitable%2F</link>
-      <guid isPermaLink="false">https://techcrunch.com/?p=3203733</guid>
-      <pubDate>Sun, 27 Dec 2026 22:15:00 +0000</pubDate>
+      <title>[RPG-Watch] Dungeon Automata - Release Date: January 26, 2027</title>
+      <link>https://holli-news-bot.streamlit.app/?read=https%3A%2F%2Frpgwatch.com%2Fshow%2Fnewsbit%3Frwsiteid%3D1%26newsbit%3D60828</link>
+      <guid isPermaLink="false">https://rpgwatch.com/show/newsbit?rwsiteid=1&amp;newsbit=60828</guid>
+      <pubDate>Mon, 28 Dec 2026 08:13:22 +0000</pubDate>
+      <category>Games</category>
+      <source url="https://rpgwatch.com/files/rss1.xml">RPG-Watch</source>
+      <description><![CDATA[<p>Der Autobattler-Dungeon-Crawler "Dungeon Automata" mit node-basierter Programmierung erscheint am 26. Januar 2027.</p>]]></description>
+    </item>
+    <item>
+      <title>[RPG-Watch] Quester: The Abyss - Announced</title>
+      <link>https://holli-news-bot.streamlit.app/?read=https%3A%2F%2Frpgwatch.com%2Fshow%2Fnewsbit%3Frwsiteid%3D1%26newsbit%3D60827</link>
+      <guid isPermaLink="false">https://rpgwatch.com/show/newsbit?rwsiteid=1&amp;newsbit=60827</guid>
+      <pubDate>Mon, 28 Dec 2026 07:55:25 +0000</pubDate>
+      <category>Games</category>
+      <source url="https://rpgwatch.com/files/rss1.xml">RPG-Watch</source>
+      <description><![CDATA[<p>Mit "Quester: The Abyss" wurde ein neuer Dungeon Crawler angekündigt, der Elemente bekannter Serien verbindet.</p>]]></description>
+    </item>
+    <item>
+      <title>[RPG-Watch] RPGamer - Most Anticipated Games 2027</title>
+      <link>https://holli-news-bot.streamlit.app/?read=https%3A%2F%2Frpgwatch.com%2Fshow%2Fnewsbit%3Frwsiteid%3D1%26newsbit%3D60826</link>
+      <guid isPermaLink="false">https://rpgwatch.com/show/newsbit?rwsiteid=1&amp;newsbit=60826</guid>
+      <pubDate>Mon, 28 Dec 2026 06:14:41 +0000</pubDate>
+      <category>Games</category>
+      <source url="https://rpgwatch.com/files/rss1.xml">RPG-Watch</source>
+      <description><![CDATA[<p>Das RPGamer-Team hat eine Vorschau auf die meisterwarteten Rollenspiele des Jahres 2027 veröffentlicht.</p>]]></description>
+    </item>
+    <item>
+      <title>[TechCrunch AI] AI’s gift to workers in 2027 could be more security holes to patch</title>
+      <link>https://holli-news-bot.streamlit.app/?read=https%3A%2F%2Ftechcrunch.com%2F2026%2F12%2F28%2Fais-gift-to-workers-in-2027-could-be-more-security-holes-to-patch%2F</link>
+      <guid isPermaLink="false">https://techcrunch.com/?p=3203814</guid>
+      <pubDate>Mon, 28 Dec 2026 22:30:28 +0000</pubDate>
       <category>Tech &amp; AI</category>
       <source url="https://techcrunch.com/category/artificial-intelligence/feed/">TechCrunch AI</source>
-      <description><![CDATA[<p>In einer Mitteilung warnte Donald Trump republikanische Abgeordnete davor, dass neue Chip-Exportkontrollen einen Angriff auf Taiwan unausweichlich machen könnten.</p>]]></description>
+      <description><![CDATA[<p>KI drückt zwar bislang nicht auf den Arbeitsmarkt durch, könnte aber im Jahr 2027 zu neuen Sicherheitslücken und erhöhtem Cybersecurity-Bedarf führen.</p>]]></description>
     </item>
     <item>
-      <title>[TechCrunch AI] Google says it’s adding guardrails to prevent Gemini from weakening cryptography</title>
-      <link>https://holli-news-bot.streamlit.app/?read=https%3A%2F%2Ftechcrunch.com%2F2026%2F12%2F27%2Fgoogle-says-its-adding-guardrails-to-prevent-gemini-from-weakening-cryptography%2F</link>
-      <guid isPermaLink="false">https://techcrunch.com/?p=3203724</guid>
-      <pubDate>Sun, 27 Dec 2026 19:32:22 +0000</pubDate>
+      <title>[TechCrunch AI] Can a word-guessing game keep AI under control?</title>
+      <link>https://holli-news-bot.streamlit.app/?read=https%3A%2F%2Ftechcrunch.com%2F2026%2F12%2F28%2Fopenai-thinks-perplexity-could-help-put-a-speed-limit-on-ai-researchers-see-some-blind-spots%2F</link>
+      <guid isPermaLink="false">https://techcrunch.com/?p=3201834</guid>
+      <pubDate>Mon, 28 Dec 2026 21:27:00 +0000</pubDate>
       <category>Tech &amp; AI</category>
       <source url="https://techcrunch.com/category/artificial-intelligence/feed/">TechCrunch AI</source>
-      <description><![CDATA[<p>Google kündigt zusätzliche Schutzmaßnahmen an, um zu verhindern, dass das KI-Modell Gemini kryptografische Sicherheitsschwächen erzeugt.</p>]]></description>
+      <description><![CDATA[<p>Perplexity bietet neue Methoden zur Messung von KI-Fähigkeiten, obwohl Experten auch blinde Flecken bei der Geschwindigkeitskontrolle sehen.</p>]]></description>
     </item>
     <item>
-      <title>[TechCrunch AI] Asia-Pacific ends 2026 on high cyber alert</title>
-      <link>https://holli-news-bot.streamlit.app/?read=https%3A%2F%2Ftechcrunch.com%2F2026%2F12%2F27%2Fasia-pacific-ends-2026-on-high-cyber-alert%2F</link>
-      <guid isPermaLink="false">https://techcrunch.com/?p=3203711</guid>
-      <pubDate>Sun, 27 Dec 2026 17:00:00 +0000</pubDate>
+      <title>[TechCrunch AI] When OpenAI ships your roadmap: 5 lessons for AI founders in 2027</title>
+      <link>https://holli-news-bot.streamlit.app/?read=https%3A%2F%2Ftechcrunch.com%2F2026%2F12%2F28%2Fwhen-openai-ships-your-roadmap-5-lessons-for-ai-founders-in-2027%2F</link>
+      <guid isPermaLink="false">https://techcrunch.com/?p=3202321</guid>
+      <pubDate>Mon, 28 Dec 2026 20:33:01 +0000</pubDate>
       <category>Tech &amp; AI</category>
       <source url="https://techcrunch.com/category/artificial-intelligence/feed/">TechCrunch AI</source>
-      <description><![CDATA[<p>Zum Jahresende 2026 befindet sich die Region Asien-Pazifik nach verdächtigen Cyberangriffen und Datenpfeilern in erhöhter Sicherheitsbereitschaft.</p>]]></description>
+      <description><![CDATA[<p>Tech-Experten und Investoren teilen fünf zentrale Lektionen für KI-Startups, um trotz starker Konkurrenz durch große Player wie OpenAI im Jahr 2027 erfolgreich zu bleiben.</p>]]></description>
     </item>
     <item>
-      <title>[Hacker News] Nvidia's AI chips use 6–9% of world EUV capacity, up from 1% in 2023</title>
-      <link>https://holli-news-bot.streamlit.app/?read=https%3A%2F%2Fepoch.ai%2Fdata-insights%2Fnvidia-euv-capacity-share</link>
-      <guid isPermaLink="false">https://epoch.ai/data-insights/nvidia-euv-capacity-share</guid>
-      <pubDate>Sun, 27 Dec 2026 13:29:24 +0000</pubDate>
+      <title>[AI News] Elon Musk sendet mit ersten Benchmarks zu Grok 4.8 ein Lebenszeichen</title>
+      <link>https://holli-news-bot.streamlit.app/?read=https%3A%2F%2Fwww.all-ai.de%2Fnews%2Fnews26top%2Felon-musk-grok-4-8-anfang</link>
+      <guid isPermaLink="false">https://www.all-ai.de/news/news26top/elon-musk-grok-4-8-anfang</guid>
+      <pubDate>Mon, 28 Dec 2026 08:06:19 +0000</pubDate>
       <category>Tech &amp; AI</category>
-      <source url="https://news.ycombinator.com/rss">Hacker News</source>
-      <description><![CDATA[<p>Analysen zeigen, dass Nvidias KI-Chips mittlerweile 6 bis 9 Prozent der weltweiten EUV-Lithografjekapazität beanspruchen.</p>]]></description>
+      <source url="https://www.all-ai.de/component/jmap/sitemap/rss?format=rss">AI News</source>
+      <description><![CDATA[<p>Elon Musk hat erste Benchmarks zu Grok 4.8 veröffentlicht, bei denen das xAI-Modell dank neuer Architektur auf den sechsten Platz vorrückt.</p>]]></description>
     </item>
     <item>
-      <title>[Hacker News] New stool test detects 90% of colorectal cancer cases</title>
-      <link>https://holli-news-bot.streamlit.app/?read=https%3A%2F%2Fwww.sciencedaily.com%2Freleases%2F2026%2F12%2F261220230524.htm</link>
-      <guid isPermaLink="false">https://www.sciencedaily.com/releases/2026/12/261220230524.htm</guid>
-      <pubDate>Sun, 27 Dec 2026 18:46:34 +0000</pubDate>
+      <title>[AI News] Yann LeCun wirft Anthropic Stimmungsmache gegen offene KI-Modelle vor</title>
+      <link>https://holli-news-bot.streamlit.app/?read=https%3A%2F%2Fwww.all-ai.de%2Fnews%2Fnews26top%2Flecun-weltuntergang-ki</link>
+      <guid isPermaLink="false">https://www.all-ai.de/news/news26top/lecun-weltuntergang-ki</guid>
+      <pubDate>Mon, 28 Dec 2026 07:51:19 +0000</pubDate>
       <category>Tech &amp; AI</category>
-      <source url="https://news.ycombinator.com/rss">Hacker News</source>
-      <description><![CDATA[<p>Ein neu entwickelter Stuhltest kann laut Studienergebnissen rund 90 Prozent der Fälle von Darmkrebs erkennen.</p>]]></description>
+      <source url="https://www.all-ai.de/component/jmap/sitemap/rss?format=rss">AI News</source>
+      <description><![CDATA[<p>KI-Forscher Yann LeCun kritisiert Anthropic scharf für angebliche Lobbyarbeit gegen Open-Source-KI-Modelle.</p>]]></description>
     </item>
   </channel>
 </rss>

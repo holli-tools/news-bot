@@ -5,257 +5,275 @@
     <link>https://holli-news-bot.streamlit.app/?category=Tech+%26+AI</link>
     <description>Aggregierte Nachrichten für die Kategorie 'Tech &amp; AI' aus dem News Bot.</description>
     <language>de</language>
-    <lastBuildDate>Mon, 28 Dec 2026 06:01:18 GMT</lastBuildDate>
+    <lastBuildDate>Tue, 29 Dec 2026 06:01:14 GMT</lastBuildDate>
     <generator>News Bot RSS Engine</generator>
     <atom:link href="https://cdn.jsdelivr.net/gh/hschenke/news-bot@main/static/rss/kategorien/tech-und-ai.xml" rel="self" type="application/rss+xml" />
     <item>
-      <title>FM Radio Cartridge for Game Boy</title>
-      <link>https://epbarger.github.io/electronics/2026/08/25/game-boy-fm-radio-cartridge.html</link>
-      <guid isPermaLink="false">https://epbarger.github.io/electronics/2026/08/25/game-boy-fm-radio-cartridge.html</guid>
-      <pubDate>Mon, 28 Dec 2026 04:39:26 GMT</pubDate>
+      <title>rm -rf /usr (2011)</title>
+      <link>https://github.com/MrMEEE/bumblebee-Old-and-abbandoned/issues/123</link>
+      <guid isPermaLink="false">https://github.com/MrMEEE/bumblebee-Old-and-abbandoned/issues/123</guid>
+      <pubDate>Tue, 29 Dec 2026 05:28:12 GMT</pubDate>
       <category>Tech &amp; AI</category>
       <source url="https://news.ycombinator.com/rss">Hacker News</source>
       <description><![CDATA[Comments]]></description>
     </item>
     <item>
-      <title>University of Arizona Systems Down After Cybersecurity Incident</title>
-      <link>https://it.arizona.edu/incident</link>
-      <guid isPermaLink="false">https://it.arizona.edu/incident</guid>
-      <pubDate>Mon, 28 Dec 2026 03:45:35 GMT</pubDate>
+      <title>Why Did the US Strike Cuba Now? The stated rationale doesn't make sense</title>
+      <link>https://www.theatlantic.com/ideas/2026/12/five-explanations-what-trump-just-did-cuba/689983/</link>
+      <guid isPermaLink="false">https://www.theatlantic.com/ideas/2026/12/five-explanations-what-trump-just-did-cuba/689983/</guid>
+      <pubDate>Tue, 29 Dec 2026 05:07:33 GMT</pubDate>
       <category>Tech &amp; AI</category>
       <source url="https://news.ycombinator.com/rss">Hacker News</source>
       <description><![CDATA[Comments]]></description>
     </item>
     <item>
-      <title>Show HN: Multiplayer ADE for Teams Alignment</title>
-      <link>https://chord.xerus.ai</link>
-      <guid isPermaLink="false">https://chord.xerus.ai</guid>
-      <pubDate>Mon, 28 Dec 2026 03:23:34 GMT</pubDate>
+      <title>Not One Case: How Every Single "Rogue AI" Incident Was Prompted to Go Rogue</title>
+      <link>https://emeraldbook.org/news/dec-2526-2/</link>
+      <guid isPermaLink="false">https://emeraldbook.org/news/dec-2526-2/</guid>
+      <pubDate>Tue, 29 Dec 2026 04:13:21 GMT</pubDate>
       <category>Tech &amp; AI</category>
       <source url="https://news.ycombinator.com/rss">Hacker News</source>
       <description><![CDATA[Comments]]></description>
     </item>
     <item>
-      <title>Writing Leads to Thinking</title>
-      <link>https://www.historians.org/perspectives-article/how-writing-leads-to-thinking-february-2010/</link>
-      <guid isPermaLink="false">https://www.historians.org/perspectives-article/how-writing-leads-to-thinking-february-2010/</guid>
-      <pubDate>Mon, 28 Dec 2026 02:59:06 GMT</pubDate>
+      <title>Gratitude in the Time of Private Equity</title>
+      <link>https://zeldman.com/2026/12/28/gratitude-in-the-time-of-private-equity/</link>
+      <guid isPermaLink="false">https://zeldman.com/2026/12/28/gratitude-in-the-time-of-private-equity/</guid>
+      <pubDate>Tue, 29 Dec 2026 03:48:08 GMT</pubDate>
       <category>Tech &amp; AI</category>
       <source url="https://news.ycombinator.com/rss">Hacker News</source>
       <description><![CDATA[Comments]]></description>
     </item>
     <item>
-      <title>My Little Software Factory</title>
-      <link>https://obryant.dev/p/little-software-factory/</link>
-      <guid isPermaLink="false">https://obryant.dev/p/little-software-factory/</guid>
-      <pubDate>Mon, 28 Dec 2026 02:42:00 GMT</pubDate>
+      <title>DeFormer: Latent-Based Music Source Separation Beyond Four Stems</title>
+      <link>https://facebookresearch.github.io/DeFormer/</link>
+      <guid isPermaLink="false">https://facebookresearch.github.io/DeFormer/</guid>
+      <pubDate>Tue, 29 Dec 2026 02:34:20 GMT</pubDate>
       <category>Tech &amp; AI</category>
       <source url="https://news.ycombinator.com/rss">Hacker News</source>
       <description><![CDATA[Comments]]></description>
     </item>
     <item>
-      <title>Anthropic engineer confirms putting a trojan in Claude Desktop</title>
-      <link>https://twitter.com/addyosmani/status/2137276318526148657</link>
-      <guid isPermaLink="false">https://twitter.com/addyosmani/status/2137276318526148657</guid>
-      <pubDate>Mon, 28 Dec 2026 02:32:15 GMT</pubDate>
+      <title>OpenRouter for Uncensored Models</title>
+      <link>https://openuncensored.com</link>
+      <guid isPermaLink="false">https://openuncensored.com</guid>
+      <pubDate>Tue, 29 Dec 2026 01:30:04 GMT</pubDate>
       <category>Tech &amp; AI</category>
       <source url="https://news.ycombinator.com/rss">Hacker News</source>
       <description><![CDATA[Comments]]></description>
     </item>
     <item>
-      <title>How to make atomically precise materials</title>
-      <link>https://playground.thrice.me/mbe/</link>
-      <guid isPermaLink="false">https://playground.thrice.me/mbe/</guid>
-      <pubDate>Mon, 28 Dec 2026 01:53:02 GMT</pubDate>
+      <title>Removing a fraud prevention test from Claude</title>
+      <link>https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude</link>
+      <guid isPermaLink="false">https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude</guid>
+      <pubDate>Tue, 29 Dec 2026 01:18:53 GMT</pubDate>
       <category>Tech &amp; AI</category>
       <source url="https://news.ycombinator.com/rss">Hacker News</source>
       <description><![CDATA[Comments]]></description>
     </item>
     <item>
-      <title>Researchers use RH lean formalization to leap frog Qwens's math abilities</title>
-      <link>https://arxiv.org/abs/2612.32252</link>
-      <guid isPermaLink="false">https://arxiv.org/abs/2612.32252</guid>
-      <pubDate>Mon, 28 Dec 2026 01:49:16 GMT</pubDate>
+      <title>Humane</title>
+      <link>https://www.yanirnulman.com/humane</link>
+      <guid isPermaLink="false">https://www.yanirnulman.com/humane</guid>
+      <pubDate>Tue, 29 Dec 2026 01:13:50 GMT</pubDate>
       <category>Tech &amp; AI</category>
       <source url="https://news.ycombinator.com/rss">Hacker News</source>
       <description><![CDATA[Comments]]></description>
     </item>
     <item>
-      <title>Ask HN: What are you building in your Christmas holidays?</title>
-      <link>https://news.ycombinator.com/item?id=51080177</link>
-      <guid isPermaLink="false">https://news.ycombinator.com/item?id=51080177</guid>
-      <pubDate>Mon, 28 Dec 2026 01:14:56 GMT</pubDate>
+      <title>Springer Nature websites offline for days after cyberattack</title>
+      <link>https://www.science.org/content/article/springer-nature-websites-offline-days-after-cyberattack</link>
+      <guid isPermaLink="false">https://www.science.org/content/article/springer-nature-websites-offline-days-after-cyberattack</guid>
+      <pubDate>Tue, 29 Dec 2026 01:05:50 GMT</pubDate>
       <category>Tech &amp; AI</category>
       <source url="https://news.ycombinator.com/rss">Hacker News</source>
       <description><![CDATA[Comments]]></description>
     </item>
     <item>
-      <title>Why people don't use RSS readers</title>
-      <link>https://dynomight.net/feed-readers/</link>
-      <guid isPermaLink="false">https://dynomight.net/feed-readers/</guid>
-      <pubDate>Mon, 28 Dec 2026 01:08:01 GMT</pubDate>
+      <title>Inference Cooperative</title>
+      <link>https://inference.coop/</link>
+      <guid isPermaLink="false">https://inference.coop/</guid>
+      <pubDate>Tue, 29 Dec 2026 00:18:46 GMT</pubDate>
       <category>Tech &amp; AI</category>
       <source url="https://news.ycombinator.com/rss">Hacker News</source>
       <description><![CDATA[Comments]]></description>
     </item>
     <item>
-      <title>M4 Max on Linux: up to 2.8× the battery life</title>
-      <link>https://axxzywastaken.github.io/aurora-feed/</link>
-      <guid isPermaLink="false">https://axxzywastaken.github.io/aurora-feed/</guid>
-      <pubDate>Mon, 28 Dec 2026 00:56:44 GMT</pubDate>
+      <title>Progress in the slow removal of high memory</title>
+      <link>https://lwn.net/Articles/1111617/</link>
+      <guid isPermaLink="false">https://lwn.net/Articles/1111617/</guid>
+      <pubDate>Mon, 28 Dec 2026 23:09:32 GMT</pubDate>
       <category>Tech &amp; AI</category>
       <source url="https://news.ycombinator.com/rss">Hacker News</source>
       <description><![CDATA[Comments]]></description>
     </item>
     <item>
-      <title>Ansible Galaxy down over 24 hours, no ETA for recovery</title>
-      <link>https://status.ansible.community</link>
-      <guid isPermaLink="false">https://status.ansible.community</guid>
-      <pubDate>Mon, 28 Dec 2026 00:46:43 GMT</pubDate>
-      <category>Tech &amp; AI</category>
-      <source url="https://news.ycombinator.com/rss">Hacker News</source>
-      <description><![CDATA[Comments]]></description>
-    </item>
-    <item>
-      <title>Running neural nets in Super Mario Bros. via arbitrary code execution</title>
-      <link>https://echo.ls/smb1-ace/</link>
-      <guid isPermaLink="false">https://echo.ls/smb1-ace/</guid>
-      <pubDate>Mon, 28 Dec 2026 00:21:13 GMT</pubDate>
-      <category>Tech &amp; AI</category>
-      <source url="https://news.ycombinator.com/rss">Hacker News</source>
-      <description><![CDATA[Comments]]></description>
-    </item>
-    <item>
-      <title>AI in 2050: Three obsessions and a utopia</title>
-      <link>https://royalsociety.org/opinions/2026/12/ai-in-2050-three-obsessions-and-a-utopia/</link>
-      <guid isPermaLink="false">https://royalsociety.org/opinions/2026/12/ai-in-2050-three-obsessions-and-a-utopia/</guid>
-      <pubDate>Mon, 28 Dec 2026 00:19:36 GMT</pubDate>
-      <category>Tech &amp; AI</category>
-      <source url="https://news.ycombinator.com/rss">Hacker News</source>
-      <description><![CDATA[Comments]]></description>
-    </item>
-    <item>
-      <title>Anthropic engineer: "Claude should be allowed to kill in some circumstances"</title>
-      <link>https://twitter.com/nicodalporto/status/2137242152950452287</link>
-      <guid isPermaLink="false">https://twitter.com/nicodalporto/status/2137242152950452287</guid>
-      <pubDate>Sun, 27 Dec 2026 23:05:55 GMT</pubDate>
-      <category>Tech &amp; AI</category>
-      <source url="https://news.ycombinator.com/rss">Hacker News</source>
-      <description><![CDATA[Comments]]></description>
-    </item>
-    <item>
-      <title>Optimizing DeepSeek-v4.1-Flash-1214 inference on a single GB10</title>
-      <link>https://runtimenotes.com/blog/optimizing-deepseek-v4-1-flash-1214-inference-on-a-single-gb10/</link>
-      <guid isPermaLink="false">https://runtimenotes.com/blog/optimizing-deepseek-v4-1-flash-1214-inference-on-a-single-gb10/</guid>
-      <pubDate>Sun, 27 Dec 2026 22:55:25 GMT</pubDate>
-      <category>Tech &amp; AI</category>
-      <source url="https://news.ycombinator.com/rss">Hacker News</source>
-      <description><![CDATA[Comments]]></description>
-    </item>
-    <item>
-      <title>Trump warns Republicans that chip export bill would make attack on Taiwan ‘inevitable’</title>
-      <link>https://techcrunch.com/2026/12/27/trump-warns-republicans-that-chip-export-bill-would-make-attack-on-taiwan-inevitable/</link>
-      <guid isPermaLink="false">https://techcrunch.com/?p=3203733</guid>
-      <pubDate>Sun, 27 Dec 2026 22:15:00 GMT</pubDate>
+      <title>AI’s gift to workers in 2027 could be more security holes to patch</title>
+      <link>https://techcrunch.com/2026/12/28/ais-gift-to-workers-in-2027-could-be-more-security-holes-to-patch/</link>
+      <guid isPermaLink="false">https://techcrunch.com/?p=3203814</guid>
+      <pubDate>Mon, 28 Dec 2026 22:30:28 GMT</pubDate>
       <category>Tech &amp; AI</category>
       <source url="https://techcrunch.com/category/artificial-intelligence/feed/">TechCrunch AI</source>
-      <description><![CDATA[A message sent on behalf of President Donald Trump reportedly warned congressional Republicans that new chip export controls “could end up, literally, in World War III."]]></description>
+      <description><![CDATA[AI hasn't brought a job apocalypse yet, but it's squeezing junior programmers while creating construction work and, potentially, more demand for people to defend against cyber threats.]]></description>
     </item>
     <item>
-      <title>Google says it’s adding guardrails to prevent Gemini from weakening cryptography</title>
-      <link>https://techcrunch.com/2026/12/27/google-says-its-adding-guardrails-to-prevent-gemini-from-weakening-cryptography/</link>
-      <guid isPermaLink="false">https://techcrunch.com/?p=3203724</guid>
-      <pubDate>Sun, 27 Dec 2026 19:32:22 GMT</pubDate>
+      <title>The recovery of the Morris Worm's original source code, after 38 years</title>
+      <link>https://www.stratosphereips.org/blog/2026/12/26/hunting-for-the-worm</link>
+      <guid isPermaLink="false">https://www.stratosphereips.org/blog/2026/12/26/hunting-for-the-worm</guid>
+      <pubDate>Mon, 28 Dec 2026 22:13:22 GMT</pubDate>
+      <category>Tech &amp; AI</category>
+      <source url="https://news.ycombinator.com/rss">Hacker News</source>
+      <description><![CDATA[Comments]]></description>
+    </item>
+    <item>
+      <title>Show HN: Stem Fission, a new music source separation model</title>
+      <link>https://github.com/facebookresearch/stem-fission</link>
+      <guid isPermaLink="false">https://github.com/facebookresearch/stem-fission</guid>
+      <pubDate>Mon, 28 Dec 2026 21:28:47 GMT</pubDate>
+      <category>Tech &amp; AI</category>
+      <source url="https://news.ycombinator.com/rss">Hacker News</source>
+      <description><![CDATA[Comments]]></description>
+    </item>
+    <item>
+      <title>Can a word-guessing game keep AI under control?</title>
+      <link>https://techcrunch.com/2026/12/28/openai-thinks-perplexity-could-help-put-a-speed-limit-on-ai-researchers-see-some-blind-spots/</link>
+      <guid isPermaLink="false">https://techcrunch.com/?p=3201834</guid>
+      <pubDate>Mon, 28 Dec 2026 21:27:00 GMT</pubDate>
       <category>Tech &amp; AI</category>
       <source url="https://techcrunch.com/category/artificial-intelligence/feed/">TechCrunch AI</source>
-      <description><![CDATA[It can be a fraught decision for tech companies to restrict AI model capabilities in the name of safety.]]></description>
+      <description><![CDATA[Perplexity offers a way to accurately measure the capabilities of frontier AI models — but it's not as simple as it sounds.]]></description>
     </item>
     <item>
-      <title>New stool test detects 90% of colorectal cancer cases</title>
-      <link>https://www.sciencedaily.com/releases/2026/12/261220230524.htm</link>
-      <guid isPermaLink="false">https://www.sciencedaily.com/releases/2026/12/261220230524.htm</guid>
-      <pubDate>Sun, 27 Dec 2026 18:46:34 GMT</pubDate>
+      <title>Check if Claude Desktop's hidden device check ran on your computer</title>
+      <link>https://github.com/LayoutXML/Umber-Finch-check</link>
+      <guid isPermaLink="false">https://github.com/LayoutXML/Umber-Finch-check</guid>
+      <pubDate>Mon, 28 Dec 2026 20:36:56 GMT</pubDate>
       <category>Tech &amp; AI</category>
       <source url="https://news.ycombinator.com/rss">Hacker News</source>
       <description><![CDATA[Comments]]></description>
     </item>
     <item>
-      <title>Asia-Pacific ends 2026 on high cyber alert</title>
-      <link>https://techcrunch.com/2026/12/27/asia-pacific-ends-2026-on-high-cyber-alert/</link>
-      <guid isPermaLink="false">https://techcrunch.com/?p=3203711</guid>
-      <pubDate>Sun, 27 Dec 2026 17:00:00 GMT</pubDate>
+      <title>Time to DeClaude</title>
+      <link>https://de-claude.net/</link>
+      <guid isPermaLink="false">https://de-claude.net/</guid>
+      <pubDate>Mon, 28 Dec 2026 20:36:07 GMT</pubDate>
+      <category>Tech &amp; AI</category>
+      <source url="https://news.ycombinator.com/rss">Hacker News</source>
+      <description><![CDATA[Comments]]></description>
+    </item>
+    <item>
+      <title>When OpenAI ships your roadmap: 5 lessons for AI founders in 2027</title>
+      <link>https://techcrunch.com/2026/12/28/when-openai-ships-your-roadmap-5-lessons-for-ai-founders-in-2027/</link>
+      <guid isPermaLink="false">https://techcrunch.com/?p=3202321</guid>
+      <pubDate>Mon, 28 Dec 2026 20:33:01 GMT</pubDate>
       <category>Tech &amp; AI</category>
       <source url="https://techcrunch.com/category/artificial-intelligence/feed/">TechCrunch AI</source>
-      <description><![CDATA[Asia ends 2026 on high cyber alert as a suspected AI-assisted attack hits China’s payment sector and a string of data breaches puts millions of people’s personal information at risk across the region.]]></description>
+      <description><![CDATA[As OpenAI and Anthropic expand into new markets, a venture capitalist and two tech executives share five lessons for AI startup founders looking to stay competitive and succeed in 2027.]]></description>
     </item>
     <item>
-      <title>JSON Huang: an algorithm for parsing JSON on GPUs</title>
-      <link>http://chunkofcoal.com/posts/gpu-json/</link>
-      <guid isPermaLink="false">http://chunkofcoal.com/posts/gpu-json/</guid>
-      <pubDate>Sun, 27 Dec 2026 16:51:00 GMT</pubDate>
+      <title>Linux man-pages are no longer maintained due to lack of funding</title>
+      <link>https://lwn.net/ml/all/ay2sbs7hA4yy04_x@devuan/</link>
+      <guid isPermaLink="false">https://lwn.net/ml/all/ay2sbs7hA4yy04_x@devuan/</guid>
+      <pubDate>Mon, 28 Dec 2026 20:16:25 GMT</pubDate>
       <category>Tech &amp; AI</category>
       <source url="https://news.ycombinator.com/rss">Hacker News</source>
       <description><![CDATA[Comments]]></description>
     </item>
     <item>
-      <title>Model_Citizens: 40th Chaos Communication Congress</title>
-      <link>https://events.ccc.de/congress/2026/infos/startpage.html</link>
-      <guid isPermaLink="false">https://events.ccc.de/congress/2026/infos/startpage.html</guid>
-      <pubDate>Sun, 27 Dec 2026 15:05:27 GMT</pubDate>
+      <title>The Mind of a DeepSeek Engineer</title>
+      <link>https://www.fredgao.com/p/inside-the-mind-of-a-deepseek-engineer</link>
+      <guid isPermaLink="false">https://www.fredgao.com/p/inside-the-mind-of-a-deepseek-engineer</guid>
+      <pubDate>Mon, 28 Dec 2026 19:51:59 GMT</pubDate>
       <category>Tech &amp; AI</category>
       <source url="https://news.ycombinator.com/rss">Hacker News</source>
       <description><![CDATA[Comments]]></description>
     </item>
     <item>
-      <title>Pulling up the ladder, locking down the future</title>
-      <link>https://joshstrange.com/2026/12/27/pulling-up-the-ladder-locking-down-the-future/</link>
-      <guid isPermaLink="false">https://joshstrange.com/2026/12/27/pulling-up-the-ladder-locking-down-the-future/</guid>
-      <pubDate>Sun, 27 Dec 2026 15:02:38 GMT</pubDate>
+      <title>Old cRPGs on a Cheap Plastic Handheld</title>
+      <link>https://max.engineer/miyoo-flip-crpgs</link>
+      <guid isPermaLink="false">https://max.engineer/miyoo-flip-crpgs</guid>
+      <pubDate>Mon, 28 Dec 2026 19:48:43 GMT</pubDate>
       <category>Tech &amp; AI</category>
       <source url="https://news.ycombinator.com/rss">Hacker News</source>
       <description><![CDATA[Comments]]></description>
     </item>
     <item>
-      <title>Tinyapps.org: catalog of &lt;1.44MB software for Windows and Mac</title>
-      <link>https://tinyapps.org/</link>
-      <guid isPermaLink="false">https://tinyapps.org/</guid>
-      <pubDate>Sun, 27 Dec 2026 13:45:12 GMT</pubDate>
+      <title>What will enter the public domain in 2027?</title>
+      <link>https://publicdomainreview.org/features/entering-the-public-domain/2027/</link>
+      <guid isPermaLink="false">https://publicdomainreview.org/features/entering-the-public-domain/2027/</guid>
+      <pubDate>Mon, 28 Dec 2026 19:39:32 GMT</pubDate>
       <category>Tech &amp; AI</category>
       <source url="https://news.ycombinator.com/rss">Hacker News</source>
       <description><![CDATA[Comments]]></description>
     </item>
     <item>
-      <title>Nvidia's AI chips use 6–9% of world EUV capacity, up from 1% in 2023</title>
-      <link>https://epoch.ai/data-insights/nvidia-euv-capacity-share</link>
-      <guid isPermaLink="false">https://epoch.ai/data-insights/nvidia-euv-capacity-share</guid>
-      <pubDate>Sun, 27 Dec 2026 13:29:24 GMT</pubDate>
+      <title>Mosquito biting preferences at a large music festival</title>
+      <link>https://journals.plos.org/plosntds/article?id=10.1371/journal.pntd.0014875</link>
+      <guid isPermaLink="false">https://journals.plos.org/plosntds/article?id=10.1371/journal.pntd.0014875</guid>
+      <pubDate>Mon, 28 Dec 2026 19:36:56 GMT</pubDate>
       <category>Tech &amp; AI</category>
       <source url="https://news.ycombinator.com/rss">Hacker News</source>
       <description><![CDATA[Comments]]></description>
     </item>
     <item>
-      <title>New Collision Attacks on SHA-512</title>
-      <link>https://eprint.iacr.org/2026/3595</link>
-      <guid isPermaLink="false">https://eprint.iacr.org/2026/3595</guid>
-      <pubDate>Sun, 27 Dec 2026 11:10:56 GMT</pubDate>
+      <title>Major breach of Ansible's official registry</title>
+      <link>https://lava.security/blog/ansible-galaxy-compromise</link>
+      <guid isPermaLink="false">https://lava.security/blog/ansible-galaxy-compromise</guid>
+      <pubDate>Mon, 28 Dec 2026 17:00:54 GMT</pubDate>
       <category>Tech &amp; AI</category>
       <source url="https://news.ycombinator.com/rss">Hacker News</source>
       <description><![CDATA[Comments]]></description>
     </item>
     <item>
-      <title>He was one of the world’s most wanted men, so he bought a west African country</title>
-      <link>https://pulitzercenter.org/stories/he-was-one-worlds-most-wanted-men-so-he-bought-west-african-country</link>
-      <guid isPermaLink="false">https://pulitzercenter.org/stories/he-was-one-worlds-most-wanted-men-so-he-bought-west-african-country</guid>
-      <pubDate>Sun, 27 Dec 2026 10:48:46 GMT</pubDate>
+      <title>Claymation with Three.js</title>
+      <link>https://github.com/fournarin/claymation</link>
+      <guid isPermaLink="false">https://github.com/fournarin/claymation</guid>
+      <pubDate>Mon, 28 Dec 2026 16:52:49 GMT</pubDate>
       <category>Tech &amp; AI</category>
       <source url="https://news.ycombinator.com/rss">Hacker News</source>
       <description><![CDATA[Comments]]></description>
     </item>
     <item>
-      <title>Asahi Linux Progress Linux 7.4</title>
-      <link>https://asahilinux.org/2026/12/progress-report-7-4/</link>
-      <guid isPermaLink="false">https://asahilinux.org/2026/12/progress-report-7-4/</guid>
-      <pubDate>Sun, 27 Dec 2026 10:13:54 GMT</pubDate>
+      <title>QBasically</title>
+      <link>https://www.qbasically.com/</link>
+      <guid isPermaLink="false">https://www.qbasically.com/</guid>
+      <pubDate>Mon, 28 Dec 2026 15:40:59 GMT</pubDate>
+      <category>Tech &amp; AI</category>
+      <source url="https://news.ycombinator.com/rss">Hacker News</source>
+      <description><![CDATA[Comments]]></description>
+    </item>
+    <item>
+      <title>Anthropic is stealing researchers' work and banning their accounts?</title>
+      <link>https://twitter.com/centendwiz/status/2137249654743941211</link>
+      <guid isPermaLink="false">https://twitter.com/centendwiz/status/2137249654743941211</guid>
+      <pubDate>Mon, 28 Dec 2026 12:36:17 GMT</pubDate>
+      <category>Tech &amp; AI</category>
+      <source url="https://news.ycombinator.com/rss">Hacker News</source>
+      <description><![CDATA[Comments]]></description>
+    </item>
+    <item>
+      <title>Elon Musk sendet mit ersten Benchmarks zu Grok 4.8 ein Lebenszeichen</title>
+      <link>https://www.all-ai.de/news/news26top/elon-musk-grok-4-8-anfang</link>
+      <guid isPermaLink="false">https://www.all-ai.de/news/news26top/elon-musk-grok-4-8-anfang</guid>
+      <pubDate>Mon, 28 Dec 2026 08:06:19 GMT</pubDate>
+      <category>Tech &amp; AI</category>
+      <source url="https://www.all-ai.de/component/jmap/sitemap/rss?format=rss">AI News</source>
+      <description><![CDATA[Nach langer Funkstille zeigt Elon Musk erste Benchmarks zu Grok 4.8. Dank neuer Looped-Architektur springt das KI-Modell von xAI auf Platz sechs vor.]]></description>
+    </item>
+    <item>
+      <title>Yann LeCun wirft Anthropic Stimmungsmache gegen offene KI-Modelle vor</title>
+      <link>https://www.all-ai.de/news/news26top/lecun-weltuntergang-ki</link>
+      <guid isPermaLink="false">https://www.all-ai.de/news/news26top/lecun-weltuntergang-ki</guid>
+      <pubDate>Mon, 28 Dec 2026 07:51:19 GMT</pubDate>
+      <category>Tech &amp; AI</category>
+      <source url="https://www.all-ai.de/component/jmap/sitemap/rss?format=rss">AI News</source>
+      <description><![CDATA[KI-Pionier Yann LeCun wirft Anthropic Lobbyarbeit gegen offene KI-Modelle vor und erklärt, warum heutige KI-Agenten wieder verschwinden sollen.]]></description>
+    </item>
+    <item>
+      <title>US launches airstrikes on Cuba</title>
+      <link>https://apnews.com/article/cuba-us-attack-31f06da8fbbb543007301cf1b18bf8d1</link>
+      <guid isPermaLink="false">https://apnews.com/article/cuba-us-attack-31f06da8fbbb543007301cf1b18bf8d1</guid>
+      <pubDate>Mon, 28 Dec 2026 07:39:31 GMT</pubDate>
       <category>Tech &amp; AI</category>
       <source url="https://news.ycombinator.com/rss">Hacker News</source>
       <description><![CDATA[Comments]]></description>

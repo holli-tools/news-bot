@@ -5,9 +5,17 @@
     <link>https://holli-news-bot.streamlit.app/?category=Berlin&amp;feed=Polizeimeldungen+Berlin</link>
     <description>RSS-Feed für die Quelle 'Polizeimeldungen Berlin' (Kategorie: Berlin).</description>
     <language>de</language>
-    <lastBuildDate>Mon, 28 Dec 2026 06:01:18 GMT</lastBuildDate>
+    <lastBuildDate>Tue, 29 Dec 2026 06:01:14 GMT</lastBuildDate>
     <generator>News Bot RSS Engine</generator>
     <atom:link href="https://cdn.jsdelivr.net/gh/hschenke/news-bot@main/static/rss/feeds/berlin-polizeimeldungen-berlin.xml" rel="self" type="application/rss+xml" />
-
+    <item>
+      <title>Jugendlicher bei Auseinandersetzung durch Messerstich verletzt</title>
+      <link>https://www.berlin.de/polizei/polizeimeldungen/2026/pressemitteilung.1756448.php</link>
+      <guid isPermaLink="false">/polizei/polizeimeldungen/2026/pressemitteilung.1756448.php</guid>
+      <pubDate>Mon, 28 Dec 2026 10:32:03 GMT</pubDate>
+      <category>Berlin</category>
+      <source url="https://www.berlin.de/polizei/polizeimeldungen/index.php/rss">Polizeimeldungen Berlin</source>
+      <description><![CDATA[📍 **Marzahn-Hellersdorf** – Gestern Abend wurde ein Jugendlicher bei einer Auseinandersetzung in Hellersdorf verletzt. Nach bisherigen Erkenntnissen hielt sich der 17-Jährige gegen 22 Uhr mit mehreren Freunden an der Straßenbahnhaltestelle Alte Hellersdorfer Straße/Zossener Straße auf, als eine unbekannte Jugendgruppe aus e...]]></description>
+    </item>
   </channel>
 </rss>
