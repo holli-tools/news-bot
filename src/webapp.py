@@ -28,15 +28,82 @@ logging.basicConfig(
 )
 logger = logging.getLogger("news_bot.webapp")
 
+# Page Configuration sofort setzen (Lesemodus nutzt centered + collapsed gegen Breiten-Zuckeln)
+_qp_read_raw = str(st.query_params.get("read") or "").strip()
+_is_reader_request = bool(_qp_read_raw)
+if _is_reader_request:
+    st.set_page_config(
+        page_title="News Bot | AI Briefing",
+        page_icon="📰",
+        layout="centered",
+        initial_sidebar_state="collapsed",
+    )
+else:
+    st.set_page_config(
+        page_title="News Bot | AI Briefing",
+        page_icon="📰",
+        layout="wide",
+        initial_sidebar_state="auto",
+    )
+
+# Leichtgewichtige UI-Shell-Imports VOR allen DB-/Tab-Imports, damit Styles & Ladebildschirm sofort greifen
+from src.ui import auth as ui_auth
+from src.ui.styles import (
+    apply_custom_styles,
+    build_boot_veil_html,
+    embed_client_script,
+    release_action_overlay,
+    render_dismissible_notice,
+    set_dismissible_notice,
+)
+from src.ui.theme_switcher import (
+    render_sidebar_theme_switcher,
+    render_theme_sync_bridge,
+)
+
+# Custom Styles (inkl. synchronem Theme-Init & Reader-CSS) + Theme-Sync-Observer sofort mounten
+apply_custom_styles(is_reader_mode=_is_reader_request)
+render_theme_sync_bridge()
+
+# Einheitlicher Vollbild-Ladebildschirm im festen Out-of-Flow-Slot (bleibt nahtlos über Auth-Hydration & Laden)
+_reader_reload_seq = int(st.session_state.get("_reader_reload_seq", 0))
+_reader_target_key = f"{_qp_read_raw}|{_reader_reload_seq}" if _is_reader_request else ""
+with st.container(key="nb_boot_veil_slot"):
+    _boot_veil = st.empty()
+
+_boot_veil_active = ui_auth.should_show_boot_veil(
+    is_reader_request=_is_reader_request,
+    reader_target_key=_reader_target_key,
+)
+if _boot_veil_active:
+    _boot_label = "Artikel wird geladen …" if _is_reader_request else "News Bot wird geladen …"
+    _boot_veil.markdown(build_boot_veil_html(_boot_label), unsafe_allow_html=True)
+
+# General Login Gate (30-Tage-Cookie/LocalStorage & signierte E-Mail-Links)
+current_role = ui_auth.enforce_authentication(
+    boot_veil=_boot_veil if _boot_veil_active else None,
+)
+is_admin = current_role == ui_auth.ROLE_ADMIN
+
+# Dedizierter Lesemodus für E-Mail- & Feedly-Artikellinks (überspringt Dashboard-DB-Init & Tab-Imports)
+if _is_reader_request:
+    from src.ui.reader_view import render_reader_page
+
+    render_reader_page(
+        _qp_read_raw,
+        is_admin=is_admin,
+        boot_veil=_boot_veil if _boot_veil_active else None,
+        reader_target_key=_reader_target_key,
+        styles_applied=True,
+    )
+    release_action_overlay()
+    st.stop()
+
+# Dashboard-Module & Session-State erst nach erfolgreicher Auth im Dashboard-Pfad laden
 from src.__version__ import get_app_version
 from src.aggregator import load_sources
 from src.storage import get_storage
-from src.ui.auth import (
-    ROLE_ADMIN,
-    enforce_authentication,
-    render_sidebar_auth,
-)
-from src.ui.reader_view import render_reader_page
+from src.ui.auth import render_sidebar_auth
 from src.ui.state import (
     TAB_ARCHIVE,
     TAB_ARTICLES,
@@ -49,57 +116,13 @@ from src.ui.state import (
     get_news_data,
     init_session_state,
 )
-from src.ui.styles import (
-    apply_custom_styles,
-    embed_client_script,
-    release_action_overlay,
-    render_dismissible_notice,
-    set_dismissible_notice,
-)
 from src.ui.tabs.archive_tab import render_archive_tab
 from src.ui.tabs.articles_tab import render_articles_tab
 from src.ui.tabs.feedly_tab import render_feedly_tab
 from src.ui.tabs.ki_tab import render_ai_brain_version_status, render_ki_tab
 from src.ui.tabs.manage_tab import render_manage_tab
-from src.ui.theme_switcher import (
-    render_sidebar_theme_switcher,
-    render_theme_sync_bridge,
-)
 
-# Page Configuration (Lesemodus startet mit eingeklappter Sidebar für ruhige Blank-Page)
-_is_reader_request = bool(str(st.query_params.get("read") or "").strip())
-if _is_reader_request:
-    st.set_page_config(
-        page_title="News Bot | AI Briefing",
-        page_icon="📰",
-        layout="wide",
-        initial_sidebar_state="collapsed",
-    )
-else:
-    st.set_page_config(
-        page_title="News Bot | AI Briefing",
-        page_icon="📰",
-        layout="wide",
-        initial_sidebar_state="auto",
-    )
-
-# Custom Styles anwenden & Theme-Sync-Observer direkt vor dem Auth-Gate mounten
-apply_custom_styles()
-render_theme_sync_bridge()
-
-# Session State initialisieren
 init_session_state()
-
-# General Login Gate (30-Tage-Cookie/LocalStorage & signierte E-Mail-Links)
-current_role = enforce_authentication()
-is_admin = current_role == ROLE_ADMIN
-
-# Dedizierter Lesemodus für E-Mail-Artikellinks (/?read=...&auth=...&rsig=...)
-qp_read = str(st.query_params.get("read") or "").strip()
-if qp_read:
-    render_reader_page(qp_read, is_admin=is_admin)
-    release_action_overlay()
-    st.stop()
 
 COOKIE_TAB_NAME = "news_bot_active_tab"
 
@@ -535,5 +558,8 @@ with tab_archive:
 with tab_feedly:
     render_feedly_tab(news_data, working_config, is_admin=is_admin)
 
-# Release loading overlay and re-enable action buttons on render completion
+# Release boot veil and loading overlay only after all tabs have rendered
+st.session_state["_dashboard_boot_done"] = True
+if _boot_veil_active:
+    _boot_veil.empty()
 release_action_overlay()

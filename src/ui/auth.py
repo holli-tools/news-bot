@@ -27,8 +27,10 @@ from src.auth import (
     get_auth_role,
     get_configured_app_password,
     verify_admin_token,
+    verify_reader_url_signature,
 )
-from src.ui.styles import embed_client_script
+from src.filters import unwrap_and_clean_url
+from src.ui.styles import build_boot_veil_html, embed_client_script
 
 logger = logging.getLogger(__name__)
 
@@ -52,6 +54,19 @@ def _is_browser_client() -> bool:
         return bool(headers)
     except (AttributeError, RuntimeError):
         return False
+
+
+def should_show_boot_veil(*, is_reader_request: bool, reader_target_key: str = "") -> bool:
+    """Returns True when the full-screen loading veil should cover initial boot, auth hydration, or load."""
+    if not _is_browser_client():
+        return False
+    if st.session_state.get("logged_out", False) or st.session_state.get("force_admin_login", False):
+        return False
+    if st.session_state.get("_login_gate_shown", False) and st.session_state.get("_auth_cookies_hydrated", False):
+        return False
+    if is_reader_request:
+        return st.session_state.get("_reader_loaded_key") != reader_target_key
+    return not st.session_state.get("_dashboard_boot_done", False)
 
 
 def _poll_browser_cookies() -> tuple[dict[str, Any] | None, bool]:
@@ -146,42 +161,33 @@ def _render_clear_storage_script() -> None:
     )
 
 
-def _render_auth_hydration_screen(*, is_reader_request: bool = False) -> None:
-    """Renders a clean full-screen blank loading screen while waiting for browser cookie hydration."""
-    loading_label = "Artikel wird geladen …" if is_reader_request else "Anmeldung wird geprüft …"
-    st.markdown(
-        """
-        <style>
-            section[data-testid="stSidebar"],
-            [data-testid="stSidebarCollapsedControl"] {
-                display: none !important;
-            }
-        </style>
-        """,
-        unsafe_allow_html=True,
-    )
-    st.markdown(
-        '<div id="nb-auth-check-veil" class="nb-auth-check-veil" role="status" aria-live="polite">'
-        '<div class="nb-auth-check-spinner" aria-hidden="true"></div>'
-        f'<div class="nb-auth-check-label">{loading_label}</div>'
-        "</div>",
-        unsafe_allow_html=True,
-    )
-    # Also check localStorage/document.cookie and set a safety fallback if component never replies
+def _render_auth_hydration_screen(
+    *,
+    is_reader_request: bool = False,
+    veil_already_mounted: bool = False,
+) -> None:
+    """Keeps the blank full-screen loader mounted while waiting for CookieController hydration."""
+    if not veil_already_mounted:
+        loading_label = "Artikel wird geladen …" if is_reader_request else "News Bot wird geladen …"
+        st.markdown(build_boot_veil_html(loading_label), unsafe_allow_html=True)
+
+    # Deadlock failsafe ONLY if CookieController fails to reply within 3.5s
+    # (Never triggers an immediate location.replace hard reload while cookies are hydrating!)
     embed_client_script(
         f"""
         (function() {{
             try {{
-                var token = "";
-                try {{ token = localStorage.getItem("{COOKIE_ADMIN_NAME}") || ""; }} catch(e) {{}}
-                if (!token) {{
-                    try {{
-                        if (window.parent && window.parent !== window) {{
-                            token = window.parent.localStorage.getItem("{COOKIE_ADMIN_NAME}") || "";
-                        }}
-                    }} catch(e) {{}}
-                }}
-                if (token && /^adm:\\d+:[0-9a-f]{{64}}$/.test(token)) {{
+                setTimeout(function() {{
+                    if (!document.getElementById("nb-auth-check-veil")) return;
+                    var token = "";
+                    try {{ token = localStorage.getItem("{COOKIE_ADMIN_NAME}") || ""; }} catch(e) {{}}
+                    if (!token) {{
+                        try {{
+                            if (window.parent && window.parent !== window) {{
+                                token = window.parent.localStorage.getItem("{COOKIE_ADMIN_NAME}") || "";
+                            }}
+                        }} catch(e) {{}}
+                    }}
                     var targetWin = window;
                     try {{
                         if (window.parent && window.parent !== window && window.parent.location && window.parent.location.href) {{
@@ -189,19 +195,15 @@ def _render_auth_hydration_screen(*, is_reader_request: bool = False) -> None:
                         }}
                     }} catch(e) {{}}
                     var url = new URL(targetWin.location.href);
-                    if (url.searchParams.get("auth") !== token) {{
+                    if (token && /^adm:\\d+:[0-9a-f]{{64}}$/.test(token) && url.searchParams.get("auth") !== token) {{
                         url.searchParams.set("auth", token);
                         targetWin.location.replace(url.toString());
                         return;
                     }}
-                }}
-                setTimeout(function() {{
-                    if (document.getElementById("nb-auth-check-veil")) {{
-                        var u = new URL(window.location.href);
-                        if (u.searchParams.get("_ck") !== "1") {{
-                            u.searchParams.set("_ck", "1");
-                            window.location.replace(u.toString());
-                        }}
+                    var localUrl = new URL(window.location.href);
+                    if (localUrl.searchParams.get("_ck") !== "1") {{
+                        localUrl.searchParams.set("_ck", "1");
+                        window.location.replace(localUrl.toString());
                     }}
                 }}, 3500);
             }} catch(e) {{}}
@@ -321,7 +323,25 @@ def get_current_role() -> str:
             st.session_state["_pending_admin_token"] = admin_cookie
             return ROLE_ADMIN
 
-    # 3. CookieController (mit expliziter Hydration-Erkennung gegen Login-Flash)
+    # 3. Fast-path query auth BEFORE mounting CookieController (prevents redundant Run-2 rerun!)
+    url_auth = str(st.query_params.get("auth") or st.query_params.get("token") or "").strip()
+    url_role = get_auth_role(url_auth, expected_password) if url_auth else None
+    if url_role == ROLE_ADMIN:
+        st.session_state["authenticated"] = True
+        st.session_state["auth_role"] = ROLE_ADMIN
+        st.session_state["_pending_admin_token"] = url_auth
+        return ROLE_ADMIN
+
+    qp_read = str(st.query_params.get("read") or "").strip()
+    qp_rsig = str(st.query_params.get("rsig") or "").strip()
+    if url_role == ROLE_READONLY and qp_read and qp_rsig:
+        clean_read = unwrap_and_clean_url(qp_read)
+        if clean_read and verify_reader_url_signature(clean_read, qp_rsig, expected_password):
+            st.session_state["authenticated"] = False
+            st.session_state["auth_role"] = ROLE_READONLY
+            return ROLE_READONLY
+
+    # 4. CookieController (mit expliziter Hydration-Erkennung gegen Login-Flash)
     cookies_dict, cookies_hydrated = _poll_browser_cookies()
     st.session_state["_auth_cookies_hydrated"] = cookies_hydrated
     if cookies_dict:
@@ -335,16 +355,9 @@ def get_current_role() -> str:
             st.session_state["_pending_admin_token"] = admin_ctrl
             return ROLE_ADMIN
 
-    # 4. Query-Parameter (?auth=... oder ?token=...)
-    url_auth = str(st.query_params.get("auth") or st.query_params.get("token") or "").strip()
+    # 5. Remaining query-param auth (e.g. non-reader read-only briefing links)
     if url_auth:
-        role = get_auth_role(url_auth, expected_password)
-        if role == ROLE_ADMIN:
-            st.session_state["authenticated"] = True
-            st.session_state["auth_role"] = ROLE_ADMIN
-            st.session_state["_pending_admin_token"] = url_auth
-            return ROLE_ADMIN
-        if role == ROLE_READONLY:
+        if url_role == ROLE_READONLY:
             st.session_state["authenticated"] = False
             st.session_state["auth_role"] = ROLE_READONLY
             return ROLE_READONLY
@@ -375,6 +388,9 @@ def login_admin(password: str, remember_me: bool = True) -> bool:
         st.session_state.pop("force_admin_login", None)
         st.session_state.pop("readonly_return_token", None)
         st.session_state.pop("_logout_storage_cleared", None)
+        st.session_state.pop("_login_gate_shown", None)
+        st.session_state.pop("_dashboard_boot_done", None)
+        st.session_state.pop("_reader_loaded_key", None)
 
         if expected_password:
             _get_rate_limiter().reset("web")
@@ -411,6 +427,9 @@ def logout_admin() -> None:
     st.session_state.pop("force_admin_login", None)
     st.session_state.pop("readonly_return_token", None)
     st.session_state.pop("_logout_storage_cleared", None)
+    st.session_state.pop("_login_gate_shown", None)
+    st.session_state.pop("_dashboard_boot_done", None)
+    st.session_state.pop("_reader_loaded_key", None)
 
     _clear_url_auth_params()
     _remove_cookie_val()
@@ -427,7 +446,7 @@ def switch_to_admin_login() -> None:
     st.session_state["force_admin_login"] = True
 
 
-def enforce_authentication() -> str:
+def enforce_authentication(*, boot_veil: Any | None = None) -> str:
     """
     Zentrales General-Login-Gate für die gesamte Web-App.
     Prüft Session, 30-Tage-Cookie/LocalStorage und signierte URL-Tokens.
@@ -443,6 +462,7 @@ def enforce_authentication() -> str:
     if role == ROLE_ADMIN:
         st.session_state.pop("force_admin_login", None)
         st.session_state.pop("readonly_return_token", None)
+        st.session_state.pop("_login_gate_shown", None)
         pending_token = str(st.session_state.get("_pending_admin_token", "")).strip()
         if (
             pending_token
@@ -454,6 +474,7 @@ def enforce_authentication() -> str:
         return ROLE_ADMIN
 
     if role == ROLE_READONLY and not force_admin:
+        st.session_state.pop("_login_gate_shown", None)
         return ROLE_READONLY
 
     if st.session_state.get("logged_out", False):
@@ -466,12 +487,18 @@ def enforce_authentication() -> str:
         skip_hydration = str(st.query_params.get("_ck") or "").strip() == "1"
         if not cookies_hydrated and not skip_hydration and _is_browser_client():
             is_reader_req = bool(str(st.query_params.get("read") or "").strip())
-            _render_auth_hydration_screen(is_reader_request=is_reader_req)
+            _render_auth_hydration_screen(
+                is_reader_request=is_reader_req,
+                veil_already_mounted=(boot_veil is not None),
+            )
             st.stop()
             return ROLE_GUEST
         _render_auto_restore_script()
 
+    st.session_state["_login_gate_shown"] = True
     _render_login_gate()
+    if boot_veil is not None:
+        boot_veil.empty()
     st.stop()
     return ROLE_GUEST
 

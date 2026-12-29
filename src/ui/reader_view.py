@@ -24,18 +24,13 @@ from src.filters import get_canonical_url, unwrap_and_clean_url
 from src.reader_fetcher import validate_reader_url
 from src.storage import get_storage
 from src.ui.auth import render_sidebar_auth
+from src.ui.styles import READER_MODE_CSS, build_boot_veil_html
 from src.ui.theme_switcher import render_sidebar_theme_switcher
 
 logger = logging.getLogger(__name__)
 
 READER_CACHE_TTL_SECONDS = 1800
 READER_CACHE_MAX_ENTRIES = 100
-_READER_LOADING_SCREEN_HTML = (
-    '<div class="nb-reader-loading-screen" role="status" aria-live="polite">'
-    '<div class="nb-reader-spinner" aria-hidden="true"></div>'
-    '<div class="nb-reader-loading-label">Artikel wird geladen …</div>'
-    "</div>"
-)
 
 
 @st.cache_data(ttl=READER_CACHE_TTL_SECONDS, max_entries=READER_CACHE_MAX_ENTRIES, show_spinner=False)
@@ -71,78 +66,7 @@ def is_reader_request_authorized(target_url: str, rsig: str, is_admin: bool) -> 
 
 def _apply_reader_styles() -> None:
     """Applies calm, readable, phone-friendly CSS tailored for long-form articles."""
-    st.markdown(
-        """
-        <style>
-            .block-container {
-                max-width: 740px !important;
-                padding-top: 4.5rem !important;
-                padding-bottom: 3rem !important;
-                padding-left: 1.1rem !important;
-                padding-right: 1.1rem !important;
-            }
-            [data-testid="stMarkdownContainer"] p,
-            [data-testid="stMarkdownContainer"] li {
-                font-size: 1.05rem !important;
-                line-height: 1.7 !important;
-                overflow-wrap: anywhere !important;
-                word-break: break-word !important;
-            }
-            [data-testid="stMarkdownContainer"] blockquote {
-                border-left: 3px solid var(--nb-accent) !important;
-                padding: 0.45rem 0.9rem !important;
-                margin: 0.9rem 0 !important;
-                background-color: var(--nb-surface-subtle) !important;
-                color: var(--nb-ink) !important;
-                border-radius: 0 0.4rem 0.4rem 0 !important;
-            }
-            [data-testid="stMarkdownContainer"] pre {
-                overflow-x: auto !important;
-                max-width: 100% !important;
-            }
-            h1 {
-                font-family: var(--nb-font-display, Georgia, serif) !important;
-                font-size: clamp(1.5rem, 4.5vw, 2.15rem) !important;
-                line-height: 1.2 !important;
-                margin-top: 0.35rem !important;
-                margin-bottom: 0.25rem !important;
-            }
-            .nb-reader-notice {
-                display: flex;
-                align-items: flex-start;
-                gap: 0.5rem;
-                padding: 0.55rem 0.85rem;
-                margin: 0.25rem 0 0.2rem 0;
-                border-radius: 0.5rem;
-                font-size: 0.94rem;
-                line-height: 1.42;
-                font-weight: 500;
-                overflow-wrap: anywhere;
-                background-color: var(--nb-info-bg);
-                border: 1px solid var(--nb-info-border);
-                border-left: 4px solid var(--nb-info-accent);
-                color: var(--nb-info-ink);
-            }
-            .nb-reader-notice-icon {
-                flex: 0 0 auto;
-                line-height: 1.4;
-            }
-            @media only screen and (max-width: 600px) {
-                .block-container {
-                    padding-top: 4.75rem !important;
-                    padding-left: 0.9rem !important;
-                    padding-right: 0.9rem !important;
-                }
-                [data-testid="stMarkdownContainer"] p,
-                [data-testid="stMarkdownContainer"] li {
-                    font-size: 1rem !important;
-                    line-height: 1.65 !important;
-                }
-            }
-        </style>
-        """,
-        unsafe_allow_html=True,
-    )
+    st.markdown(f"<style>{READER_MODE_CSS}</style>", unsafe_allow_html=True)
 
 
 def _exit_reader_mode() -> None:
@@ -150,6 +74,7 @@ def _exit_reader_mode() -> None:
     for key in ("read", "rsig"):
         if key in st.query_params:
             del st.query_params[key]
+    st.session_state.pop("_reader_loaded_key", None)
     st.rerun()
 
 
@@ -261,61 +186,83 @@ def _render_lead_image(article: ReaderArticle) -> None:
             logger.debug("Failed to render external lead image: %s", exc)
 
 
-def render_reader_page(target_url: str, is_admin: bool) -> None:
-    """Renders the dedicated distraction-free reader page for a signed email article link."""
-    _apply_reader_styles()
+def render_reader_page(
+    target_url: str,
+    is_admin: bool,
+    *,
+    boot_veil: Any | None = None,
+    reader_target_key: str = "",
+    styles_applied: bool = False,
+) -> None:
+    """Renders the dedicated distraction-free reader page, releasing the veil only once painted."""
+    if not styles_applied:
+        _apply_reader_styles()
 
-    rsig = str(st.query_params.get("rsig") or "").strip()
-    if not is_reader_request_authorized(target_url, rsig, is_admin):
-        _render_reader_sidebar(is_admin)
-        st.error("Zugriff verweigert: Ungültiger oder fehlender Lesemodus-Link.")
-        return
+    local_slot = None
+    if boot_veil is None:
+        local_slot = st.empty()
+        local_slot.markdown(build_boot_veil_html("Artikel wird geladen …"), unsafe_allow_html=True)
 
-    clean_url = unwrap_and_clean_url(str(target_url or "").strip())
-    is_valid, reason = validate_reader_url(clean_url)
-    if not is_valid:
-        _render_reader_sidebar(is_admin)
-        _render_invalid_url_state(clean_url, reason)
-        return
-
-    url_hash = hashlib.sha256(clean_url.encode("utf-8")).hexdigest()[:12]
-    nonce_key = f"_reader_nonce_{url_hash}"
-    refresh_nonce = int(st.session_state.get(nonce_key, 0))
-
-    # Blank full-screen loading view while fetching/extracting; render article only when ready
-    loading_slot = st.empty()
-    loading_slot.markdown(_READER_LOADING_SCREEN_HTML, unsafe_allow_html=True)
     try:
+        rsig = str(st.query_params.get("rsig") or "").strip()
+        if not is_reader_request_authorized(target_url, rsig, is_admin):
+            _render_reader_sidebar(is_admin)
+            st.error("Zugriff verweigert: Ungültiger oder fehlender Lesemodus-Link.")
+            if reader_target_key:
+                st.session_state["_reader_loaded_key"] = reader_target_key
+            return
+
+        clean_url = unwrap_and_clean_url(str(target_url or "").strip())
+        is_valid, reason = validate_reader_url(clean_url)
+        if not is_valid:
+            _render_reader_sidebar(is_admin)
+            _render_invalid_url_state(clean_url, reason)
+            if reader_target_key:
+                st.session_state["_reader_loaded_key"] = reader_target_key
+            return
+
+        url_hash = hashlib.sha256(clean_url.encode("utf-8")).hexdigest()[:12]
+        nonce_key = f"_reader_nonce_{url_hash}"
+        refresh_nonce = int(st.session_state.get(nonce_key, 0))
+
         article_dict = _cached_load_reader_article_dict(clean_url, refresh_nonce)
-    finally:
-        loading_slot.empty()
 
-    _render_reader_sidebar(is_admin)
-    article = ReaderArticle(**article_dict)
-    display_url = article.final_url if article.final_url.startswith(("http://", "https://")) else clean_url
+        _render_reader_sidebar(is_admin)
+        article = ReaderArticle(**article_dict)
+        display_url = article.final_url if article.final_url.startswith(("http://", "https://")) else clean_url
 
-    # Top bar: show reload button only when article did not load cleanly
-    show_reload = article.is_fallback or bool(article.notice)
-    if show_reload:
-        col_orig, col_refresh = st.columns([5, 2])
-        with col_orig:
+        # Top bar: show reload button only when article did not load cleanly
+        show_reload = article.is_fallback or bool(article.notice)
+        if show_reload:
+            col_orig, col_refresh = st.columns([5, 2])
+            with col_orig:
+                st.link_button("🔗 Originalartikel öffnen", display_url, type="primary", width="stretch")
+            with col_refresh:
+                if st.button("🔄 Neu laden", key="btn_reader_refresh", width="stretch"):
+                    st.session_state[nonce_key] = refresh_nonce + 1
+                    st.session_state["_reader_reload_seq"] = int(st.session_state.get("_reader_reload_seq", 0)) + 1
+                    st.session_state.pop("_reader_loaded_key", None)
+                    st.rerun()
+        else:
             st.link_button("🔗 Originalartikel öffnen", display_url, type="primary", width="stretch")
-        with col_refresh:
-            if st.button("🔄 Neu laden", key="btn_reader_refresh", width="stretch"):
-                st.session_state[nonce_key] = refresh_nonce + 1
-                st.rerun()
-    else:
-        st.link_button("🔗 Originalartikel öffnen", display_url, type="primary", width="stretch")
 
-    if article.notice:
-        _render_reader_notice(article.notice)
+        if article.notice:
+            _render_reader_notice(article.notice)
+            st.divider()
+
+        st.title(article.title, anchor=False)
+        st.caption(_format_meta_line(article))
+
+        _render_lead_image(article)
         st.divider()
+        st.markdown(article.content_markdown, unsafe_allow_html=False)
+        st.divider()
+        st.link_button("🔗 Originalartikel im Browser öffnen", display_url, width="stretch")
 
-    st.title(article.title, anchor=False)
-    st.caption(_format_meta_line(article))
-
-    _render_lead_image(article)
-    st.divider()
-    st.markdown(article.content_markdown, unsafe_allow_html=False)
-    st.divider()
-    st.link_button("🔗 Originalartikel im Browser öffnen", display_url, width="stretch")
+        if reader_target_key:
+            st.session_state["_reader_loaded_key"] = reader_target_key
+    finally:
+        if boot_veil is not None:
+            boot_veil.empty()
+        if local_slot is not None:
+            local_slot.empty()

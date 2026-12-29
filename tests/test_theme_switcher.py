@@ -101,6 +101,11 @@ class TestThemeCssAndHtmlAudit(unittest.TestCase):
         self.assertNotIn("prefers-color-scheme: dark", reader_src)
 
         for snippet in (
+            "_EARLY_THEME_INIT_JS",
+            "@media (prefers-color-scheme: light)",
+            ':root:not([data-app-theme="dark"])',
+            "body:has(.nb-boot-veil)",
+            ".st-key-nb_boot_veil_slot",
             "html.theme-menu-silenced",
             '[data-testid="stMainMenuPopover"]',
             ".nb-theme-sync-bridge",

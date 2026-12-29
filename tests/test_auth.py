@@ -215,6 +215,58 @@ class TestGeneralLoginGateUI(unittest.TestCase):
         pwd_inputs = [inp for inp in at.text_input if inp.key == "login_gate_pwd_input"]
         self.assertEqual(len(pwd_inputs), 1)
 
+    def test_signed_email_reader_link_authenticates_on_first_run_without_cookie_poll(self) -> None:
+        from types import SimpleNamespace
+
+        from src.auth import generate_reader_url_signature
+        from src.ui.auth import get_current_role
+
+        secret = "test_secret_password"
+        target_url = "https://example.com/email-article"
+        ro_token = generate_readonly_auth_token(secret)
+        rsig = generate_reader_url_signature(target_url, secret)
+
+        fake_st = SimpleNamespace(
+            session_state={},
+            query_params={"read": target_url, "auth": ro_token, "rsig": rsig},
+            context=SimpleNamespace(cookies={}),
+        )
+        with patch.dict("os.environ", {"APP_PASSWORD": secret}, clear=False), \
+             patch("src.ui.auth.st", fake_st), \
+             patch("src.ui.auth._poll_browser_cookies") as mock_poll:
+            role = get_current_role()
+
+        self.assertEqual(role, ROLE_READONLY)
+        self.assertEqual(fake_st.session_state["auth_role"], ROLE_READONLY)
+        mock_poll.assert_not_called()
+
+    def test_hydration_screen_defers_localstorage_fallback_inside_timeout(self) -> None:
+        from src.ui.auth import _render_auth_hydration_screen
+
+        captured: list[str] = []
+        with patch("src.ui.auth.embed_client_script", side_effect=captured.append):
+            _render_auth_hydration_screen(is_reader_request=True, veil_already_mounted=True)
+
+        self.assertEqual(len(captured), 1)
+        script = captured[0]
+        timeout_pos = script.find("setTimeout(function()")
+        replace_pos = script.find("location.replace")
+        self.assertGreater(timeout_pos, -1)
+        self.assertGreater(replace_pos, timeout_pos, "localStorage redirect must stay inside deadlock timeout")
+
+    def test_authenticated_browser_dashboard_clears_boot_veil_after_render(self) -> None:
+        with patch.dict("os.environ", {"APP_PASSWORD": "test_secret_password"}, clear=False), \
+             patch("src.ui.auth._is_browser_client", return_value=True):
+            at = self._create_app_test()
+            at.session_state["authenticated"] = True
+            at.session_state["auth_role"] = ROLE_ADMIN
+            at.run()
+
+        self.assertFalse(at.exception, f"Unexpected exceptions: {at.exception}")
+        self.assertTrue(at.session_state["_dashboard_boot_done"])
+        self.assertFalse(any('<div id="nb-auth-check-veil"' in m.value for m in at.markdown))
+        self.assertTrue(len(at.tabs) > 0)
+
     def test_logged_out_flag_renders_login_gate(self) -> None:
         with patch.dict("os.environ", {"APP_PASSWORD": "test_secret_password"}, clear=False):
             at = self._create_app_test()

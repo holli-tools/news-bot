@@ -408,6 +408,31 @@ class TestReaderViewAppTest(unittest.TestCase):
             self.assertNotIn("read", dict(at.query_params))
             self.assertNotIn("rsig", dict(at.query_params))
 
+    def test_browser_reader_uses_centered_layout_and_clears_unified_boot_veil(self) -> None:
+        webapp_src = (Path(__file__).resolve().parent.parent / "src" / "webapp.py").read_text(encoding="utf-8")
+        self.assertIn('layout="centered"', webapp_src)
+
+        target = "https://example.com/reader-browser-test"
+        pw = "test_secret_password"
+        ro_token = generate_readonly_auth_token(pw)
+        rsig = generate_reader_url_signature(target, pw)
+
+        with patch.dict("os.environ", {"APP_PASSWORD": pw}, clear=False), \
+             patch("src.ui.auth._is_browser_client", return_value=True), \
+             patch("src.ui.reader_view.validate_reader_url", return_value=(True, "")), \
+             patch("src.ui.reader_view.load_reader_article", return_value=self._mock_reader_article(target)):
+            at = AppTest.from_file(APP_PATH, default_timeout=30)
+            at.query_params["read"] = target
+            at.query_params["auth"] = ro_token
+            at.query_params["rsig"] = rsig
+            at.run()
+
+        self.assertFalse(at.exception, f"Unexpected exceptions: {at.exception}")
+        self.assertTrue(any("Test Lesemodus Artikel" in t.value for t in at.title))
+        self.assertFalse(any('<div id="nb-auth-check-veil"' in m.value for m in at.markdown))
+        self.assertFalse(any('<div class="nb-reader-loading-screen"' in m.value for m in at.markdown))
+        self.assertEqual(at.session_state["_reader_loaded_key"], f"{target}|0")
+
     def test_unauthorized_readonly_reader_request_fails_closed(self) -> None:
         target = "https://example.com/unlisted-article"
         pw = "test_secret_password"

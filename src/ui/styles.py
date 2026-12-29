@@ -5,8 +5,233 @@ Encapsulates all layout, responsive design, anti-stale optimizations, and typogr
 
 from __future__ import annotations
 
+import hashlib
+import html
 import time
+
 import streamlit as st
+
+_EARLY_THEME_INIT_JS = r"""
+(function() {
+    try {
+        var norm = function(v) {
+            if (typeof v !== "string") return null;
+            var c = v.trim().toLowerCase();
+            return (c === "light" || c === "dark") ? c : null;
+        };
+        var lumTheme = function(bg) {
+            if (!bg || typeof bg !== "string") return null;
+            var m = bg.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)(?:\s*,\s*([0-9.]+))?\s*\)/i);
+            if (!m) return null;
+            var a = m[4] === undefined ? 1 : parseFloat(m[4]);
+            if (!isFinite(a) || a <= 0) return null;
+            var lum = 0.2126 * Number(m[1]) + 0.7152 * Number(m[2]) + 0.0722 * Number(m[3]);
+            return lum >= 128 ? "light" : "dark";
+        };
+        var theme = null;
+        try {
+            var key = "stActiveTheme-" + window.location.pathname + "-v2";
+            var raw = window.localStorage.getItem(key);
+            if (raw) {
+                theme = norm(raw);
+                if (!theme) {
+                    var parsed = JSON.parse(raw);
+                    if (parsed && typeof parsed === "object") {
+                        theme = norm(parsed.name || parsed.base || "");
+                    }
+                }
+            }
+        } catch (e) {}
+        if (!theme) {
+            var appEl = document.querySelector('[data-testid="stApp"]');
+            if (appEl) {
+                var cs = window.getComputedStyle(appEl);
+                theme = norm(cs.colorScheme) || lumTheme(cs.backgroundColor);
+            }
+        }
+        if (!theme) {
+            try { theme = norm(window.localStorage.getItem("nb_theme_fallback_v1")); } catch (e) {}
+        }
+        if (!theme && window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) {
+            theme = "light";
+        }
+        var resolved = theme || "dark";
+        document.documentElement.dataset.appTheme = resolved;
+        document.documentElement.style.colorScheme = resolved;
+    } catch (e) {}
+})();
+"""
+
+_LIGHT_THEME_TOKENS_CSS = """
+        --nb-bg: #F8FAFC;
+        --nb-surface: #FFFFFF;
+        --nb-surface-subtle: #F1F5F9;
+        --nb-surface-hover: #E2E8F0;
+        --nb-ink: #0F172A;
+        --nb-ink-secondary: #1E293B;
+        --nb-muted: #475569;
+        --nb-placeholder: rgba(71, 85, 105, 0.62);
+        --nb-border: #E2E8F0;
+        --nb-border-strong: #CBD5E1;
+        --nb-accent: #0284C7;
+        --nb-accent-hover: #0369A1;
+        --nb-accent-soft: rgba(2, 132, 199, 0.1);
+        --nb-accent-shadow: 0 2px 6px rgba(2, 132, 199, 0.24);
+        --nb-link: #0369A1;
+        --nb-link-hover: #075985;
+        --nb-on-primary: #FFFFFF;
+        --nb-shadow-card: 0 4px 14px rgba(15, 23, 42, 0.06);
+
+        /* Status Badges, Pills & Notices (Light - High WCAG-AA Contrast) */
+        --nb-info-bg: #E0F2FE;
+        --nb-info-border: #7DD3FC;
+        --nb-info-accent: #0284C7;
+        --nb-info-ink: #0369A1;
+
+        --nb-success-bg: #DCFCE7;
+        --nb-success-border: #86EFAC;
+        --nb-success-accent: #16A34A;
+        --nb-success-ink: #166534;
+        --nb-success-close: #166534;
+        --nb-success-close-hover: #14532D;
+
+        --nb-warning-bg: #FEF3C7;
+        --nb-warning-border: #FCD34D;
+        --nb-warning-accent: #D97706;
+        --nb-warning-ink: #92400E;
+        --nb-warning-close: #92400E;
+        --nb-warning-close-hover: #78350F;
+
+        --nb-error-bg: #FEE2E2;
+        --nb-error-border: #FCA5A5;
+        --nb-error-accent: #DC2626;
+        --nb-error-ink: #991B1B;
+        --nb-error-close: #991B1B;
+        --nb-error-close-hover: #7F1D1D;
+
+        --nb-badge-neutral-bg: #F1F5F9;
+        --nb-badge-neutral-border: #CBD5E1;
+        --nb-badge-neutral-ink: #334155;
+        --nb-kpi-bg: #F1F5F9;
+        --nb-kpi-ink: #1E293B;
+
+        /* Interactive Icon Tokens (Light) */
+        --nb-feedback-idle: #64748B;
+        --nb-feedback-hover-bg: rgba(15, 23, 42, 0.08);
+        --nb-feedback-up-ink: #166534;
+        --nb-feedback-up-bg: #DCFCE7;
+        --nb-feedback-up-border: #86EFAC;
+        --nb-feedback-down-ink: #991B1B;
+        --nb-feedback-down-bg: #FEE2E2;
+        --nb-feedback-down-border: #FCA5A5;
+        --nb-danger: #B91C1C;
+        --nb-danger-hover: #991B1B;
+        --nb-danger-border: rgba(185, 28, 28, 0.42);
+        --nb-danger-soft: rgba(220, 38, 38, 0.1);
+
+        /* Tables, Overlays & Skeletons (Light) */
+        --nb-table-header-bg: #F1F5F9;
+        --nb-table-stripe-bg: #F8FAFC;
+        --nb-table-border: #CBD5E1;
+        --nb-overlay-bg: rgba(15, 23, 42, 0.68);
+        --nb-overlay-ink: #F8FAFC;
+        --nb-overlay-muted: #E2E8F0;
+        --nb-overlay-spinner-track: rgba(255, 255, 255, 0.25);
+        --nb-overlay-spinner-top: #38BDF8;
+        --nb-overlay-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+        --nb-skeleton-bg: #E2E8F0;
+        --nb-skeleton-shimmer: #F1F5F9;
+
+        /* Theme Switcher Control (Light) */
+        --nb-switcher-track: #E2E8F0;
+        --nb-switcher-border: #CBD5E1;
+        --nb-switcher-active-bg: #FFFFFF;
+        --nb-switcher-active-ink: #0F172A;
+        --nb-switcher-active-shadow: 0 1px 3px rgba(15, 23, 42, 0.14);
+        --nb-switcher-hover-bg: rgba(15, 23, 42, 0.06);
+"""
+
+READER_MODE_CSS = """
+    /* Dedicated distraction-free Reader Mode layout */
+    .block-container {
+        max-width: 740px !important;
+        padding-top: 4.5rem !important;
+        padding-bottom: 3rem !important;
+        padding-left: 1.1rem !important;
+        padding-right: 1.1rem !important;
+    }
+    [data-testid="stMarkdownContainer"] p,
+    [data-testid="stMarkdownContainer"] li {
+        font-size: 1.05rem !important;
+        line-height: 1.7 !important;
+        overflow-wrap: anywhere !important;
+        word-break: break-word !important;
+    }
+    [data-testid="stMarkdownContainer"] blockquote {
+        border-left: 3px solid var(--nb-accent) !important;
+        padding: 0.45rem 0.9rem !important;
+        margin: 0.9rem 0 !important;
+        background-color: var(--nb-surface-subtle) !important;
+        color: var(--nb-ink) !important;
+        border-radius: 0 0.4rem 0.4rem 0 !important;
+    }
+    [data-testid="stMarkdownContainer"] pre {
+        overflow-x: auto !important;
+        max-width: 100% !important;
+    }
+    h1 {
+        font-family: var(--nb-font-display, Georgia, serif) !important;
+        font-size: clamp(1.5rem, 4.5vw, 2.15rem) !important;
+        line-height: 1.2 !important;
+        margin-top: 0.35rem !important;
+        margin-bottom: 0.25rem !important;
+    }
+    .nb-reader-notice {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.5rem;
+        padding: 0.55rem 0.85rem;
+        margin: 0.25rem 0 0.2rem 0;
+        border-radius: 0.5rem;
+        font-size: 0.94rem;
+        line-height: 1.42;
+        font-weight: 500;
+        overflow-wrap: anywhere;
+        background-color: var(--nb-info-bg);
+        border: 1px solid var(--nb-info-border);
+        border-left: 4px solid var(--nb-info-accent);
+        color: var(--nb-info-ink);
+    }
+    .nb-reader-notice-icon {
+        flex: 0 0 auto;
+        line-height: 1.4;
+    }
+    @media only screen and (max-width: 600px) {
+        .block-container {
+            padding-top: 4.75rem !important;
+            padding-left: 0.9rem !important;
+            padding-right: 0.9rem !important;
+        }
+        [data-testid="stMarkdownContainer"] p,
+        [data-testid="stMarkdownContainer"] li {
+            font-size: 1rem !important;
+            line-height: 1.65 !important;
+        }
+    }
+"""
+
+
+def build_boot_veil_html(label: str) -> str:
+    """Returns markup for the unified full-screen boot/hydration/reader loading overlay."""
+    escaped = html.escape(str(label or "Wird geladen …").strip())
+    return (
+        '<div id="nb-auth-check-veil" '
+        'class="nb-boot-veil nb-auth-check-veil nb-reader-loading-screen" '
+        'role="status" aria-live="polite">'
+        '<div class="nb-auth-check-spinner nb-reader-spinner" aria-hidden="true"></div>'
+        f'<div class="nb-auth-check-label nb-reader-loading-label">{escaped}</div>'
+        "</div>"
+    )
 
 
 def embed_client_script(js_code: str) -> None:
@@ -14,8 +239,8 @@ def embed_client_script(js_code: str) -> None:
     if not js_code or not js_code.strip():
         return
     html_wrapper = (
-        f"<div style='display:none !important;width:0 !important;height:0 !important;"
-        f"margin:0 !important;padding:0 !important;overflow:hidden !important;border:none !important;'>"
+        "<div class='nb-hidden-script-stub' style='display:none !important;width:0 !important;height:0 !important;"
+        "margin:0 !important;padding:0 !important;overflow:hidden !important;border:none !important;'>"
         f"<script>{js_code}</script></div>"
     )
     st.html(html_wrapper, unsafe_allow_javascript=True)
@@ -59,8 +284,6 @@ def render_dismissible_notice(
     resolved_text = notice_text if notice_text is not None else st.session_state.get(notice_key)
     if not resolved_text or not str(resolved_text).strip():
         return
-    import html
-    import hashlib
 
     resolved_str = str(resolved_text).strip()
     if st.session_state.get(f"_notice_last_text_{notice_key}") != resolved_str:
@@ -72,7 +295,7 @@ def render_dismissible_notice(
     resolved_level = str(raw_level) if str(raw_level) in _VALID_NOTICE_LEVELS else "success"
     seq = int(st.session_state.get(f"_notice_seq_{notice_key}", 1))
     escaped_text = html.escape(resolved_str)
-    content_hash = hashlib.md5(f"{escaped_text}_{resolved_level}_{seq}".encode("utf-8")).hexdigest()[:8]
+    content_hash = hashlib.md5(f"{escaped_text}_{resolved_level}_{seq}".encode()).hexdigest()[:8]
     banner_id = f"notice-banner-{notice_key}-{content_hash}"
     btn_id = f"notice-close-btn-{notice_key}-{content_hash}"
     html_markup = f"""
@@ -136,9 +359,12 @@ def release_action_overlay() -> None:
 
 
 
-def apply_custom_styles() -> None:
-    """Applies editorial Ink & Cobalt Press CSS tokens, typography, and layout rules."""
-    st.markdown("""
+def apply_custom_styles(*, is_reader_mode: bool = False) -> None:
+    """Applies synchronous theme detection and editorial Ink & Cobalt Press CSS rules."""
+    # Set dataset.appTheme synchronously before <style> paints to prevent dark/light flash
+    embed_client_script(_EARLY_THEME_INIT_JS)
+    reader_extra_css = READER_MODE_CSS if is_reader_mode else ""
+    css_markup = """
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -243,92 +469,45 @@ def apply_custom_styles() -> None:
 
     /* Light Theme Overrides (WCAG-AA High Contrast) */
     :root[data-app-theme="light"] {
-        --nb-bg: #F8FAFC;
-        --nb-surface: #FFFFFF;
-        --nb-surface-subtle: #F1F5F9;
-        --nb-surface-hover: #E2E8F0;
-        --nb-ink: #0F172A;
-        --nb-ink-secondary: #1E293B;
-        --nb-muted: #475569;
-        --nb-placeholder: rgba(71, 85, 105, 0.62);
-        --nb-border: #E2E8F0;
-        --nb-border-strong: #CBD5E1;
-        --nb-accent: #0284C7;
-        --nb-accent-hover: #0369A1;
-        --nb-accent-soft: rgba(2, 132, 199, 0.1);
-        --nb-accent-shadow: 0 2px 6px rgba(2, 132, 199, 0.24);
-        --nb-link: #0369A1;
-        --nb-link-hover: #075985;
-        --nb-on-primary: #FFFFFF;
-        --nb-shadow-card: 0 4px 14px rgba(15, 23, 42, 0.06);
+__LIGHT_THEME_TOKENS__
+    }
 
-        /* Status Badges, Pills & Notices (Light - High WCAG-AA Contrast) */
-        --nb-info-bg: #E0F2FE;
-        --nb-info-border: #7DD3FC;
-        --nb-info-accent: #0284C7;
-        --nb-info-ink: #0369A1;
+    /* Frame-0 OS Light fallback before JS attributes settle (overridden by explicit dark choice) */
+    @media (prefers-color-scheme: light) {
+        :root:not([data-app-theme="dark"]) {
+__LIGHT_THEME_TOKENS__
+        }
+    }
 
-        --nb-success-bg: #DCFCE7;
-        --nb-success-border: #86EFAC;
-        --nb-success-accent: #16A34A;
-        --nb-success-ink: #166534;
-        --nb-success-close: #166534;
-        --nb-success-close-hover: #14532D;
-
-        --nb-warning-bg: #FEF3C7;
-        --nb-warning-border: #FCD34D;
-        --nb-warning-accent: #D97706;
-        --nb-warning-ink: #92400E;
-        --nb-warning-close: #92400E;
-        --nb-warning-close-hover: #78350F;
-
-        --nb-error-bg: #FEE2E2;
-        --nb-error-border: #FCA5A5;
-        --nb-error-accent: #DC2626;
-        --nb-error-ink: #991B1B;
-        --nb-error-close: #991B1B;
-        --nb-error-close-hover: #7F1D1D;
-
-        --nb-badge-neutral-bg: #F1F5F9;
-        --nb-badge-neutral-border: #CBD5E1;
-        --nb-badge-neutral-ink: #334155;
-        --nb-kpi-bg: #F1F5F9;
-        --nb-kpi-ink: #1E293B;
-
-        /* Interactive Icon Tokens (Light) */
-        --nb-feedback-idle: #64748B;
-        --nb-feedback-hover-bg: rgba(15, 23, 42, 0.08);
-        --nb-feedback-up-ink: #166534;
-        --nb-feedback-up-bg: #DCFCE7;
-        --nb-feedback-up-border: #86EFAC;
-        --nb-feedback-down-ink: #991B1B;
-        --nb-feedback-down-bg: #FEE2E2;
-        --nb-feedback-down-border: #FCA5A5;
-        --nb-danger: #B91C1C;
-        --nb-danger-hover: #991B1B;
-        --nb-danger-border: rgba(185, 28, 28, 0.42);
-        --nb-danger-soft: rgba(220, 38, 38, 0.1);
-
-        /* Tables, Overlays & Skeletons (Light) */
-        --nb-table-header-bg: #F1F5F9;
-        --nb-table-stripe-bg: #F8FAFC;
-        --nb-table-border: #CBD5E1;
-        --nb-overlay-bg: rgba(15, 23, 42, 0.68);
-        --nb-overlay-ink: #F8FAFC;
-        --nb-overlay-muted: #E2E8F0;
-        --nb-overlay-spinner-track: rgba(255, 255, 255, 0.25);
-        --nb-overlay-spinner-top: #38BDF8;
-        --nb-overlay-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
-        --nb-skeleton-bg: #E2E8F0;
-        --nb-skeleton-shimmer: #F1F5F9;
-
-        /* Theme Switcher Control (Light) */
-        --nb-switcher-track: #E2E8F0;
-        --nb-switcher-border: #CBD5E1;
-        --nb-switcher-active-bg: #FFFFFF;
-        --nb-switcher-active-ink: #0F172A;
-        --nb-switcher-active-shadow: 0 1px 3px rgba(15, 23, 42, 0.14);
-        --nb-switcher-hover-bg: rgba(15, 23, 42, 0.06);
+    /* Collapse invisible script stubs & out-of-flow loading slots so they take 0px flex gap */
+    [data-testid="stElementContainer"]:has(.nb-hidden-script-stub) {
+        display: none !important;
+        height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    [data-testid="stElementContainer"]:has(#news-bot-loading-overlay) {
+        position: fixed !important;
+        width: 0 !important;
+        height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+    }
+    .st-key-nb_boot_veil_slot {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        width: 0 !important;
+        height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+        z-index: 2147483000 !important;
+        pointer-events: none !important;
+    }
+    .st-key-nb_boot_veil_slot:not(:has(.nb-boot-veil)) {
+        display: none !important;
     }
 
     /* Hide 0px Theme Sync Bridge & CookieController component containers */
@@ -359,11 +538,14 @@ def apply_custom_styles() -> None:
         pointer-events: none !important;
     }
 
-    /* Full-screen blank loading screen for Reader Mode & auth check hydration */
+    /* Full-screen blank loading screen for initial boot, auth hydration & Reader Mode */
+    .nb-boot-veil,
     .nb-auth-check-veil,
     .nb-reader-loading-screen {
         position: fixed !important;
         inset: 0 !important;
+        width: 100vw !important;
+        height: 100vh !important;
         z-index: 2147483000 !important;
         display: flex !important;
         flex-direction: column !important;
@@ -372,6 +554,7 @@ def apply_custom_styles() -> None:
         gap: 0.9rem !important;
         background-color: var(--nb-bg) !important;
         color: var(--nb-ink) !important;
+        pointer-events: all !important;
     }
     .nb-auth-check-spinner,
     .nb-reader-spinner {
@@ -390,6 +573,17 @@ def apply_custom_styles() -> None:
     }
     @keyframes nbFullscreenSpin {
         to { transform: rotate(360deg); }
+    }
+
+    /* Keep Streamlit chrome silent while the boot/reader veil covers initial loading */
+    body:has(.nb-boot-veil) [data-testid="stHeader"],
+    body:has(.nb-boot-veil) [data-testid="stStatusWidget"],
+    body:has(.nb-boot-veil) [data-testid="stToolbar"],
+    body:has(.nb-boot-veil) section[data-testid="stSidebar"],
+    body:has(.nb-boot-veil) [data-testid="stSidebarCollapsedControl"] {
+        visibility: hidden !important;
+        opacity: 0 !important;
+        pointer-events: none !important;
     }
 
     /* Flicker-free native menu silencing during programmatic theme switch */
@@ -1673,6 +1867,7 @@ def apply_custom_styles() -> None:
         color: var(--nb-error-close-hover) !important;
         background-color: var(--nb-feedback-hover-bg) !important;
     }
+__READER_MODE_CSS__
     @media (prefers-reduced-motion: reduce) {
         *, *::before, *::after {
             animation-duration: 0.01ms !important;
@@ -1682,7 +1877,13 @@ def apply_custom_styles() -> None:
         }
     }
 </style>
-""", unsafe_allow_html=True)
+"""
+    st.markdown(
+        css_markup.replace("__LIGHT_THEME_TOKENS__", _LIGHT_THEME_TOKENS_CSS).replace(
+            "__READER_MODE_CSS__", reader_extra_css
+        ),
+        unsafe_allow_html=True,
+    )
 
     # Centered Action Loading Overlay DOM & Client Interceptor
     st.html("""
