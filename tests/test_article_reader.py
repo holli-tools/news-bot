@@ -336,29 +336,40 @@ class TestReaderExtraction(unittest.TestCase):
 
 class TestEmailReaderRewriting(unittest.TestCase):
     def test_email_rewrites_article_links_and_keeps_quicklinks(self) -> None:
-        md = (
-            "## 🤖 Tech & AI\n\n"
-            "> 🔗 [Streamlit App](https://newsbot.streamlit.app/?category=Tech&auth=tok) · "
-            "Feed: [RPG](https://newsbot.streamlit.app/?category=Tech&feed=RPG&auth=tok)\n\n"
-            "- **[RPG News](https://rpgwatch.com/show/newsbit?rwsiteid=1&newsbit=60233)**: Kurzer Text.\n"
-        )
+        from src.summarizer import build_category_quicklinks
+
         with patch.dict(
             "os.environ",
             {"STREAMLIT_APP_URL": "https://newsbot.streamlit.app", "APP_PASSWORD": "test_password"},
             clear=False,
         ):
+            quicklinks = build_category_quicklinks(
+                {"categories": [{"name": "Tech", "feeds": [{"name": "RPG"}]}]},
+                "https://newsbot.streamlit.app",
+            )
+            self.assertIn("https://newsbot.streamlit.app/?category=Tech", quicklinks["Tech"])
+            self.assertNotIn("auth=", quicklinks["Tech"])
+
+            md = (
+                "## 🤖 Tech & AI\n\n"
+                f"{quicklinks['Tech']}\n\n"
+                "- **[RPG News](https://rpgwatch.com/show/newsbit?rwsiteid=1&newsbit=60233)**: Kurzer Text.\n"
+            )
             email_html = markdown_to_html_email(md, use_reader_links=True)
 
-        # Quicklink stays intact (not wrapped in ?read=)
-        self.assertIn('href="https://newsbot.streamlit.app/?category=Tech&amp;auth=tok"', email_html)
+        # Quicklink stays intact (not wrapped in ?read=) and contains no auth token
+        self.assertIn('href="https://newsbot.streamlit.app/?category=Tech"', email_html)
         self.assertNotIn("read=https%3A%2F%2Fnewsbot.streamlit.app", email_html)
+        self.assertNotIn("auth=", email_html)
+        self.assertNotIn("rsig=", email_html)
 
-        # External article URL with & is properly unescaped before URL-encoding
+        # External article URL with & is properly unescaped before URL-encoding (without auth/rsig)
         expected_target = "https://rpgwatch.com/show/newsbit?rwsiteid=1&newsbit=60233"
         expected_wrapped = build_reader_app_url(
             expected_target,
             streamlit_base_url="https://newsbot.streamlit.app",
             password="test_password",
+            include_auth=False,
         )
         self.assertIn(f'href="{html.escape(expected_wrapped, quote=True)}"', email_html)
 

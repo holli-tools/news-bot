@@ -1,14 +1,16 @@
-import os
-import sys
-import re
 import html as html_lib
-import smtplib
 import logging
+import os
+import re
+import smtplib
+import sys
+from datetime import datetime
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from pathlib import Path
-from datetime import datetime
+
 import requests
+
 try:
     from dotenv import load_dotenv
     load_dotenv()
@@ -81,7 +83,7 @@ def _simple_markdown_fallback(md_text: str) -> str:
             quote_lines.append(stripped.lstrip("> ").strip())
             continue
 
-        if stripped.startswith("- ") or stripped.startswith("* "):
+        if stripped.startswith(("- ", "* ")):
             close_quote()
             if not in_list:
                 html_lines.append("<ul>")
@@ -203,7 +205,7 @@ def inline_email_styles(html: str, *, use_reader_links: bool = True) -> str:
         html,
     )
 
-    # 7. Verbleibende <a>-Tags (z. B. in Listen) -> optional über signierten Lesemodus-Link leiten
+    # 7. Verbleibende <a>-Tags (z. B. in Listen) -> optional über Lesemodus-Link ohne URL-Auth-Token leiten
     def style_a(match):
         from src.auth import build_reader_app_url
         from src.filters import sanitize_markdown_url
@@ -213,7 +215,7 @@ def inline_email_styles(html: str, *, use_reader_links: bool = True) -> str:
         def _resolve_href(raw_href: str) -> str:
             unescaped = html_lib.unescape(raw_href)
             clean_u = sanitize_markdown_url(unescaped)
-            target_u = build_reader_app_url(clean_u) if use_reader_links else clean_u
+            target_u = build_reader_app_url(clean_u, include_auth=False) if use_reader_links else clean_u
             return html_lib.escape(target_u, quote=True)
 
         def _replace_href(m: re.Match) -> str:
@@ -501,7 +503,7 @@ def send_email_via_resend(html_content: str, subject: str | None = None) -> bool
 def send_email_via_smtp(html_content: str, subject: str | None = None) -> bool:
     """Sendet die E-Mail per klassischem SMTP."""
     smtp_host = os.getenv("SMTP_HOST")
-    smtp_port = int(os.getenv("SMTP_PORT", 587))
+    smtp_port = int(os.getenv("SMTP_PORT", "587"))
     smtp_user = os.getenv("SMTP_USER")
     smtp_pass = os.getenv("SMTP_PASS")
     email_to = os.getenv("EMAIL_TO")

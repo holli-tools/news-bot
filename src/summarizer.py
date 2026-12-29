@@ -362,20 +362,9 @@ def build_category_quicklinks(
     Erstellt für jede Kategorie den Link-Block.
     WICHTIG: Die Feed-Links verweisen direkt auf die Streamlit-App (mit Kategorie- & Feed-Filter),
     damit der Nutzer die formatierten Artikel sieht und nicht die unlesbare Roh-RSS-XML.
-    Falls ein APP_PASSWORD hinterlegt ist, wird das sichere Auth-Token an die URLs angehängt,
-    sodass der Nutzer bei Klicks aus dem Briefing nie wieder ein Passwort eingeben muss!
+    URLs enthalten bewusst keine Auth-Tokens (Authentifizierung läuft über Session-Cookie / Login-Gate).
     """
     clean_base_url = (streamlit_base_url or "").strip().rstrip("/")
-    try:
-        from src.auth import generate_readonly_auth_token, get_configured_app_password
-    except ImportError:
-        import importlib
-
-        import src.auth
-        importlib.reload(src.auth)
-        from src.auth import generate_readonly_auth_token, get_configured_app_password
-    app_pw = get_configured_app_password()
-    auth_param = f"&auth={generate_readonly_auth_token(app_pw)}" if app_pw else ""
 
     category_links: dict[str, str] = {}
     for cat_item in config.get("categories", []):
@@ -387,13 +376,13 @@ def build_category_quicklinks(
             continue
         feeds = cat_item.get("feeds", [])
         encoded_cat = urllib.parse.quote(cat_name)
-        cat_app_url = f"{clean_base_url}/?category={encoded_cat}{auth_param}"
+        cat_app_url = f"{clean_base_url}/?category={encoded_cat}"
 
         feed_parts = []
         for f in feeds:
             fname = f.get("name", "Feed").strip()
             encoded_feed = urllib.parse.quote(fname)
-            feed_app_url = f"{clean_base_url}/?category={encoded_cat}&feed={encoded_feed}{auth_param}"
+            feed_app_url = f"{clean_base_url}/?category={encoded_cat}&feed={encoded_feed}"
             feed_parts.append(f"[{fname}]({feed_app_url})")
 
         if len(feed_parts) == 1:

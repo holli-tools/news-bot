@@ -8,9 +8,9 @@ import unittest
 from pathlib import Path
 
 from src.filters import sanitize_markdown_url
-from src.summarizer import _sanitize_briefing_urls, _clean_and_enhance_briefing
 from src.notifier import markdown_to_html_email
-from src.rss_generator import extract_briefing_articles, export_briefing_rss
+from src.rss_generator import extract_briefing_articles
+from src.summarizer import _clean_and_enhance_briefing, _sanitize_briefing_urls
 
 
 class TestUrlSanitizationAndArticleLayout(unittest.TestCase):
@@ -127,10 +127,10 @@ class TestUrlSanitizationAndArticleLayout(unittest.TestCase):
         ):
             reader_html_email = markdown_to_html_email(md_text, use_reader_links=True)
         self.assertIn("https://reader.example.streamlit.app/?read=", reader_html_email)
-        self.assertIn("rsig=", reader_html_email)
-        self.assertIn("auth=", reader_html_email)
+        self.assertNotIn("rsig=", reader_html_email)
+        self.assertNotIn("auth=", reader_html_email)
         decoded_email = urllib.parse.unquote(html.unescape(reader_html_email))
-        self.assertIn("read=https://www.all-ai.de/news/news26top/chatgpt-abos-switch-sperre&", decoded_email)
+        self.assertIn('read=https://www.all-ai.de/news/news26top/chatgpt-abos-switch-sperre"', decoded_email)
         self.assertNotIn("chatgpt-abos-switch-sperre-", decoded_email)
 
     def test_extract_briefing_articles_sanitizes_urls(self) -> None:
