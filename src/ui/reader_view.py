@@ -24,6 +24,7 @@ from src.filters import get_canonical_url, unwrap_and_clean_url
 from src.reader_fetcher import validate_reader_url
 from src.storage import get_storage
 from src.ui.auth import render_sidebar_auth
+from src.ui.theme_switcher import render_sidebar_theme_switcher
 
 logger = logging.getLogger(__name__)
 
@@ -82,10 +83,11 @@ def _apply_reader_styles() -> None:
                 word-break: break-word !important;
             }
             [data-testid="stMarkdownContainer"] blockquote {
-                border-left: 3px solid var(--nb-accent, #1D4ED8) !important;
+                border-left: 3px solid var(--nb-accent) !important;
                 padding: 0.45rem 0.9rem !important;
                 margin: 0.9rem 0 !important;
-                background-color: var(--nb-surface-subtle, #F1F5F9) !important;
+                background-color: var(--nb-surface-subtle) !important;
+                color: var(--nb-ink) !important;
                 border-radius: 0 0.4rem 0.4rem 0 !important;
             }
             [data-testid="stMarkdownContainer"] pre {
@@ -110,22 +112,14 @@ def _apply_reader_styles() -> None:
                 line-height: 1.42;
                 font-weight: 500;
                 overflow-wrap: anywhere;
-                background-color: #eff6ff;
-                border: 1px solid #bfdbfe;
-                border-left: 4px solid #2563eb;
-                color: #1e3a8a;
+                background-color: var(--nb-info-bg);
+                border: 1px solid var(--nb-info-border);
+                border-left: 4px solid var(--nb-info-accent);
+                color: var(--nb-info-ink);
             }
             .nb-reader-notice-icon {
                 flex: 0 0 auto;
                 line-height: 1.4;
-            }
-            @media (prefers-color-scheme: dark) {
-                .nb-reader-notice {
-                    background-color: rgba(30, 58, 138, 0.38);
-                    border-color: rgba(96, 165, 250, 0.42);
-                    border-left-color: #60a5fa;
-                    color: #dbeafe;
-                }
             }
             @media only screen and (max-width: 600px) {
                 .block-container {
@@ -157,6 +151,8 @@ def _render_reader_sidebar(is_admin: bool) -> None:
     """Renders a minimal sidebar for returning to the main feed and auth actions."""
     if st.sidebar.button("← Alle News", key="btn_reader_sidebar_back", width="stretch"):
         _exit_reader_mode()
+    st.sidebar.divider()
+    render_sidebar_theme_switcher()
     render_sidebar_auth(is_admin)
 
 

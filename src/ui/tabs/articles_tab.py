@@ -378,7 +378,7 @@ def render_articles_tab(
                 ) else False
 
                 with st.expander(f"📡 **{feed_name}** ({len(f_items)} Artikel)", expanded=feed_is_open):
-                    st.html(f'<div id="anchor-feed-{feed_slug}" style="height:0; margin:0; padding:0;"></div>')
+                    st.html(f'<div id="anchor-feed-{feed_slug}" class="nb-feed-anchor"></div>')
                     # 2-Spalten Grid zeilenweise (Row-by-Row) aufbauen:
                     # Verhindert, dass auf mobilen Geräten oder beim Entfernen gelesener Artikel
                     # gerade und ungerade Artikel in zwei getrennte Spalten-Container wandern
@@ -397,14 +397,14 @@ def render_articles_tab(
                                     clean_summary = format_summary_html(item.get("summary", ""))
                                     pdate = format_article_date(item)
                                     date_str = (
-                                        f"<div class='nb-article-date' style='font-size:0.8125rem; color:var(--nb-muted, #475569); font-variant-numeric:tabular-nums; margin-top:0.2rem; margin-bottom:0.4rem;'>{pdate}</div>"
+                                        f"<div class='nb-article-date'>{pdate}</div>"
                                         if pdate
                                         else ""
                                     )
                                     summary_str = (
-                                        f"<div class='nb-article-summary' style='font-size:0.9375rem; line-height:1.55; margin-bottom:0.75rem;'>{clean_summary}</div>"
+                                        f"<div class='nb-article-summary'>{clean_summary}</div>"
                                         if clean_summary
-                                        else "<div style='margin-bottom:0.5rem;'></div>"
+                                        else "<div class='nb-article-spacer'></div>"
                                     )
                                     st.markdown(
                                         f"**[{clean_title}]({item['link']})**\n\n{date_str}{summary_str}",

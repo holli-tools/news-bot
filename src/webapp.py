@@ -61,6 +61,10 @@ from src.ui.tabs.articles_tab import render_articles_tab
 from src.ui.tabs.feedly_tab import render_feedly_tab
 from src.ui.tabs.ki_tab import render_ai_brain_version_status, render_ki_tab
 from src.ui.tabs.manage_tab import render_manage_tab
+from src.ui.theme_switcher import (
+    render_sidebar_theme_switcher,
+    render_theme_sync_bridge,
+)
 
 # Page Configuration
 st.set_page_config(
@@ -70,8 +74,9 @@ st.set_page_config(
     initial_sidebar_state="auto",
 )
 
-# Custom Styles anwenden
+# Custom Styles anwenden & Theme-Sync-Observer direkt vor dem Auth-Gate mounten
 apply_custom_styles()
+render_theme_sync_bridge()
 
 # Session State initialisieren
 init_session_state()
@@ -460,6 +465,10 @@ if is_admin:
     formatted_sidebar_sync = format_local_dt(sidebar_sync_ts) if sidebar_sync_ts else ""
     if formatted_sidebar_sync:
         st.sidebar.caption(f"🕒 Last: {formatted_sidebar_sync}")
+
+# Theme-Umschalter (sichtbar für alle Rollen, direkt über Auth/Logout)
+st.sidebar.divider()
+render_sidebar_theme_switcher()
 
 # Sidebar Auth Bereich (Login / Logout)
 render_sidebar_auth(is_admin)

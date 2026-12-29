@@ -594,7 +594,7 @@ def render_archive_tab(
 
                                     st.markdown(
                                         f"**[{clean_title}]({safe_link})**\n\n"
-                                        f"<div style='font-size:0.8rem; color:#64748b; margin-top:0.15rem; margin-bottom:0.4rem;'>{meta_line}</div>",
+                                        f"<div class='nb-archive-meta'>{meta_line}</div>",
                                         unsafe_allow_html=True,
                                     )
 
@@ -611,7 +611,7 @@ def render_archive_tab(
                                                 if data_uri:
                                                     with img_cols[i_idx % len(img_cols)]:
                                                         st.markdown(
-                                                            f'<img src="{data_uri}" style="max-width:100%; border-radius:8px; margin-bottom:6px;" alt="Archivbild {i_idx + 1}" />',
+                                                            f'<img src="{data_uri}" class="nb-archive-img" alt="Archivbild {i_idx + 1}" />',
                                                             unsafe_allow_html=True,
                                                         )
                                         if art.content_text:

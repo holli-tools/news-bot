@@ -143,18 +143,96 @@ def apply_custom_styles() -> None:
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+    /* Dark-Standard Semantic Theme Tokens */
     :root {
-        --nb-bg: #FAFBFC;
-        --nb-surface: #FFFFFF;
-        --nb-surface-subtle: #F1F5F9;
-        --nb-ink: #0B1220;
-        --nb-muted: #475569;
-        --nb-border: #E2E8F0;
-        --nb-border-strong: #CBD5E1;
-        --nb-accent: #1D4ED8;
-        --nb-accent-hover: #1E40AF;
-        --nb-accent-soft: rgba(29, 78, 216, 0.08);
-        --nb-shadow-card: 0 4px 14px rgba(11, 18, 32, 0.06);
+        --nb-bg: #0B1120;
+        --nb-surface: #111827;
+        --nb-surface-subtle: #1E293B;
+        --nb-surface-hover: #263449;
+        --nb-ink: #F1F5F9;
+        --nb-ink-secondary: #E2E8F0;
+        --nb-muted: #94A3B8;
+        --nb-placeholder: rgba(148, 163, 184, 0.55);
+        --nb-border: #1E293B;
+        --nb-border-strong: #334155;
+        --nb-accent: #3B82F6;
+        --nb-accent-hover: #60A5FA;
+        --nb-accent-soft: rgba(96, 165, 250, 0.14);
+        --nb-accent-shadow: 0 2px 6px rgba(37, 99, 235, 0.35);
+        --nb-link: #60A5FA;
+        --nb-link-hover: #93C5FD;
+        --nb-on-primary: #FFFFFF;
+        --nb-shadow-card: 0 6px 18px rgba(0, 0, 0, 0.32);
+
+        /* Status Badges, Pills & Notices (Dark) */
+        --nb-info-bg: rgba(30, 58, 138, 0.42);
+        --nb-info-border: rgba(96, 165, 250, 0.45);
+        --nb-info-accent: #60A5FA;
+        --nb-info-ink: #DBEAFE;
+
+        --nb-success-bg: rgba(6, 78, 59, 0.42);
+        --nb-success-border: rgba(52, 211, 153, 0.4);
+        --nb-success-accent: #34D399;
+        --nb-success-ink: #DCFCE7;
+        --nb-success-close: #86EFAC;
+        --nb-success-close-hover: #FFFFFF;
+
+        --nb-warning-bg: rgba(120, 53, 15, 0.45);
+        --nb-warning-border: rgba(251, 191, 36, 0.45);
+        --nb-warning-accent: #FBBF24;
+        --nb-warning-ink: #FEF3C7;
+        --nb-warning-close: #FDE68A;
+        --nb-warning-close-hover: #FFFFFF;
+
+        --nb-error-bg: rgba(127, 29, 29, 0.48);
+        --nb-error-border: rgba(248, 113, 113, 0.45);
+        --nb-error-accent: #F87171;
+        --nb-error-ink: #FEE2E2;
+        --nb-error-close: #FCA5A5;
+        --nb-error-close-hover: #FFFFFF;
+
+        --nb-badge-neutral-bg: rgba(148, 163, 184, 0.14);
+        --nb-badge-neutral-border: rgba(148, 163, 184, 0.25);
+        --nb-badge-neutral-ink: #CBD5E1;
+        --nb-kpi-bg: rgba(148, 163, 184, 0.14);
+        --nb-kpi-ink: #E2E8F0;
+
+        /* Interactive Icon Tokens (Dark) */
+        --nb-feedback-idle: #94A3B8;
+        --nb-feedback-hover-bg: rgba(148, 163, 184, 0.16);
+        --nb-feedback-up-ink: #4ADE80;
+        --nb-feedback-up-bg: rgba(34, 197, 94, 0.18);
+        --nb-feedback-up-border: rgba(74, 222, 128, 0.42);
+        --nb-feedback-down-ink: #F87171;
+        --nb-feedback-down-bg: rgba(248, 113, 113, 0.18);
+        --nb-feedback-down-border: rgba(248, 113, 113, 0.42);
+        --nb-danger: #F87171;
+        --nb-danger-hover: #FCA5A5;
+        --nb-danger-border: rgba(248, 113, 113, 0.42);
+        --nb-danger-soft: rgba(248, 113, 113, 0.14);
+
+        /* Tables, Overlays & Skeletons (Dark) */
+        --nb-table-header-bg: #1E293B;
+        --nb-table-stripe-bg: rgba(30, 41, 59, 0.45);
+        --nb-table-border: #334155;
+        --nb-overlay-bg: rgba(15, 23, 42, 0.76);
+        --nb-overlay-ink: #F8FAFC;
+        --nb-overlay-muted: #CBD5E1;
+        --nb-overlay-spinner-track: rgba(255, 255, 255, 0.22);
+        --nb-overlay-spinner-top: #38BDF8;
+        --nb-overlay-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+        --nb-skeleton-bg: #1E293B;
+        --nb-skeleton-shimmer: #334155;
+
+        /* Theme Switcher Control (Dark) */
+        --nb-switcher-track: #0F172A;
+        --nb-switcher-border: #334155;
+        --nb-switcher-active-bg: #2563EB;
+        --nb-switcher-active-ink: #FFFFFF;
+        --nb-switcher-active-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+        --nb-switcher-hover-bg: rgba(148, 163, 184, 0.12);
+
+        /* Typography & Motion */
         --nb-font-display: 'Newsreader', Georgia, serif;
         --nb-font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
         --nb-text-heading: 1.25rem;
@@ -163,20 +241,180 @@ def apply_custom_styles() -> None:
         --nb-ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    @media (prefers-color-scheme: dark) {
-        :root {
-            --nb-bg: #0B1120;
-            --nb-surface: #111827;
-            --nb-surface-subtle: #1E293B;
-            --nb-ink: #F1F5F9;
-            --nb-muted: #94A3B8;
-            --nb-border: #1E293B;
-            --nb-border-strong: #334155;
-            --nb-accent: #60A5FA;
-            --nb-accent-hover: #93C5FD;
-            --nb-accent-soft: rgba(96, 165, 250, 0.14);
-            --nb-shadow-card: 0 6px 18px rgba(0, 0, 0, 0.32);
-        }
+    /* Light Theme Overrides (WCAG-AA High Contrast) */
+    :root[data-app-theme="light"] {
+        --nb-bg: #F8FAFC;
+        --nb-surface: #FFFFFF;
+        --nb-surface-subtle: #F1F5F9;
+        --nb-surface-hover: #E2E8F0;
+        --nb-ink: #0F172A;
+        --nb-ink-secondary: #1E293B;
+        --nb-muted: #475569;
+        --nb-placeholder: rgba(71, 85, 105, 0.62);
+        --nb-border: #E2E8F0;
+        --nb-border-strong: #CBD5E1;
+        --nb-accent: #0284C7;
+        --nb-accent-hover: #0369A1;
+        --nb-accent-soft: rgba(2, 132, 199, 0.1);
+        --nb-accent-shadow: 0 2px 6px rgba(2, 132, 199, 0.24);
+        --nb-link: #0369A1;
+        --nb-link-hover: #075985;
+        --nb-on-primary: #FFFFFF;
+        --nb-shadow-card: 0 4px 14px rgba(15, 23, 42, 0.06);
+
+        /* Status Badges, Pills & Notices (Light - High WCAG-AA Contrast) */
+        --nb-info-bg: #E0F2FE;
+        --nb-info-border: #7DD3FC;
+        --nb-info-accent: #0284C7;
+        --nb-info-ink: #0369A1;
+
+        --nb-success-bg: #DCFCE7;
+        --nb-success-border: #86EFAC;
+        --nb-success-accent: #16A34A;
+        --nb-success-ink: #166534;
+        --nb-success-close: #166534;
+        --nb-success-close-hover: #14532D;
+
+        --nb-warning-bg: #FEF3C7;
+        --nb-warning-border: #FCD34D;
+        --nb-warning-accent: #D97706;
+        --nb-warning-ink: #92400E;
+        --nb-warning-close: #92400E;
+        --nb-warning-close-hover: #78350F;
+
+        --nb-error-bg: #FEE2E2;
+        --nb-error-border: #FCA5A5;
+        --nb-error-accent: #DC2626;
+        --nb-error-ink: #991B1B;
+        --nb-error-close: #991B1B;
+        --nb-error-close-hover: #7F1D1D;
+
+        --nb-badge-neutral-bg: #F1F5F9;
+        --nb-badge-neutral-border: #CBD5E1;
+        --nb-badge-neutral-ink: #334155;
+        --nb-kpi-bg: #F1F5F9;
+        --nb-kpi-ink: #1E293B;
+
+        /* Interactive Icon Tokens (Light) */
+        --nb-feedback-idle: #64748B;
+        --nb-feedback-hover-bg: rgba(15, 23, 42, 0.08);
+        --nb-feedback-up-ink: #166534;
+        --nb-feedback-up-bg: #DCFCE7;
+        --nb-feedback-up-border: #86EFAC;
+        --nb-feedback-down-ink: #991B1B;
+        --nb-feedback-down-bg: #FEE2E2;
+        --nb-feedback-down-border: #FCA5A5;
+        --nb-danger: #B91C1C;
+        --nb-danger-hover: #991B1B;
+        --nb-danger-border: rgba(185, 28, 28, 0.42);
+        --nb-danger-soft: rgba(220, 38, 38, 0.1);
+
+        /* Tables, Overlays & Skeletons (Light) */
+        --nb-table-header-bg: #F1F5F9;
+        --nb-table-stripe-bg: #F8FAFC;
+        --nb-table-border: #CBD5E1;
+        --nb-overlay-bg: rgba(15, 23, 42, 0.68);
+        --nb-overlay-ink: #F8FAFC;
+        --nb-overlay-muted: #E2E8F0;
+        --nb-overlay-spinner-track: rgba(255, 255, 255, 0.25);
+        --nb-overlay-spinner-top: #38BDF8;
+        --nb-overlay-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+        --nb-skeleton-bg: #E2E8F0;
+        --nb-skeleton-shimmer: #F1F5F9;
+
+        /* Theme Switcher Control (Light) */
+        --nb-switcher-track: #E2E8F0;
+        --nb-switcher-border: #CBD5E1;
+        --nb-switcher-active-bg: #FFFFFF;
+        --nb-switcher-active-ink: #0F172A;
+        --nb-switcher-active-shadow: 0 1px 3px rgba(15, 23, 42, 0.14);
+        --nb-switcher-hover-bg: rgba(15, 23, 42, 0.06);
+    }
+
+    /* Hide 0px Theme Sync Bridge component container */
+    .st-key-nb_theme_sync_bridge,
+    [data-testid="stElementContainer"]:has(.nb-theme-sync-bridge),
+    [data-testid="stCustomComponentV2"]:has(.nb-theme-sync-bridge) {
+        display: none !important;
+        height: 0 !important;
+        width: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: hidden !important;
+        border: none !important;
+        pointer-events: none !important;
+    }
+
+    /* Flicker-free native menu silencing during programmatic theme switch */
+    html.theme-menu-silenced [data-testid="stMainMenuPopover"],
+    html.theme-menu-silenced [data-testid="stMainMenuPopover"] * {
+        opacity: 0 !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+        transition: none !important;
+    }
+    html.theme-menu-silenced section[data-testid="stSidebar"] button,
+    html.theme-menu-silenced .custom-nav-btn,
+    html.theme-menu-silenced .nb-theme-switcher,
+    html.theme-menu-silenced .nb-theme-btn {
+        transition: none !important;
+    }
+
+    /* Sidebar Theme Switcher (2-segment accessible radiogroup) */
+    .nb-theme-switcher {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        gap: 3px !important;
+        width: 100% !important;
+        padding: 3px !important;
+        border-radius: 0.55rem !important;
+        background-color: var(--nb-switcher-track) !important;
+        border: 1px solid var(--nb-switcher-border) !important;
+        box-sizing: border-box !important;
+        margin: 0.1rem 0 !important;
+    }
+    .nb-theme-btn {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 0.35rem !important;
+        width: 100% !important;
+        min-height: 34px !important;
+        height: 34px !important;
+        padding: 0 0.5rem !important;
+        margin: 0 !important;
+        border: 1px solid transparent !important;
+        border-radius: 0.4rem !important;
+        background-color: transparent !important;
+        color: var(--nb-muted) !important;
+        font-family: var(--nb-font-sans) !important;
+        font-size: var(--nb-text-sm) !important;
+        font-weight: 500 !important;
+        line-height: 1 !important;
+        cursor: pointer !important;
+        white-space: nowrap !important;
+        box-sizing: border-box !important;
+        transition: background-color 150ms var(--nb-ease), color 150ms var(--nb-ease), box-shadow 150ms var(--nb-ease) !important;
+    }
+    .nb-theme-btn:hover:not([aria-checked="true"]) {
+        background-color: var(--nb-switcher-hover-bg) !important;
+        color: var(--nb-ink) !important;
+    }
+    .nb-theme-btn[aria-checked="true"] {
+        background-color: var(--nb-switcher-active-bg) !important;
+        color: var(--nb-switcher-active-ink) !important;
+        font-weight: 600 !important;
+        box-shadow: var(--nb-switcher-active-shadow) !important;
+    }
+    .nb-theme-btn:focus-visible {
+        outline: 2px solid var(--nb-accent) !important;
+        outline-offset: 1px !important;
+    }
+    .nb-theme-icon {
+        width: 15px !important;
+        height: 15px !important;
+        flex: 0 0 15px !important;
+        display: block !important;
     }
 
     /* Base typography & surface consistency (2 font families, tabular-nums) */
@@ -311,22 +549,92 @@ def apply_custom_styles() -> None:
         line-height: 1.55;
     }
 
+    /* Explicit link & table theme styling */
+    [data-testid="stMarkdownContainer"] a {
+        color: var(--nb-link) !important;
+        text-decoration-color: var(--nb-link);
+    }
+    [data-testid="stMarkdownContainer"] a:hover {
+        color: var(--nb-link-hover) !important;
+    }
+    [data-testid="stMarkdownContainer"] table {
+        border-collapse: collapse !important;
+        width: 100% !important;
+        color: var(--nb-ink) !important;
+    }
+    [data-testid="stMarkdownContainer"] th {
+        background-color: var(--nb-table-header-bg) !important;
+        color: var(--nb-ink) !important;
+        border: 1px solid var(--nb-table-border) !important;
+        padding: 0.45rem 0.65rem !important;
+    }
+    [data-testid="stMarkdownContainer"] td {
+        border: 1px solid var(--nb-table-border) !important;
+        padding: 0.4rem 0.65rem !important;
+    }
+    [data-testid="stMarkdownContainer"] tr:nth-child(even) td {
+        background-color: var(--nb-table-stripe-bg) !important;
+    }
+
     /* Subtle placeholder text in text inputs and textareas */
     input::placeholder,
     textarea::placeholder,
     [data-testid="stTextInput"] input::placeholder,
     [data-testid="stTextArea"] textarea::placeholder {
-        color: rgba(71, 85, 105, 0.44) !important;
+        color: var(--nb-placeholder) !important;
         font-weight: 400 !important;
         opacity: 1 !important;
     }
-    @media (prefers-color-scheme: dark) {
-        input::placeholder,
-        textarea::placeholder,
-        [data-testid="stTextInput"] input::placeholder,
-        [data-testid="stTextArea"] textarea::placeholder {
-            color: rgba(148, 163, 184, 0.42) !important;
-        }
+
+    /* Explicit primary button text contrast (including nested <p> and <span>) */
+    button[kind="primary"],
+    button[kind="primary"] p,
+    button[kind="primary"] span,
+    [data-testid="stBaseButton-primary"],
+    [data-testid="stBaseButton-primary"] p,
+    [data-testid="stBaseButton-primary"] span,
+    [data-testid="stBaseLinkButton-primary"],
+    [data-testid="stBaseLinkButton-primary"] p,
+    [data-testid="stBaseLinkButton-primary"] span,
+    section[data-testid="stSidebar"] button[kind="primary"],
+    section[data-testid="stSidebar"] button[kind="primary"] p,
+    section[data-testid="stSidebar"] button[kind="primary"] span {
+        color: var(--nb-on-primary) !important;
+    }
+
+    /* Theme-aware article and archive typography helper classes */
+    .nb-article-date {
+        font-size: 0.8125rem;
+        color: var(--nb-muted);
+        font-variant-numeric: tabular-nums;
+        margin-top: 0.2rem;
+        margin-bottom: 0.4rem;
+    }
+    .nb-article-summary {
+        font-size: 0.9375rem;
+        line-height: 1.55;
+        color: var(--nb-ink-secondary);
+        margin-bottom: 0.75rem;
+    }
+    .nb-article-spacer {
+        margin-bottom: 0.5rem;
+    }
+    .nb-feed-anchor {
+        height: 0;
+        margin: 0;
+        padding: 0;
+    }
+    .nb-archive-meta {
+        font-size: 0.8rem;
+        color: var(--nb-muted);
+        margin-top: 0.15rem;
+        margin-bottom: 0.4rem;
+    }
+    .nb-archive-img {
+        max-width: 100%;
+        border-radius: 8px;
+        margin-bottom: 6px;
+        border: 1px solid var(--nb-border);
     }
 
     /* Captions: consistent, uniform margins >= 13px */
@@ -762,18 +1070,18 @@ def apply_custom_styles() -> None:
         margin-bottom: 0.3rem;
     }
     .news-badge-cat {
-        background-color: rgba(37, 99, 235, 0.12);
-        color: #2563EB;
-        border: 1px solid rgba(37, 99, 235, 0.25);
+        background-color: var(--nb-info-bg);
+        color: var(--nb-info-ink);
+        border: 1px solid var(--nb-info-border);
     }
     .news-badge-source {
-        background-color: rgba(100, 116, 139, 0.12);
-        color: #475569;
-        border: 1px solid rgba(100, 116, 139, 0.2);
+        background-color: var(--nb-badge-neutral-bg);
+        color: var(--nb-badge-neutral-ink);
+        border: 1px solid var(--nb-badge-neutral-border);
     }
     .news-badge-date {
-        background-color: rgba(148, 163, 184, 0.1);
-        color: #64748B;
+        background-color: var(--nb-badge-neutral-bg);
+        color: var(--nb-muted);
     }
 
     /* Sidebar Header & Version Badge Spacing */
@@ -853,10 +1161,10 @@ def apply_custom_styles() -> None:
     }
     .custom-nav-btn.active-nav-tab {
         background-color: var(--nb-accent) !important;
-        color: #ffffff !important;
+        color: var(--nb-on-primary) !important;
         font-weight: 600 !important;
         border: 1px solid var(--nb-accent) !important;
-        box-shadow: 0 2px 6px rgba(29, 78, 216, 0.22) !important;
+        box-shadow: var(--nb-accent-shadow) !important;
     }
     .custom-nav-btn.disabled-nav-btn {
         opacity: 0.42 !important;
@@ -906,7 +1214,8 @@ def apply_custom_styles() -> None:
         border-radius: 0.375rem;
         font-size: 0.8rem;
         font-weight: 600;
-        background-color: rgba(128, 128, 128, 0.1);
+        background-color: var(--nb-kpi-bg);
+        color: var(--nb-kpi-ink);
     }
 
     /* Bewertungs-Daumen kompakt & direkt unterm Text platzieren */
@@ -925,44 +1234,44 @@ def apply_custom_styles() -> None:
     }
     /* Nicht ausgewählter Button: dezent & Outline */
     [data-testid="stFeedback"] button[data-testid="stFeedbackButton"]:not([data-testid="stFeedbackButtonActive"]):not([aria-checked="true"]) {
-        color: #94a3b8 !important;
+        color: var(--nb-feedback-idle) !important;
         background-color: transparent !important;
     }
     [data-testid="stFeedback"] button[data-testid="stFeedbackButton"]:not([data-testid="stFeedbackButtonActive"]):not([aria-checked="true"]) span {
         font-variation-settings: 'FILL' 0, 'wght' 400 !important;
     }
     [data-testid="stFeedback"] button:hover:not(:disabled) {
-        background-color: rgba(128, 128, 128, 0.12) !important;
+        background-color: var(--nb-feedback-hover-bg) !important;
     }
 
     /* Ausgewählter Like-Button (Daumen hoch): Komplett ausgefülltes Icon & grüner Akzent */
     [data-testid="stFeedback"] button[data-testid="stFeedbackButtonActive"][aria-label*="up" i],
     [data-testid="stFeedback"] button[aria-checked="true"][aria-label*="up" i] {
-        color: #16a34a !important;
-        background-color: rgba(22, 163, 74, 0.18) !important;
-        border: 1px solid rgba(22, 163, 74, 0.4) !important;
+        color: var(--nb-feedback-up-ink) !important;
+        background-color: var(--nb-feedback-up-bg) !important;
+        border: 1px solid var(--nb-feedback-up-border) !important;
     }
     [data-testid="stFeedback"] button[data-testid="stFeedbackButtonActive"][aria-label*="up" i] span,
     [data-testid="stFeedback"] button[aria-checked="true"][aria-label*="up" i] span,
     [data-testid="stFeedback"] button[data-testid="stFeedbackButtonActive"][aria-label*="up" i] [data-testid="stIconMaterial"],
     [data-testid="stFeedback"] button[aria-checked="true"][aria-label*="up" i] [data-testid="stIconMaterial"] {
         font-variation-settings: 'FILL' 1, 'wght' 700 !important;
-        color: #16a34a !important;
+        color: var(--nb-feedback-up-ink) !important;
     }
 
     /* Ausgewählter Dislike-Button (Daumen runter): Komplett ausgefülltes Icon & roter Akzent */
     [data-testid="stFeedback"] button[data-testid="stFeedbackButtonActive"][aria-label*="down" i],
     [data-testid="stFeedback"] button[aria-checked="true"][aria-label*="down" i] {
-        color: #dc2626 !important;
-        background-color: rgba(220, 38, 38, 0.18) !important;
-        border: 1px solid rgba(220, 38, 38, 0.4) !important;
+        color: var(--nb-feedback-down-ink) !important;
+        background-color: var(--nb-feedback-down-bg) !important;
+        border: 1px solid var(--nb-feedback-down-border) !important;
     }
     [data-testid="stFeedback"] button[data-testid="stFeedbackButtonActive"][aria-label*="down" i] span,
     [data-testid="stFeedback"] button[aria-checked="true"][aria-label*="down" i] span,
     [data-testid="stFeedback"] button[data-testid="stFeedbackButtonActive"][aria-label*="down" i] [data-testid="stIconMaterial"],
     [data-testid="stFeedback"] button[aria-checked="true"][aria-label*="down" i] [data-testid="stIconMaterial"] {
         font-variation-settings: 'FILL' 1, 'wght' 700 !important;
-        color: #dc2626 !important;
+        color: var(--nb-feedback-down-ink) !important;
     }
 
     /* Gelesen-Symbol Styling: Randlos, transparent, dezent wie st.feedback */
@@ -988,7 +1297,7 @@ def apply_custom_styles() -> None:
         max-width: 2rem !important;
         max-height: 2rem !important;
         border-radius: 50% !important;
-        color: #94a3b8 !important;
+        color: var(--nb-feedback-idle) !important;
         display: inline-flex !important;
         align-items: center !important;
         justify-content: center !important;
@@ -999,41 +1308,47 @@ def apply_custom_styles() -> None:
         overflow: hidden !important;
     }
     div[class*="st-key-read_"] button:hover {
-        background-color: rgba(34, 197, 94, 0.15) !important;
-        color: #16a34a !important;
+        background-color: var(--nb-feedback-up-bg) !important;
+        color: var(--nb-feedback-up-ink) !important;
     }
     div[class*="st-key-read_"] button:active,
     div[class*="st-key-read_"] button:focus {
-        background-color: rgba(34, 197, 94, 0.22) !important;
+        background-color: var(--nb-feedback-up-bg) !important;
         border: none !important;
         box-shadow: none !important;
         outline: none !important;
-        color: #16a34a !important;
+        color: var(--nb-feedback-up-ink) !important;
     }
     div[class*="st-key-read_"] button [data-testid="stIconMaterial"],
     div[class*="st-key-read_"] button span {
-        color: #16a34a !important;
+        color: var(--nb-feedback-up-ink) !important;
         font-variation-settings: 'FILL' 1, 'wght' 600 !important;
     }
 
     /* Red delete button styling for settings backups */
     div[class*="st-key-pop_del_sb_"] button {
-        color: #ef4444 !important;
-        border-color: rgba(239, 68, 68, 0.4) !important;
+        color: var(--nb-danger) !important;
+        border-color: var(--nb-danger-border) !important;
         background-color: transparent !important;
     }
     div[class*="st-key-pop_del_sb_"] button:hover {
-        color: #dc2626 !important;
-        border-color: #ef4444 !important;
-        background-color: rgba(239, 68, 68, 0.1) !important;
+        color: var(--nb-danger-hover) !important;
+        border-color: var(--nb-danger) !important;
+        background-color: var(--nb-danger-soft) !important;
     }
     div[class*="st-key-pop_del_sb_"] button [data-testid="stIconMaterial"],
     div[class*="st-key-pop_del_sb_"] button span {
-        color: #ef4444 !important;
+        color: var(--nb-danger) !important;
     }
 
     /* Mobile Responsive Rules */
     @media (max-width: 768px) {
+        /* Larger touch height for mobile sidebar theme switcher */
+        .nb-theme-btn {
+            min-height: 40px !important;
+            height: 40px !important;
+        }
+
         /* Suchleiste auf Mobile: Eingabefeld, Reset und Go in einer Zeile bündig halten */
         [data-testid="stHorizontalBlock"]:has(.st-key-input_search_query) {
             display: flex !important;
@@ -1149,7 +1464,7 @@ def apply_custom_styles() -> None:
         left: 0 !important;
         width: 100vw !important;
         height: 100vh !important;
-        background-color: rgba(15, 23, 42, 0.72) !important;
+        background-color: var(--nb-overlay-bg) !important;
         backdrop-filter: blur(5px) !important;
         -webkit-backdrop-filter: blur(5px) !important;
         z-index: 9999999 !important;
@@ -1157,7 +1472,7 @@ def apply_custom_styles() -> None:
         flex-direction: column !important;
         align-items: center !important;
         justify-content: center !important;
-        color: #ffffff !important;
+        color: var(--nb-overlay-ink) !important;
         pointer-events: none !important;
         opacity: 0 !important;
         visibility: hidden !important;
@@ -1171,8 +1486,8 @@ def apply_custom_styles() -> None:
     .action-spinner-circle {
         width: 58px !important;
         height: 58px !important;
-        border: 5px solid rgba(255, 255, 255, 0.22) !important;
-        border-top-color: #38bdf8 !important;
+        border: 5px solid var(--nb-overlay-spinner-track) !important;
+        border-top-color: var(--nb-overlay-spinner-top) !important;
         border-radius: 50% !important;
         animation: spin-action-overlay 0.85s linear infinite !important;
         margin-bottom: 1.25rem !important;
@@ -1184,15 +1499,15 @@ def apply_custom_styles() -> None:
     .action-spinner-title {
         font-size: 1.35rem !important;
         font-weight: 700 !important;
-        color: #f8fafc !important;
+        color: var(--nb-overlay-ink) !important;
         text-align: center !important;
         max-width: 85% !important;
         line-height: 1.4 !important;
-        text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6) !important;
+        text-shadow: var(--nb-overlay-shadow) !important;
     }
     .action-spinner-subtitle {
         font-size: 0.95rem !important;
-        color: #cbd5e1 !important;
+        color: var(--nb-overlay-muted) !important;
         margin-top: 0.5rem !important;
         text-align: center !important;
         max-width: 80% !important;
@@ -1226,13 +1541,13 @@ def apply_custom_styles() -> None:
         display: flex !important;
         align-items: center !important;
         justify-content: space-between !important;
-        background-color: #ecfdf5 !important;
-        border: 1px solid #6ee7b7 !important;
-        border-left: 4px solid #059669 !important;
+        background-color: var(--nb-success-bg) !important;
+        border: 1px solid var(--nb-success-border) !important;
+        border-left: 4px solid var(--nb-success-accent) !important;
         border-radius: 8px !important;
         padding: 0.5rem 0.85rem !important;
         margin-bottom: 0.5rem !important;
-        color: #065f46 !important;
+        color: var(--nb-success-ink) !important;
         font-size: 0.92rem !important;
         line-height: 1.35 !important;
         box-sizing: border-box !important;
@@ -1244,7 +1559,7 @@ def apply_custom_styles() -> None:
         gap: 0.6rem !important;
         flex: 1 1 auto !important;
         font-weight: 600 !important;
-        color: #065f46 !important;
+        color: var(--nb-success-ink) !important;
     }
     .persistent-dismissible-notice .notice-icon {
         font-size: 1.15rem !important;
@@ -1252,13 +1567,13 @@ def apply_custom_styles() -> None:
         flex-shrink: 0 !important;
     }
     .persistent-dismissible-notice .notice-message {
-        color: #065f46 !important;
+        color: var(--nb-success-ink) !important;
         font-weight: 600 !important;
     }
     .persistent-dismissible-notice .notice-close-btn {
         background: transparent !important;
         border: none !important;
-        color: #047857 !important;
+        color: var(--nb-success-close) !important;
         font-size: 1.25rem !important;
         font-weight: 700 !important;
         line-height: 1 !important;
@@ -1270,92 +1585,46 @@ def apply_custom_styles() -> None:
         flex-shrink: 0 !important;
     }
     .persistent-dismissible-notice .notice-close-btn:hover {
-        color: #064e3b !important;
-        background-color: rgba(5, 150, 105, 0.15) !important;
+        color: var(--nb-success-close-hover) !important;
+        background-color: var(--nb-feedback-hover-bg) !important;
     }
 
     /* Warnhinweis (z. B. Cloud-DB OK, aber GitHub-Sync 401/403) */
     .persistent-dismissible-notice.notice-warning {
-        background-color: #fffbeb !important;
-        border: 1px solid #fcd34d !important;
-        border-left: 4px solid #d97706 !important;
-        color: #92400e !important;
+        background-color: var(--nb-warning-bg) !important;
+        border: 1px solid var(--nb-warning-border) !important;
+        border-left: 4px solid var(--nb-warning-accent) !important;
+        color: var(--nb-warning-ink) !important;
     }
     .persistent-dismissible-notice.notice-warning .notice-content,
     .persistent-dismissible-notice.notice-warning .notice-message {
-        color: #92400e !important;
+        color: var(--nb-warning-ink) !important;
     }
     .persistent-dismissible-notice.notice-warning .notice-close-btn {
-        color: #b45309 !important;
+        color: var(--nb-warning-close) !important;
     }
     .persistent-dismissible-notice.notice-warning .notice-close-btn:hover {
-        color: #78350f !important;
-        background-color: rgba(217, 119, 6, 0.15) !important;
+        color: var(--nb-warning-close-hover) !important;
+        background-color: var(--nb-feedback-hover-bg) !important;
     }
 
     /* Fehlerhinweis (z. B. weder Cloud-DB noch GitHub gespeichert) */
     .persistent-dismissible-notice.notice-error {
-        background-color: #fef2f2 !important;
-        border: 1px solid #fca5a5 !important;
-        border-left: 4px solid #dc2626 !important;
-        color: #991b1b !important;
+        background-color: var(--nb-error-bg) !important;
+        border: 1px solid var(--nb-error-border) !important;
+        border-left: 4px solid var(--nb-error-accent) !important;
+        color: var(--nb-error-ink) !important;
     }
     .persistent-dismissible-notice.notice-error .notice-content,
     .persistent-dismissible-notice.notice-error .notice-message {
-        color: #991b1b !important;
+        color: var(--nb-error-ink) !important;
     }
     .persistent-dismissible-notice.notice-error .notice-close-btn {
-        color: #b91c1c !important;
+        color: var(--nb-error-close) !important;
     }
     .persistent-dismissible-notice.notice-error .notice-close-btn:hover {
-        color: #7f1d1d !important;
-        background-color: rgba(220, 38, 38, 0.15) !important;
-    }
-
-    @media (prefers-color-scheme: dark) {
-        .persistent-dismissible-notice {
-            background-color: rgba(6, 78, 59, 0.35) !important;
-            border-color: rgba(52, 211, 153, 0.35) !important;
-            border-left-color: #34d399 !important;
-            color: #ecfdf5 !important;
-        }
-        .persistent-dismissible-notice .notice-content,
-        .persistent-dismissible-notice .notice-message {
-            color: #ecfdf5 !important;
-        }
-        .persistent-dismissible-notice .notice-close-btn {
-            color: #86efac !important;
-        }
-        .persistent-dismissible-notice .notice-close-btn:hover {
-            color: #ffffff !important;
-            background-color: rgba(255, 255, 255, 0.15) !important;
-        }
-        .persistent-dismissible-notice.notice-warning {
-            background-color: rgba(120, 53, 15, 0.42) !important;
-            border-color: rgba(251, 191, 36, 0.45) !important;
-            border-left-color: #fbbf24 !important;
-            color: #fef3c7 !important;
-        }
-        .persistent-dismissible-notice.notice-warning .notice-content,
-        .persistent-dismissible-notice.notice-warning .notice-message {
-            color: #fef3c7 !important;
-        }
-        .persistent-dismissible-notice.notice-warning .notice-close-btn {
-            color: #fde68a !important;
-        }
-        .persistent-dismissible-notice.notice-error {
-            background-color: rgba(127, 29, 29, 0.45) !important;
-            border-color: rgba(248, 113, 113, 0.45) !important;
-            border-left-color: #f87171 !important;
-            color: #fee2e2 !important;
-        }
-        .persistent-dismissible-notice.notice-error .notice-content,
-        .persistent-dismissible-notice.notice-error .notice-message {
-            color: #fee2e2 !important;
-        }
-        .persistent-dismissible-notice.notice-error .notice-close-btn {
-            color: #fca5a5 !important;
-        }
+        color: var(--nb-error-close-hover) !important;
+        background-color: var(--nb-feedback-hover-bg) !important;
     }
     @media (prefers-reduced-motion: reduce) {
         *, *::before, *::after {

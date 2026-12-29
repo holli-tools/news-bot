@@ -40,14 +40,14 @@ class TestWebappFeedbackRestorations(unittest.TestCase):
         self.assertTrue(self.webapp_py.find("if is_admin:") < self.webapp_py.find("key=\"sb_btn_refresh_feeds\""))
 
     def test_styles_read_button_right_alignment_and_thumbs_colors(self) -> None:
-        """CSS must ensure last-child column alignment and green/red thumbs colors."""
-        self.assertIn("#16a34a", self.styles_py)
-        self.assertIn("#dc2626", self.styles_py)
+        """CSS must ensure last-child column alignment and themed green/red thumbs colors."""
+        self.assertIn("var(--nb-feedback-up-ink)", self.styles_py)
+        self.assertIn("var(--nb-feedback-down-ink)", self.styles_py)
         self.assertIn("justify-content: flex-end !important", self.styles_py)
         self.assertIn("margin-left: auto !important", self.styles_py)
-        # Ensure kpi-chip has proper closing brace
+        # Ensure kpi-chip has proper closing brace and uses semantic token
         self.assertIn(".kpi-chip {", self.styles_py)
-        self.assertIn("background-color: rgba(128, 128, 128, 0.1);", self.styles_py)
+        self.assertIn("background-color: var(--nb-kpi-bg);", self.styles_py)
 
     def test_articles_tab_alphabetical_and_oldest_first(self) -> None:
         """Articles tab must sort categories alphabetically and articles oldest first, with clean caption and no spurious warning."""
@@ -127,8 +127,8 @@ class TestWebappFeedbackRestorations(unittest.TestCase):
         self.assertIn("render_dismissible_notice", self.styles_py)
         self.assertIn(".persistent-dismissible-notice", self.styles_py)
         self.assertIn(".notice-close-btn", self.styles_py)
-        # High contrast readable color for light mode and auto-dismiss timer
-        self.assertIn("#065f46", self.styles_py)
+        # High contrast WCAG-AA readable color token for light mode and close handler
+        self.assertIn("--nb-success-ink: #166534;", self.styles_py)
         self.assertIn("handleNoticeClose", self.styles_py)
         self.assertIn("set_dismissible_notice", self.styles_py)
         self.assertNotIn("Auto-dismiss after", self.styles_py)
