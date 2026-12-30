@@ -773,8 +773,8 @@ class TestImmediateSaveAndRollbackE2E(unittest.TestCase):
         import os
         from src.summarizer import get_streamlit_app_url
 
-        with patch.dict("os.environ", {"STREAMLIT_APP_URL": "https://holli-news-bot.streamlit.app/"}, clear=False):
-            self.assertEqual(get_streamlit_app_url(), "https://holli-news-bot.streamlit.app")
+        with patch.dict("os.environ", {"STREAMLIT_APP_URL": "https://news-bot.example.com/"}, clear=False):
+            self.assertEqual(get_streamlit_app_url(), "https://news-bot.example.com")
 
         env_without_url = {k: v for k, v in os.environ.items() if k != "STREAMLIT_APP_URL"}
         with patch.dict("os.environ", env_without_url, clear=True):
