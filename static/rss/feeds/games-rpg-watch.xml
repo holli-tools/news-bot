@@ -5,9 +5,80 @@
     <link>https://holli-news-bot.streamlit.app/?category=Games&amp;feed=RPG-Watch</link>
     <description>RSS-Feed für die Quelle 'RPG-Watch' (Kategorie: Games).</description>
     <language>de</language>
-    <lastBuildDate>Tue, 29 Dec 2026 15:29:28 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 30 Dec 2026 06:01:14 GMT</lastBuildDate>
     <generator>News Bot RSS Engine</generator>
     <atom:link href="https://cdn.jsdelivr.net/gh/hschenke/news-bot@main/static/rss/feeds/games-rpg-watch.xml" rel="self" type="application/rss+xml" />
-
+    <item>
+      <title>Caves of Lore - Translated into 13 Languages</title>
+      <link>https://rpgwatch.com/show/newsbit?rwsiteid=1&amp;newsbit=60841</link>
+      <guid isPermaLink="false">https://rpgwatch.com/show/newsbit?rwsiteid=1&amp;newsbit=60841</guid>
+      <pubDate>Tue, 29 Dec 2026 19:05:16 GMT</pubDate>
+      <category>Games</category>
+      <source url="https://rpgwatch.com/files/rss1.xml">RPG-Watch</source>
+      <description><![CDATA[Caves of Lore has been translated into 13 languages. Thanks daveyd!]]></description>
+    </item>
+    <item>
+      <title>Warrior Quest - Released</title>
+      <link>https://rpgwatch.com/show/newsbit?rwsiteid=1&amp;newsbit=60840</link>
+      <guid isPermaLink="false">https://rpgwatch.com/show/newsbit?rwsiteid=1&amp;newsbit=60840</guid>
+      <pubDate>Tue, 29 Dec 2026 18:48:56 GMT</pubDate>
+      <category>Games</category>
+      <source url="https://rpgwatch.com/files/rss1.xml">RPG-Watch</source>
+      <description><![CDATA[The dungeon crawler Warrior Quest was released in November: Warrior Quest - Official Gameplay Trailer What would you say to a goblin if you could speak to it in your own words? Bribe it, lie to it, threaten it... or just chop its head off. Warrior Quest is an old-school dark-fantasy dungeon crawler where you can fight, sneak, bluff, or bargain your way through....]]></description>
+    </item>
+    <item>
+      <title>Tenebris: Terra Incognita - Update 1.1.0 released</title>
+      <link>https://rpgwatch.com/show/newsbit?rwsiteid=1&amp;newsbit=60839</link>
+      <guid isPermaLink="false">https://rpgwatch.com/show/newsbit?rwsiteid=1&amp;newsbit=60839</guid>
+      <pubDate>Tue, 29 Dec 2026 17:59:25 GMT</pubDate>
+      <category>Games</category>
+      <source url="https://rpgwatch.com/files/rss1.xml">RPG-Watch</source>
+      <description><![CDATA[The tactical RPG Tenebris: Terra Incognita got an update: Update 1.1.0 Missions Fixed Mission “Endless decks” could transfer out to a different scene. Mission “Gates to unknown” door was un accessible. Mission “Gates to unknown” had no “Engineer” icon in the briefing card....]]></description>
+    </item>
+    <item>
+      <title>Shadows Of Thornkeep - Gameplay</title>
+      <link>https://rpgwatch.com/show/newsbit?rwsiteid=1&amp;newsbit=60838</link>
+      <guid isPermaLink="false">https://rpgwatch.com/show/newsbit?rwsiteid=1&amp;newsbit=60838</guid>
+      <pubDate>Tue, 29 Dec 2026 17:32:20 GMT</pubDate>
+      <category>Games</category>
+      <source url="https://rpgwatch.com/files/rss1.xml">RPG-Watch</source>
+      <description><![CDATA[Dr. Incompetent checked out the dungeon crawler Shadows Of Thornkeep. The game left Early Access in October: Shadows Of Thornkeep | Indie Dungeon Crawler!]]></description>
+    </item>
+    <item>
+      <title>Grifford Academy - Released</title>
+      <link>https://rpgwatch.com/show/newsbit?rwsiteid=1&amp;newsbit=60837</link>
+      <guid isPermaLink="false">https://rpgwatch.com/show/newsbit?rwsiteid=1&amp;newsbit=60837</guid>
+      <pubDate>Tue, 29 Dec 2026 15:02:03 GMT</pubDate>
+      <category>Games</category>
+      <source url="https://rpgwatch.com/files/rss1.xml">RPG-Watch</source>
+      <description><![CDATA[Grifford Academy was released earlier this year: Grifford Academy 1.0 is here! Grifford Academy is a story-rich, coming-of-age RPG set in a mystical book realm where your decisions shape the personalities of the characters. Engage in strategic turn-based combat as you set out to discover the secrets of Caldria....]]></description>
+    </item>
+    <item>
+      <title>Mightmancer - Released</title>
+      <link>https://rpgwatch.com/show/newsbit?rwsiteid=1&amp;newsbit=60836</link>
+      <guid isPermaLink="false">https://rpgwatch.com/show/newsbit?rwsiteid=1&amp;newsbit=60836</guid>
+      <pubDate>Tue, 29 Dec 2026 11:28:58 GMT</pubDate>
+      <category>Games</category>
+      <source url="https://rpgwatch.com/files/rss1.xml">RPG-Watch</source>
+      <description><![CDATA[The retro RPG Mightmancer has been released: Mightmancer - Official Release Trailer Mightmancer brings the best ideas of classic '90s open-world RPGs into a fast, modern first-person action RPG. Explore 15+ km² of hand-crafted lands and dungeons, mix four classes, train with world masters, recruit companions, and uncover secrets your way....]]></description>
+    </item>
+    <item>
+      <title>Arknights: Endfield - Version 2.0 Special Program</title>
+      <link>https://rpgwatch.com/show/newsbit?rwsiteid=1&amp;newsbit=60835</link>
+      <guid isPermaLink="false">https://rpgwatch.com/show/newsbit?rwsiteid=1&amp;newsbit=60835</guid>
+      <pubDate>Tue, 29 Dec 2026 11:19:26 GMT</pubDate>
+      <category>Games</category>
+      <source url="https://rpgwatch.com/files/rss1.xml">RPG-Watch</source>
+      <description><![CDATA[Arknights: Endfield Version 2.0 will be released on January 7, 2027: Arknights: Endfield Anniversary Celebration & Version 2.0 Preview Special Program]]></description>
+    </item>
+    <item>
+      <title>Atomic Heart: The CUBE - Gameplay</title>
+      <link>https://rpgwatch.com/show/newsbit?rwsiteid=1&amp;newsbit=60834</link>
+      <guid isPermaLink="false">https://rpgwatch.com/show/newsbit?rwsiteid=1&amp;newsbit=60834</guid>
+      <pubDate>Tue, 29 Dec 2026 06:21:27 GMT</pubDate>
+      <category>Games</category>
+      <source url="https://rpgwatch.com/files/rss1.xml">RPG-Watch</source>
+      <description><![CDATA[Learn more about the Looter-Shooter Atomic Heart: The CUBE: Atomic Heart: The CUBE - Extended Look at Gameplay]]></description>
+    </item>
   </channel>
 </rss>

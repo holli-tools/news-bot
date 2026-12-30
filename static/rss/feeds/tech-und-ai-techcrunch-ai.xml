@@ -5,35 +5,53 @@
     <link>https://holli-news-bot.streamlit.app/?category=Tech+%26+AI&amp;feed=TechCrunch+AI</link>
     <description>RSS-Feed für die Quelle 'TechCrunch AI' (Kategorie: Tech &amp; AI).</description>
     <language>de</language>
-    <lastBuildDate>Tue, 29 Dec 2026 15:29:28 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 30 Dec 2026 06:01:14 GMT</lastBuildDate>
     <generator>News Bot RSS Engine</generator>
     <atom:link href="https://cdn.jsdelivr.net/gh/hschenke/news-bot@main/static/rss/feeds/tech-und-ai-techcrunch-ai.xml" rel="self" type="application/rss+xml" />
     <item>
-      <title>AI’s gift to workers in 2027 could be more security holes to patch</title>
-      <link>https://techcrunch.com/2026/12/28/ais-gift-to-workers-in-2027-could-be-more-security-holes-to-patch/</link>
-      <guid isPermaLink="false">https://techcrunch.com/2026/12/28/ais-gift-to-workers-in-2027-could-be-more-security-holes-to-patch/</guid>
-      <pubDate>Mon, 28 Dec 2026 22:30:28 +0000</pubDate>
+      <title>Meta has been selling a sunny story about AI, but in private, its chief AI officer painted a different picture</title>
+      <link>https://techcrunch.com/2026/12/29/meta-has-been-selling-a-sunny-story-about-ai-but-in-private-its-chief-ai-officer-painted-a-different-picture/</link>
+      <guid isPermaLink="false">https://techcrunch.com/?p=3203884</guid>
+      <pubDate>Wed, 30 Dec 2026 00:02:26 GMT</pubDate>
       <category>Tech &amp; AI</category>
       <source url="https://techcrunch.com/category/artificial-intelligence/feed/">TechCrunch AI</source>
-      <description><![CDATA[AI hasn't brought a job apocalypse yet, but it's squeezing junior programmers while creating construction work and, potentially, more demand for people to defend against cyber threats.]]></description>
+      <description><![CDATA[If you think anything is private anymore, ask Alexandr Wang how his day is going.]]></description>
     </item>
     <item>
-      <title>Can a word-guessing game keep AI under control?</title>
-      <link>https://techcrunch.com/2026/12/28/openai-thinks-perplexity-could-help-put-a-speed-limit-on-ai-researchers-see-some-blind-spots/</link>
-      <guid isPermaLink="false">https://techcrunch.com/2026/12/28/openai-thinks-perplexity-could-help-put-a-speed-limit-on-ai-researchers-see-some-blind-spots/</guid>
-      <pubDate>Mon, 28 Dec 2026 21:27:00 +0000</pubDate>
+      <title>We dug, we pestered, we published: our favorite scoops of 2026</title>
+      <link>https://techcrunch.com/2026/12/29/we-dug-we-pestered-we-published-our-favorite-scoops-of-2026/</link>
+      <guid isPermaLink="false">https://techcrunch.com/?p=3203609</guid>
+      <pubDate>Tue, 29 Dec 2026 23:23:56 GMT</pubDate>
       <category>Tech &amp; AI</category>
       <source url="https://techcrunch.com/category/artificial-intelligence/feed/">TechCrunch AI</source>
-      <description><![CDATA[Perplexity offers a way to accurately measure the capabilities of frontier AI models — but it's not as simple as it sounds.]]></description>
+      <description><![CDATA[Below is a list of some of our favorites that covered cybersecurity and defense, AI, EVs and autonomous vehicles, venture capital, and climate tech.]]></description>
     </item>
     <item>
-      <title>When OpenAI ships your roadmap: 5 lessons for AI founders in 2027</title>
-      <link>https://techcrunch.com/2026/12/28/when-openai-ships-your-roadmap-5-lessons-for-ai-founders-in-2027/</link>
-      <guid isPermaLink="false">https://techcrunch.com/2026/12/28/when-openai-ships-your-roadmap-5-lessons-for-ai-founders-in-2027/</guid>
-      <pubDate>Mon, 28 Dec 2026 20:33:01 +0000</pubDate>
+      <title>XPeng CEO says humanoid robots could become more profitable than its cars</title>
+      <link>https://techcrunch.com/2026/12/29/xpeng-ceo-says-humanoid-robots-could-become-more-profitable-than-its-cars/</link>
+      <guid isPermaLink="false">https://techcrunch.com/?p=3202350</guid>
+      <pubDate>Tue, 29 Dec 2026 20:15:00 GMT</pubDate>
       <category>Tech &amp; AI</category>
       <source url="https://techcrunch.com/category/artificial-intelligence/feed/">TechCrunch AI</source>
-      <description><![CDATA[As OpenAI and Anthropic expand into new markets, a venture capitalist and two tech executives share five lessons for AI startup founders looking to stay competitive and succeed in 2027.]]></description>
+      <description><![CDATA[XPeng founder and CEO He Xiaopeng told TechCrunch that he expects the company’s humanoid robotics business to generate more profit than its automotive business within three to four years.]]></description>
+    </item>
+    <item>
+      <title>Nvidia’s biggest startup bets since 2023, from AI labs to robots</title>
+      <link>https://techcrunch.com/2026/12/29/nvidias-ai-empire-a-look-at-its-top-startup-investments/</link>
+      <guid isPermaLink="false">https://techcrunch.com/?p=2942343</guid>
+      <pubDate>Tue, 29 Dec 2026 16:05:00 GMT</pubDate>
+      <category>Tech &amp; AI</category>
+      <source url="https://techcrunch.com/category/artificial-intelligence/feed/">TechCrunch AI</source>
+      <description><![CDATA[Over the last few years, Nvidia has used its ballooning fortunes to invest in more than 100 AI startups. Here are the semiconductor giant's largest investments.]]></description>
+    </item>
+    <item>
+      <title>AI will get cheaper to use, and pricier to build, in 2027</title>
+      <link>https://techcrunch.com/2026/12/29/ai-will-get-cheaper-to-use-and-pricier-to-build-in-2027/</link>
+      <guid isPermaLink="false">https://techcrunch.com/?p=3202869</guid>
+      <pubDate>Tue, 29 Dec 2026 15:45:00 GMT</pubDate>
+      <category>Tech &amp; AI</category>
+      <source url="https://techcrunch.com/category/artificial-intelligence/feed/">TechCrunch AI</source>
+      <description><![CDATA[AI investors and founders predict cheaper intelligence, infrastructure consolidation, and pressure on frontier labs’ pricing power in 2027, reshaping how AI companies compete and where investors place their next bets.]]></description>
     </item>
   </channel>
 </rss>

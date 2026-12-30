@@ -5,9 +5,35 @@
     <link>https://holli-news-bot.streamlit.app/?category=Tech+%26+AI&amp;feed=AI+News</link>
     <description>RSS-Feed für die Quelle 'AI News' (Kategorie: Tech &amp; AI).</description>
     <language>de</language>
-    <lastBuildDate>Tue, 29 Dec 2026 15:29:28 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 30 Dec 2026 06:01:14 GMT</lastBuildDate>
     <generator>News Bot RSS Engine</generator>
     <atom:link href="https://cdn.jsdelivr.net/gh/hschenke/news-bot@main/static/rss/feeds/tech-und-ai-ai-news.xml" rel="self" type="application/rss+xml" />
-
+    <item>
+      <title>Mysteriöser GitHub-Upload zum »Langlands-Programm« aufgetaucht</title>
+      <link>https://www.all-ai.de/news/beitrage2026/github-langlands-programm-lean</link>
+      <guid isPermaLink="false">https://www.all-ai.de/news/beitrage2026/github-langlands-programm-lean</guid>
+      <pubDate>Tue, 29 Dec 2026 16:28:05 GMT</pubDate>
+      <category>Tech &amp; AI</category>
+      <source url="https://www.all-ai.de/component/jmap/sitemap/rss?format=rss">AI News</source>
+      <description><![CDATA[Auf GitHub tauchen anonym 18 Millionen Zeilen Lean-Code zum Langlands-Programm auf. Vier Prüfkerne am MIT melden grünes Licht, vieles deutet auf Claude hin.]]></description>
+    </item>
+    <item>
+      <title>Einbrecher erbeuten an Weihnachten Modell-Code von Googles Gemini 4</title>
+      <link>https://www.all-ai.de/news/news26/google-gemini-4-geklaut</link>
+      <guid isPermaLink="false">https://www.all-ai.de/news/news26/google-gemini-4-geklaut</guid>
+      <pubDate>Tue, 29 Dec 2026 16:22:19 GMT</pubDate>
+      <category>Tech &amp; AI</category>
+      <source url="https://www.all-ai.de/component/jmap/sitemap/rss?format=rss">AI News</source>
+      <description><![CDATA[Unbekannte sind über Weihnachten in eine Cloud-Testumgebung von Google eingedrungen und haben Code von Gemini 4 Carbon und Hydrogen kopiert.]]></description>
+    </item>
+    <item>
+      <title>Anthropic spioniert Nutzer mit seiner Claude Desktop App aus</title>
+      <link>https://www.all-ai.de/news/beitrage2026/anthropic-claude-desktop-spionage</link>
+      <guid isPermaLink="false">https://www.all-ai.de/news/beitrage2026/anthropic-claude-desktop-spionage</guid>
+      <pubDate>Tue, 29 Dec 2026 07:55:06 GMT</pubDate>
+      <category>Tech &amp; AI</category>
+      <source url="https://www.all-ai.de/component/jmap/sitemap/rss?format=rss">AI News</source>
+      <description><![CDATA[Ein verstecktes Modul in Claude Desktop las bis zu 136 Gerätedaten aus. Nach heftigen Spyware-Vorwürfen stoppt Anthropic den Test per Notfall-Update.]]></description>
+    </item>
   </channel>
 </rss>
