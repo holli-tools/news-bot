@@ -7,7 +7,7 @@
     <language>de</language>
     <lastBuildDate>Tue, 24 Nov 2026 06:01:08 GMT</lastBuildDate>
     <generator>News Bot RSS Engine</generator>
-    <atom:link href="https://cdn.jsdelivr.net/gh/hschenke/news-bot@main/static/rss/feeds/finanzen-und-coins-investing-de.xml" rel="self" type="application/rss+xml" />
+    <atom:link href="https://cdn.jsdelivr.net/gh/holli-tools/news-bot@main/static/rss/feeds/finanzen-und-coins-investing-de.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>XRP steigt um 11% - Preisanstieg in vollem Schwung</title>
       <link>https://de.investing.com/news/cryptocurrency-news/xrp-steigt-um-11--preisanstieg-in-vollem-schwung-3782638</link>

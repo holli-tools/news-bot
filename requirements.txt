@@ -13,4 +13,4 @@ trafilatura>=2.0.0
 readability-lxml>=0.8.4
 lxml_html_clean>=0.4.0
 beautifulsoup4>=4.12.0
-bot-dashboard @ git+https://github.com/hschenke/bot-dashboard.git@main
+bot-dashboard @ git+https://github.com/holli-tools/bot-dashboard.git@main

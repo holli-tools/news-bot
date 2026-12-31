@@ -124,8 +124,8 @@ Um Artikel, Historie, KI-Briefings und Interaktionen (Like/Dislike, Lesezeichen)
 
 Alle aggregierten Nachrichten stehen als standardkonforme, hochperformante **RSS 2.0 Feeds** über ein weltweites CDN (jsDelivr / GitHub) bereit – 24/7 online, ohne Standby oder Ladezeiten:
 
-- **🌟 Gesamt-Feed**: Alle aggregierten, werbefreien Artikel aus allen Kategorien chronologisch (`https://cdn.jsdelivr.net/gh/hschenke/news-bot@main/static/rss/all.xml`).
-- **✨ KI-Briefing Feed**: Das tägliche, kuratierte Gemini KI-Briefing als RSS-Post für deinen Reader (`https://cdn.jsdelivr.net/gh/hschenke/news-bot@main/static/rss/briefing.xml`).
+- **🌟 Gesamt-Feed**: Alle aggregierten, werbefreien Artikel aus allen Kategorien chronologisch (`https://cdn.jsdelivr.net/gh/holli-tools/news-bot@main/static/rss/all.xml`).
+- **✨ KI-Briefing Feed**: Das tägliche, kuratierte Gemini KI-Briefing als RSS-Post für deinen Reader (`https://cdn.jsdelivr.net/gh/holli-tools/news-bot@main/static/rss/briefing.xml`).
 - **📁 Kategorie-Feeds**: Für jedes Thema ein eigener Feed (z. B. `Tech & AI`, `Finanzen`, `Games` unter `.../static/rss/kategorien/<slug>.xml`).
 - **📡 Quell-Feeds**: Jeder Quell-Feed separat aufbereitet (`.../static/rss/feeds/<slug>.xml`).
 

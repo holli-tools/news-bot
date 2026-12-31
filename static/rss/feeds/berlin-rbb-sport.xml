@@ -7,7 +7,7 @@
     <language>de</language>
     <lastBuildDate>Thu, 31 Dec 2026 06:01:19 GMT</lastBuildDate>
     <generator>News Bot RSS Engine</generator>
-    <atom:link href="https://cdn.jsdelivr.net/gh/hschenke/news-bot@main/static/rss/feeds/berlin-rbb-sport.xml" rel="self" type="application/rss+xml" />
+    <atom:link href="https://cdn.jsdelivr.net/gh/holli-tools/news-bot@main/static/rss/feeds/berlin-rbb-sport.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>Darts-WM: Schindler verliert Achtelfinal-Krimi gegen "Goldfinger"</title>
       <link>https://www.rbb24.de/sport/beitrag/2026/12/darts-wm-2027-achtelfinale-martin-schindler-andrew-gilding.html</link>

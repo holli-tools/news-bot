@@ -7,7 +7,7 @@
     <language>de</language>
     <lastBuildDate>Wed, 25 Nov 2026 15:47:23 GMT</lastBuildDate>
     <generator>News Bot RSS Engine</generator>
-    <atom:link href="https://cdn.jsdelivr.net/gh/hschenke/news-bot@main/static/rss/feeds/tech-und-ai-heise-online-news.xml" rel="self" type="application/rss+xml" />
+    <atom:link href="https://cdn.jsdelivr.net/gh/holli-tools/news-bot@main/static/rss/feeds/tech-und-ai-heise-online-news.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>ZenDiS bringt Souveränitäts-Check: Wie abhängig ist die Verwaltung?</title>
       <link>https://www.heise.de/news/ZenDiS-bringt-Souveraenitaets-Check-Wie-abhaengig-ist-die-Verwaltung-11538046.html?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag</link>

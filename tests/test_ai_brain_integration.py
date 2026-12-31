@@ -752,7 +752,7 @@ class TestAiBrainOnlyArchitecture(unittest.TestCase):
         self.assertNotIn("allow_paid", ki_tab_src)
 
     def test_requirements_files_use_bot_dashboard_without_direct_google_genai(self) -> None:
-        expected = "bot-dashboard @ git+https://github.com/hschenke/bot-dashboard.git@main"
+        expected = "bot-dashboard @ git+https://github.com/holli-tools/bot-dashboard.git@main"
         req = (self.root / "requirements.txt").read_text(encoding="utf-8")
         req_bot = (self.root / "requirements-bot.txt").read_text(encoding="utf-8")
         self.assertIn(expected, req)
@@ -765,7 +765,7 @@ class TestAiBrainOnlyArchitecture(unittest.TestCase):
             encoding="utf-8"
         )
         self.assertIn(
-            'pip install --upgrade --no-cache-dir "bot-dashboard @ git+https://github.com/hschenke/bot-dashboard.git@main"',
+            'pip install --upgrade --no-cache-dir "bot-dashboard @ git+https://github.com/holli-tools/bot-dashboard.git@main"',
             workflow,
         )
         self.assertIn("AI_BRAIN_KEY: ${{ secrets.AI_BRAIN_KEY }}", workflow)

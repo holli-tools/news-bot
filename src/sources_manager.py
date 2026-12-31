@@ -603,7 +603,7 @@ def get_github_sync_config() -> dict[str, str]:
 
     return {
         "token": _sanitize_github_token(token),
-        "repo": (repo or "hschenke/news-bot").strip(),
+        "repo": (repo or "holli-tools/news-bot").strip(),
         "branch": (branch or "main").strip(),
     }
 
@@ -889,7 +889,7 @@ def purge_jsdelivr_cache(
 ) -> dict[str, Any]:
     """Leert den weltweiten Edge-Cache des jsDelivr CDNs für geänderte RSS-Dateien."""
     gh_cfg = get_github_sync_config()
-    target_repo = repo or gh_cfg.get("repo") or "hschenke/news-bot"
+    target_repo = repo or gh_cfg.get("repo") or "holli-tools/news-bot"
     target_branch = branch or gh_cfg.get("branch") or "main"
 
     formatted_paths: list[str] = []

@@ -7,7 +7,7 @@
     <language>de</language>
     <lastBuildDate>Mon, 28 Sep 2026 14:02:20 GMT</lastBuildDate>
     <generator>News Bot RSS Engine</generator>
-    <atom:link href="https://cdn.jsdelivr.net/gh/hschenke/news-bot@main/static/rss/feeds/finanzen-handelsblatt-schlagzeilen.xml" rel="self" type="application/rss+xml" />
+    <atom:link href="https://cdn.jsdelivr.net/gh/holli-tools/news-bot@main/static/rss/feeds/finanzen-handelsblatt-schlagzeilen.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>US-Chipkonzern: Nvidia stockt Aktienrückkaufprogramm um 150 Milliarden US-Dollar auf</title>
       <link>https://www.handelsblatt.com/technik/it-internet/us-chipkonzern-nvidia-stockt-aktienrueckkaufprogramm-deutlich-auf/100257960.html</link>

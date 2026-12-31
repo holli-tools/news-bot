@@ -250,7 +250,7 @@ def _resolve_feed_urls(
         base_url = get_streamlit_app_url()
     clean_base_url = (base_url or "").rstrip("/")
 
-    repo = "hschenke/news-bot"
+    repo = "holli-tools/news-bot"
     branch = "main"
     try:
         from src.aggregator import get_github_sync_config
@@ -755,7 +755,7 @@ def export_briefing_rss(
     rss_root = get_static_rss_dir()
     briefing_file_path = target_file if target_file is not None else (rss_root / "briefing.xml")
 
-    repo = "hschenke/news-bot"
+    repo = "holli-tools/news-bot"
     branch = "main"
     try:
         from src.aggregator import get_github_sync_config

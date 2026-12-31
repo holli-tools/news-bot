@@ -269,7 +269,7 @@ class TestHardenedGitHubRssSync(unittest.TestCase):
             with (
                 patch(
                     "src.sources_manager.get_github_sync_config",
-                    return_value={"token": "ghp_secret_must_not_leak", "repo": "hschenke/news-bot", "branch": "main"},
+                    return_value={"token": "ghp_secret_must_not_leak", "repo": "holli-tools/news-bot", "branch": "main"},
                 ),
                 patch(
                     "src.sources_manager._collect_rss_tree_elements",
@@ -293,17 +293,17 @@ class TestHardenedGitHubRssSync(unittest.TestCase):
 
         def fake_get(url: str, headers: dict, timeout: int = 8) -> MagicMock:
             resp = MagicMock()
-            if url == "https://api.github.com/repos/hschenke/news-aggregator-bot/git/ref/heads/main":
+            if url == "https://api.github.com/repos/holli-tools/news-aggregator-bot/git/ref/heads/main":
                 resp.status_code = 200
                 resp.history = [MagicMock(status_code=301)]
                 resp.json.return_value = {"object": {"sha": "old_sha"}}
                 return resp
-            if url == "https://api.github.com/repos/hschenke/news-aggregator-bot":
+            if url == "https://api.github.com/repos/holli-tools/news-aggregator-bot":
                 resp.status_code = 200
                 resp.history = []
-                resp.json.return_value = {"full_name": "hschenke/news-bot"}
+                resp.json.return_value = {"full_name": "holli-tools/news-bot"}
                 return resp
-            if url == "https://api.github.com/repos/hschenke/news-bot/git/ref/heads/main":
+            if url == "https://api.github.com/repos/holli-tools/news-bot/git/ref/heads/main":
                 resp.status_code = 200
                 resp.history = []
                 sha = "head_sha_v2" if patch_attempt["count"] > 0 else "head_sha_v1"
@@ -339,7 +339,7 @@ class TestHardenedGitHubRssSync(unittest.TestCase):
         with (
             patch(
                 "src.sources_manager.get_github_sync_config",
-                return_value={"token": "ghp_valid_test_token", "repo": "hschenke/news-aggregator-bot", "branch": "main"},
+                return_value={"token": "ghp_valid_test_token", "repo": "holli-tools/news-aggregator-bot", "branch": "main"},
             ),
             patch(
                 "src.sources_manager._collect_rss_tree_elements",
@@ -357,10 +357,10 @@ class TestHardenedGitHubRssSync(unittest.TestCase):
             )
 
         self.assertTrue(result["success"])
-        self.assertEqual(result["repo"], "hschenke/news-bot")
+        self.assertEqual(result["repo"], "holli-tools/news-bot")
         self.assertEqual(result["commit_sha"], "new_commit_sha")
         self.assertEqual(len(patch_urls), 2)
-        self.assertTrue(all("hschenke/news-bot" in u for u in patch_urls))
+        self.assertTrue(all("holli-tools/news-bot" in u for u in patch_urls))
         mock_purge.assert_called_once()
 
 
