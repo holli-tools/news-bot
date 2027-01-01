@@ -5,44 +5,35 @@
     <link>https://holli-news-bot.streamlit.app/?category=Berlin&amp;feed=RBB+Sport</link>
     <description>RSS-Feed für die Quelle 'RBB Sport' (Kategorie: Berlin).</description>
     <language>de</language>
-    <lastBuildDate>Thu, 31 Dec 2026 06:01:19 GMT</lastBuildDate>
+    <lastBuildDate>Fri, 01 Jan 2027 06:01:11 GMT</lastBuildDate>
     <generator>News Bot RSS Engine</generator>
     <atom:link href="https://cdn.jsdelivr.net/gh/holli-tools/news-bot@main/static/rss/feeds/berlin-rbb-sport.xml" rel="self" type="application/rss+xml" />
     <item>
-      <title>Darts-WM: Schindler verliert Achtelfinal-Krimi gegen "Goldfinger"</title>
-      <link>https://www.rbb24.de/sport/beitrag/2026/12/darts-wm-2027-achtelfinale-martin-schindler-andrew-gilding.html</link>
-      <guid isPermaLink="false">https://www.rbb24.de/sport/beitrag/2026/12/darts-wm-2027-achtelfinale-martin-schindler-andrew-gilding.html</guid>
-      <pubDate>Wed, 30 Dec 2026 16:25:14 GMT</pubDate>
+      <title>Alba Berlin verliert gegen Rostock</title>
+      <link>https://www.rbb24.de/sport/beitrag/2026/12/basketball-bundesliga-alba-berlin-rostock-seawolves-bbl.html</link>
+      <guid isPermaLink="false">https://www.rbb24.de/sport/beitrag/2026/12/basketball-bundesliga-alba-berlin-rostock-seawolves-bbl.html</guid>
+      <pubDate>Thu, 31 Dec 2026 15:39:16 GMT</pubDate>
       <category>Berlin</category>
       <source url="https://www.rbb24.de/sport/index.xml/feed=rss.xml">RBB Sport</source>
       <description><![CDATA[]]></description>
     </item>
     <item>
-      <title>Icon League von Toni Kroos und Elias Nerlich wohl vor dem Aus</title>
-      <link>https://www.rbb24.de/sport/beitrag/2026/12/fussball-icon-league-aus-toni-kroos-elias-nerlich-influencer-eintracht-spandau.html</link>
-      <guid isPermaLink="false">https://www.rbb24.de/sport/beitrag/2026/12/fussball-icon-league-aus-toni-kroos-elias-nerlich-influencer-eintracht-spandau.html</guid>
-      <pubDate>Wed, 30 Dec 2026 15:10:09 GMT</pubDate>
+      <title>Unions Frauen: Volle Ränge, magere Punkte und null Schönfärberei</title>
+      <link>https://www.rbb24.de/sport/beitrag/2026/12/fussball-bundesliga-frauen-union-berlin-hinrundenbilanz-ausblick-rueckrunde.html</link>
+      <guid isPermaLink="false">https://www.rbb24.de/sport/beitrag/2026/12/fussball-bundesliga-frauen-union-berlin-hinrundenbilanz-ausblick-rueckrunde.html</guid>
+      <pubDate>Thu, 31 Dec 2026 12:03:21 GMT</pubDate>
       <category>Berlin</category>
       <source url="https://www.rbb24.de/sport/index.xml/feed=rss.xml">RBB Sport</source>
-      <description><![CDATA[]]></description>
+      <description><![CDATA[Eigentlich hätten die Spielerinnen des 1. FC Union Berlin in dieser Saison das obere Tabellen-Drittel der Fußball-Bundesliga angreifen sollen. Es kam anders und das gehörig. Und trotzdem hält man in Köpenick am eingeschlagenen Weg fest.]]></description>
     </item>
     <item>
-      <title>Union Berlin und Josip Juranovic gehen getrennte Wege</title>
-      <link>https://www.rbb24.de/sport/beitrag/2026/12/fussball-union-berlin-josip-juranovic-vertrag-aufloesung-trennung.html</link>
-      <guid isPermaLink="false">https://www.rbb24.de/sport/beitrag/2026/12/fussball-union-berlin-josip-juranovic-vertrag-aufloesung-trennung.html</guid>
-      <pubDate>Wed, 30 Dec 2026 14:15:00 GMT</pubDate>
+      <title>Wie das Sportjahr 2027 wird: Hertha-Stadion und Union-Wunder</title>
+      <link>https://www.rbb24.de/sport/beitrag/2026/12/sport-jahr-2027-ausblick-union-hertha-baskteball-schwimmen-wm.html</link>
+      <guid isPermaLink="false">https://www.rbb24.de/sport/beitrag/2026/12/sport-jahr-2027-ausblick-union-hertha-baskteball-schwimmen-wm.html</guid>
+      <pubDate>Thu, 31 Dec 2026 06:53:50 GMT</pubDate>
       <category>Berlin</category>
       <source url="https://www.rbb24.de/sport/index.xml/feed=rss.xml">RBB Sport</source>
-      <description><![CDATA[]]></description>
-    </item>
-    <item>
-      <title>Sportpsychologe über die goldenen Regeln der Neujahrsvorsätze</title>
-      <link>https://www.rbb24.de/sport/beitrag/2026/12/berlin-sport-psychologe-neujahrsvorsaetze-motivation-disziplin-interview-felix-duebbers.html</link>
-      <guid isPermaLink="false">https://www.rbb24.de/sport/beitrag/2026/12/berlin-sport-psychologe-neujahrsvorsaetze-motivation-disziplin-interview-felix-duebbers.html</guid>
-      <pubDate>Wed, 30 Dec 2026 13:51:29 GMT</pubDate>
-      <category>Berlin</category>
-      <source url="https://www.rbb24.de/sport/index.xml/feed=rss.xml">RBB Sport</source>
-      <description><![CDATA[Neues Jahr, neue Vorsätze. Die Pläne für das neue "Ich" sind zum Jahreswechsel oft ambitioniert. Aber was ist wirklich sinnvoll, um in 2027 neue Routinen im Alltag zu etablieren? Der Sportpsychologe Dr. Felix Dübbers hat Tipps.]]></description>
+      <description><![CDATA[Wer nicht über die Zukunft nachdenkt, wird keine haben, heißt es. Weshalb das Sportjahr 2027 ganz bestimmt so kommen wird, wir hier gedacht. Oder aber: ganz anders.]]></description>
     </item>
   </channel>
 </rss>

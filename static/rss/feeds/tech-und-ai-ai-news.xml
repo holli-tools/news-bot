@@ -5,35 +5,35 @@
     <link>https://holli-news-bot.streamlit.app/?category=Tech+%26+AI&amp;feed=AI+News</link>
     <description>RSS-Feed für die Quelle 'AI News' (Kategorie: Tech &amp; AI).</description>
     <language>de</language>
-    <lastBuildDate>Thu, 31 Dec 2026 06:01:19 GMT</lastBuildDate>
+    <lastBuildDate>Fri, 01 Jan 2027 06:01:11 GMT</lastBuildDate>
     <generator>News Bot RSS Engine</generator>
     <atom:link href="https://cdn.jsdelivr.net/gh/holli-tools/news-bot@main/static/rss/feeds/tech-und-ai-ai-news.xml" rel="self" type="application/rss+xml" />
     <item>
-      <title>Elon Musk verspricht große Jahre für Grünheide und plant Milliarden-Ausbau für das Cybercab</title>
-      <link>https://www.all-ai.de/news/news26top/musk-deutschland-gruenheide-boom</link>
-      <guid isPermaLink="false">https://www.all-ai.de/news/news26top/musk-deutschland-gruenheide-boom</guid>
-      <pubDate>Wed, 30 Dec 2026 18:05:36 GMT</pubDate>
+      <title>Grok 5 ist eins der besten KI-Modelle 2027</title>
+      <link>https://www.all-ai.de/news/news26top/grok-5-start</link>
+      <guid isPermaLink="false">https://www.all-ai.de/news/news26top/grok-5-start</guid>
+      <pubDate>Thu, 31 Dec 2026 22:14:00 GMT</pubDate>
       <category>Tech &amp; AI</category>
       <source url="https://www.all-ai.de/component/jmap/sitemap/rss?format=rss">AI News</source>
-      <description><![CDATA[Elon Musk stellt Teslas Werk in Grünheide große Jahre in Aussicht. Dahinter steckt ein Ausbau über 3 Milliarden Euro für Batteriezellen und das autonome Cybercab.]]></description>
+      <description><![CDATA[SpaceXSI startet Grok 5 als Beta mit neuer Schleifen-Architektur. Das KI-Modell punktet bei Code und Wissensarbeit und kostet deutlich weniger als Claude und OpenAI.]]></description>
     </item>
     <item>
-      <title>Elon Musks SpaceX trainierte Grok heimlich mit Anthropics Claude</title>
-      <link>https://www.all-ai.de/news/news26top/elon-musk-spacex-grok-claude-training</link>
-      <guid isPermaLink="false">https://www.all-ai.de/news/news26top/elon-musk-spacex-grok-claude-training</guid>
-      <pubDate>Wed, 30 Dec 2026 17:58:30 GMT</pubDate>
+      <title>Microsoft-KI-Chef warnt vor 2027 und erntet Spott auf X</title>
+      <link>https://www.all-ai.de/news/news26top/microsoft-chef-ki-prognosen-2027</link>
+      <guid isPermaLink="false">https://www.all-ai.de/news/news26top/microsoft-chef-ki-prognosen-2027</guid>
+      <pubDate>Thu, 31 Dec 2026 12:50:57 GMT</pubDate>
       <category>Tech &amp; AI</category>
       <source url="https://www.all-ai.de/component/jmap/sitemap/rss?format=rss">AI News</source>
-      <description><![CDATA[SpaceX hat den Chatbot Grok monatelang heimlich mit Antworten aus Anthropics Claude trainiert. Als der Verstoß aufflog, kappte Anthropic den Zugang.]]></description>
+      <description><![CDATA[Microsoft-KI-Chef Mustafa Suleyman warnt für 2027 vor Kontrollverlust, KI-Pause und Distillation. Auf X werfen ihm Nutzer Doppelmoral und Monopoldenken vor.]]></description>
     </item>
     <item>
-      <title>Alibaba bringt mit Qwen-Image-3.5 sein bisher stärkstes Bildmodell</title>
-      <link>https://www.all-ai.de/news/news26top/qwen-3-5-bildgenerator-release</link>
-      <guid isPermaLink="false">https://www.all-ai.de/news/news26top/qwen-3-5-bildgenerator-release</guid>
-      <pubDate>Wed, 30 Dec 2026 12:59:30 GMT</pubDate>
+      <title>Anthropic stellt 2027 Sicherheit über Tempo und fordert neue Gesetze</title>
+      <link>https://www.all-ai.de/news/news26top/anthropic-2027-tempo</link>
+      <guid isPermaLink="false">https://www.all-ai.de/news/news26top/anthropic-2027-tempo</guid>
+      <pubDate>Thu, 31 Dec 2026 12:42:13 GMT</pubDate>
       <category>Tech &amp; AI</category>
       <source url="https://www.all-ai.de/component/jmap/sitemap/rss?format=rss">AI News</source>
-      <description><![CDATA[Alibaba stellt Qwen-Image-3.5 vor. Das Bildmodell rückt bei der Bildbearbeitung auf Platz fünf vor, kombiniert zehn Vorlagen und startet ab 0,012 Dollar.]]></description>
+      <description><![CDATA[Anthropic macht Sicherheit 2027 zur obersten Priorität, selbst wenn neue KI-Modelle langsamer entstehen. Warum Dario Amodeis Gesetzesvorstoß auf Kritik stößt.]]></description>
     </item>
   </channel>
 </rss>

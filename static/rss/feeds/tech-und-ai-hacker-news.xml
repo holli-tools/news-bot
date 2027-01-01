@@ -5,185 +5,212 @@
     <link>https://holli-news-bot.streamlit.app/?category=Tech+%26+AI&amp;feed=Hacker+News</link>
     <description>RSS-Feed für die Quelle 'Hacker News' (Kategorie: Tech &amp; AI).</description>
     <language>de</language>
-    <lastBuildDate>Thu, 31 Dec 2026 06:01:19 GMT</lastBuildDate>
+    <lastBuildDate>Fri, 01 Jan 2027 06:01:11 GMT</lastBuildDate>
     <generator>News Bot RSS Engine</generator>
     <atom:link href="https://cdn.jsdelivr.net/gh/holli-tools/news-bot@main/static/rss/feeds/tech-und-ai-hacker-news.xml" rel="self" type="application/rss+xml" />
     <item>
-      <title>Request Your Claude Data</title>
-      <link>https://declauding.org/</link>
-      <guid isPermaLink="false">https://declauding.org/</guid>
-      <pubDate>Thu, 31 Dec 2026 04:22:03 GMT</pubDate>
+      <title>The Joy of Kintsugi</title>
+      <link>https://www.autodidacts.io/the-joy-of-kintsugi/</link>
+      <guid isPermaLink="false">https://www.autodidacts.io/the-joy-of-kintsugi/</guid>
+      <pubDate>Fri, 01 Jan 2027 04:28:53 GMT</pubDate>
       <category>Tech &amp; AI</category>
       <source url="https://news.ycombinator.com/rss">Hacker News</source>
       <description><![CDATA[Comments]]></description>
     </item>
     <item>
-      <title>We live in a poorly written sci-fi movie</title>
-      <link>https://galshaya.com/sci-fi</link>
-      <guid isPermaLink="false">https://galshaya.com/sci-fi</guid>
-      <pubDate>Thu, 31 Dec 2026 04:10:11 GMT</pubDate>
+      <title>The Rest Is Noise</title>
+      <link>https://blog.coredump.cx/p/the-rest-is-noise</link>
+      <guid isPermaLink="false">https://blog.coredump.cx/p/the-rest-is-noise</guid>
+      <pubDate>Fri, 01 Jan 2027 01:23:40 GMT</pubDate>
       <category>Tech &amp; AI</category>
       <source url="https://news.ycombinator.com/rss">Hacker News</source>
       <description><![CDATA[Comments]]></description>
     </item>
     <item>
-      <title>Computer, Please</title>
-      <link>https://computerplease.dev/</link>
-      <guid isPermaLink="false">https://computerplease.dev/</guid>
-      <pubDate>Thu, 31 Dec 2026 01:19:32 GMT</pubDate>
+      <title>Keeping SSH keys off my laptop</title>
+      <link>https://gavin.carothers.name/2026/12/31/keeping-ssh-keys-off-my-laptop/</link>
+      <guid isPermaLink="false">https://gavin.carothers.name/2026/12/31/keeping-ssh-keys-off-my-laptop/</guid>
+      <pubDate>Fri, 01 Jan 2027 01:13:03 GMT</pubDate>
       <category>Tech &amp; AI</category>
       <source url="https://news.ycombinator.com/rss">Hacker News</source>
       <description><![CDATA[Comments]]></description>
     </item>
     <item>
-      <title>Anthropic replaced the spyware Umber Finch with another: Glistening Summit</title>
-      <link>https://www.reddit.com/r/Anthropic/comments/1yxbzbi/they_just_replaced_the_spyware_with_another/</link>
-      <guid isPermaLink="false">https://www.reddit.com/r/Anthropic/comments/1yxbzbi/they_just_replaced_the_spyware_with_another/</guid>
-      <pubDate>Thu, 31 Dec 2026 01:14:32 GMT</pubDate>
+      <title>The $25B Eigenvector (2006) [pdf]</title>
+      <link>https://www.rose-hulman.edu/~bryan/googleFinalVersionFixed.pdf</link>
+      <guid isPermaLink="false">https://www.rose-hulman.edu/~bryan/googleFinalVersionFixed.pdf</guid>
+      <pubDate>Fri, 01 Jan 2027 00:33:49 GMT</pubDate>
       <category>Tech &amp; AI</category>
       <source url="https://news.ycombinator.com/rss">Hacker News</source>
       <description><![CDATA[Comments]]></description>
     </item>
     <item>
-      <title>How to install Anubis on SteamOS</title>
-      <link>https://xeiaso.net/blog/2026/anubis-steam-deck/</link>
-      <guid isPermaLink="false">https://xeiaso.net/blog/2026/anubis-steam-deck/</guid>
-      <pubDate>Wed, 30 Dec 2026 23:00:52 GMT</pubDate>
+      <title>Tell HN: Opus 5.5 is aggressively checking licenses</title>
+      <link>https://news.ycombinator.com/item?id=51139671</link>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=51139671</guid>
+      <pubDate>Thu, 31 Dec 2026 22:33:02 GMT</pubDate>
       <category>Tech &amp; AI</category>
       <source url="https://news.ycombinator.com/rss">Hacker News</source>
       <description><![CDATA[Comments]]></description>
     </item>
     <item>
-      <title>NIST – Cryptographic Algorithm Transitions</title>
-      <link>https://csrc.nist.gov/projects/crypto-transitions</link>
-      <guid isPermaLink="false">https://csrc.nist.gov/projects/crypto-transitions</guid>
-      <pubDate>Wed, 30 Dec 2026 22:47:32 GMT</pubDate>
+      <title>Open Problems in History</title>
+      <link>https://historyproblems.com/about</link>
+      <guid isPermaLink="false">https://historyproblems.com/about</guid>
+      <pubDate>Thu, 31 Dec 2026 22:28:34 GMT</pubDate>
       <category>Tech &amp; AI</category>
       <source url="https://news.ycombinator.com/rss">Hacker News</source>
       <description><![CDATA[Comments]]></description>
     </item>
     <item>
-      <title>Running Windows NT on a PlayStation 2</title>
-      <link>https://rgsilva.com/blog/ps2-nt/</link>
-      <guid isPermaLink="false">https://rgsilva.com/blog/ps2-nt/</guid>
-      <pubDate>Wed, 30 Dec 2026 22:37:27 GMT</pubDate>
+      <title>Honest errors or fraud? AI audits of scientific papers raise host of questions</title>
+      <link>https://www.science.org/content/article/honest-errors-or-fraud-ai-audits-scientific-papers-raise-host-questions</link>
+      <guid isPermaLink="false">https://www.science.org/content/article/honest-errors-or-fraud-ai-audits-scientific-papers-raise-host-questions</guid>
+      <pubDate>Thu, 31 Dec 2026 22:05:10 GMT</pubDate>
       <category>Tech &amp; AI</category>
       <source url="https://news.ycombinator.com/rss">Hacker News</source>
       <description><![CDATA[Comments]]></description>
     </item>
     <item>
-      <title>BBB(3, 3) &gt; 10 ↑↑↑ 3</title>
-      <link>https://nickdrozd.github.io/2026/12/08/beeping-busy-beaver-record.html</link>
-      <guid isPermaLink="false">https://nickdrozd.github.io/2026/12/08/beeping-busy-beaver-record.html</guid>
-      <pubDate>Wed, 30 Dec 2026 22:09:49 GMT</pubDate>
+      <title>Ask HN: Good alternatives to Claude?</title>
+      <link>https://news.ycombinator.com/item?id=51139409</link>
+      <guid isPermaLink="false">https://news.ycombinator.com/item?id=51139409</guid>
+      <pubDate>Thu, 31 Dec 2026 22:05:00 GMT</pubDate>
       <category>Tech &amp; AI</category>
       <source url="https://news.ycombinator.com/rss">Hacker News</source>
       <description><![CDATA[Comments]]></description>
     </item>
     <item>
-      <title>RSS is the modern web at a more sensible pace</title>
-      <link>https://chrs.wales/posts/rss-is-the-best-social-media-networkplatformprotocol,-heres-why.html</link>
-      <guid isPermaLink="false">https://chrs.wales/posts/rss-is-the-best-social-media-networkplatformprotocol,-heres-why.html</guid>
-      <pubDate>Wed, 30 Dec 2026 20:12:23 GMT</pubDate>
+      <title>Claude Shannon: Scientific Aspects of Juggling (1993) [pdf]</title>
+      <link>https://www.jonglage.net/theorie/notation/siteswap-avancee/refs/Claude%20Shannon%20-%20Scientific%20Aspects%20of%20Juggling.pdf</link>
+      <guid isPermaLink="false">https://www.jonglage.net/theorie/notation/siteswap-avancee/refs/Claude%20Shannon%20-%20Scientific%20Aspects%20of%20Juggling.pdf</guid>
+      <pubDate>Thu, 31 Dec 2026 22:05:00 GMT</pubDate>
       <category>Tech &amp; AI</category>
       <source url="https://news.ycombinator.com/rss">Hacker News</source>
       <description><![CDATA[Comments]]></description>
     </item>
     <item>
-      <title>Terminal Graphics Kit</title>
-      <link>https://www.tgk.dev/</link>
-      <guid isPermaLink="false">https://www.tgk.dev/</guid>
-      <pubDate>Wed, 30 Dec 2026 19:51:05 GMT</pubDate>
+      <title>Fil-C Forks</title>
+      <link>https://fil-c.org/forks</link>
+      <guid isPermaLink="false">https://fil-c.org/forks</guid>
+      <pubDate>Thu, 31 Dec 2026 21:41:33 GMT</pubDate>
       <category>Tech &amp; AI</category>
       <source url="https://news.ycombinator.com/rss">Hacker News</source>
       <description><![CDATA[Comments]]></description>
     </item>
     <item>
-      <title>Card skimmer hiding inside an icon as an invisible 1px image</title>
-      <link>https://twitter.com/Scott_Helme/status/2138230239595503641</link>
-      <guid isPermaLink="false">https://twitter.com/Scott_Helme/status/2138230239595503641</guid>
-      <pubDate>Wed, 30 Dec 2026 18:58:40 GMT</pubDate>
+      <title>Squid reveal a different evolutionary route to complex nervous systems</title>
+      <link>https://scitechdaily.com/squid-are-breaking-the-rules-of-how-brains-grow/</link>
+      <guid isPermaLink="false">https://scitechdaily.com/squid-are-breaking-the-rules-of-how-brains-grow/</guid>
+      <pubDate>Thu, 31 Dec 2026 21:37:17 GMT</pubDate>
       <category>Tech &amp; AI</category>
       <source url="https://news.ycombinator.com/rss">Hacker News</source>
       <description><![CDATA[Comments]]></description>
     </item>
     <item>
-      <title>IBM ends U.S. visa sponsorship for most positions in its consulting division</title>
-      <link>https://www.lawcommentary.com/articles/ibm-visa-green-card-sponsorship-december-31-deadline</link>
-      <guid isPermaLink="false">https://www.lawcommentary.com/articles/ibm-visa-green-card-sponsorship-december-31-deadline</guid>
-      <pubDate>Wed, 30 Dec 2026 17:52:33 GMT</pubDate>
+      <title>Grok 5</title>
+      <link>https://spacexsi.com/news/grok-5</link>
+      <guid isPermaLink="false">https://spacexsi.com/news/grok-5</guid>
+      <pubDate>Thu, 31 Dec 2026 20:43:39 GMT</pubDate>
       <category>Tech &amp; AI</category>
       <source url="https://news.ycombinator.com/rss">Hacker News</source>
       <description><![CDATA[Comments]]></description>
     </item>
     <item>
-      <title>Down the USB-C rabbit hole</title>
-      <link>https://chuck.is/usb-c/</link>
-      <guid isPermaLink="false">https://chuck.is/usb-c/</guid>
-      <pubDate>Wed, 30 Dec 2026 17:21:28 GMT</pubDate>
+      <title>Humans will walk on the moon again before HS2 is finished</title>
+      <link>https://keithbradnam.com/posts/humans-will-walk-on-the-moon-again-before-hs2-is-finished</link>
+      <guid isPermaLink="false">https://keithbradnam.com/posts/humans-will-walk-on-the-moon-again-before-hs2-is-finished</guid>
+      <pubDate>Thu, 31 Dec 2026 19:26:24 GMT</pubDate>
       <category>Tech &amp; AI</category>
       <source url="https://news.ycombinator.com/rss">Hacker News</source>
       <description><![CDATA[Comments]]></description>
     </item>
     <item>
-      <title>Ladybird is now available for Windows</title>
-      <link>https://ladybird.org/posts/windows-alpha/</link>
-      <guid isPermaLink="false">https://ladybird.org/posts/windows-alpha/</guid>
-      <pubDate>Wed, 30 Dec 2026 16:50:14 GMT</pubDate>
+      <title>The Last Shelf – A Project to Decentralize Anna's Archive</title>
+      <link>https://thelastshelf.org/</link>
+      <guid isPermaLink="false">https://thelastshelf.org/</guid>
+      <pubDate>Thu, 31 Dec 2026 19:19:02 GMT</pubDate>
       <category>Tech &amp; AI</category>
       <source url="https://news.ycombinator.com/rss">Hacker News</source>
       <description><![CDATA[Comments]]></description>
     </item>
     <item>
-      <title>Vegetables are now half as nutritious than 60 years ago</title>
-      <link>https://www.independent.co.uk/news/uk/home-news/vegetables-nutrition-carrots-soil-quality-decline-b3110058.html</link>
-      <guid isPermaLink="false">https://www.independent.co.uk/news/uk/home-news/vegetables-nutrition-carrots-soil-quality-decline-b3110058.html</guid>
-      <pubDate>Wed, 30 Dec 2026 16:38:42 GMT</pubDate>
+      <title>Bliss lies on the other side of boredom</title>
+      <link>https://www.henrikkarlsson.xyz/p/boredom</link>
+      <guid isPermaLink="false">https://www.henrikkarlsson.xyz/p/boredom</guid>
+      <pubDate>Thu, 31 Dec 2026 18:36:08 GMT</pubDate>
       <category>Tech &amp; AI</category>
       <source url="https://news.ycombinator.com/rss">Hacker News</source>
       <description><![CDATA[Comments]]></description>
     </item>
     <item>
-      <title>How LLMs work, an intuitive and visual guide</title>
-      <link>https://www.jonathanlhuang.com/llms/</link>
-      <guid isPermaLink="false">https://www.jonathanlhuang.com/llms/</guid>
-      <pubDate>Wed, 30 Dec 2026 16:38:29 GMT</pubDate>
+      <title>River-1-Base: 2.66T-parameter open-weight model</title>
+      <link>https://river.ai/river-1-base</link>
+      <guid isPermaLink="false">https://river.ai/river-1-base</guid>
+      <pubDate>Thu, 31 Dec 2026 18:35:42 GMT</pubDate>
       <category>Tech &amp; AI</category>
       <source url="https://news.ycombinator.com/rss">Hacker News</source>
       <description><![CDATA[Comments]]></description>
     </item>
     <item>
-      <title>Shrooms.md – recreational drugs for your agent</title>
-      <link>https://github.com/xraymemory/shrooms.md</link>
-      <guid isPermaLink="false">https://github.com/xraymemory/shrooms.md</guid>
-      <pubDate>Wed, 30 Dec 2026 16:34:35 GMT</pubDate>
+      <title>Claude Sift Beacon Evidence</title>
+      <link>https://github.com/DavidBellamy/claude-sift-beacon-evidence</link>
+      <guid isPermaLink="false">https://github.com/DavidBellamy/claude-sift-beacon-evidence</guid>
+      <pubDate>Thu, 31 Dec 2026 16:22:24 GMT</pubDate>
       <category>Tech &amp; AI</category>
       <source url="https://news.ycombinator.com/rss">Hacker News</source>
       <description><![CDATA[Comments]]></description>
     </item>
     <item>
-      <title>Who gets the moon's radio spectrum?</title>
-      <link>https://spectrum.ieee.org/moon-radio-spectrum</link>
-      <guid isPermaLink="false">https://spectrum.ieee.org/moon-radio-spectrum</guid>
-      <pubDate>Wed, 30 Dec 2026 15:06:49 GMT</pubDate>
+      <title>Home Assistant, beyond the light switch</title>
+      <link>https://dr-knz.net/ha/</link>
+      <guid isPermaLink="false">https://dr-knz.net/ha/</guid>
+      <pubDate>Thu, 31 Dec 2026 14:51:14 GMT</pubDate>
       <category>Tech &amp; AI</category>
       <source url="https://news.ycombinator.com/rss">Hacker News</source>
       <description><![CDATA[Comments]]></description>
     </item>
     <item>
-      <title>Fingerprinting the Terminally Online: Lies, Damned Lies, and Term=Xterm-256color [video]</title>
-      <link>https://media.ccc.de/v/40c3-3767-fingerprinting-the-terminally-online-lies-damned-lies-and-term-xterm-256color</link>
-      <guid isPermaLink="false">https://media.ccc.de/v/40c3-3767-fingerprinting-the-terminally-online-lies-damned-lies-and-term-xterm-256color</guid>
-      <pubDate>Wed, 30 Dec 2026 13:37:33 GMT</pubDate>
+      <title>Brain scans show children with ADHD fall into 2 opposite neurological profiles</title>
+      <link>https://www.sciencealert.com/brain-scans-suggest-children-with-adhd-actually-fall-into-2-opposite-neurological-profiles</link>
+      <guid isPermaLink="false">https://www.sciencealert.com/brain-scans-suggest-children-with-adhd-actually-fall-into-2-opposite-neurological-profiles</guid>
+      <pubDate>Thu, 31 Dec 2026 14:36:05 GMT</pubDate>
       <category>Tech &amp; AI</category>
       <source url="https://news.ycombinator.com/rss">Hacker News</source>
       <description><![CDATA[Comments]]></description>
     </item>
     <item>
-      <title>Why I love Julia</title>
-      <link>https://blog.ofdisorder.de/blogs/006.html</link>
-      <guid isPermaLink="false">https://blog.ofdisorder.de/blogs/006.html</guid>
-      <pubDate>Wed, 30 Dec 2026 09:22:20 GMT</pubDate>
+      <title>FreeBSD Is Ready for 2038</title>
+      <link>https://vivianvoss.net/blog/freebsd-2038</link>
+      <guid isPermaLink="false">https://vivianvoss.net/blog/freebsd-2038</guid>
+      <pubDate>Thu, 31 Dec 2026 14:10:22 GMT</pubDate>
+      <category>Tech &amp; AI</category>
+      <source url="https://news.ycombinator.com/rss">Hacker News</source>
+      <description><![CDATA[Comments]]></description>
+    </item>
+    <item>
+      <title>Decline of beavers might be responsible for the link between Uralic languages</title>
+      <link>https://www.iflscience.com/the-decline-of-beavers-might-be-responsible-for-the-curious-link-between-finnish-estonian-and-hungarian-85554</link>
+      <guid isPermaLink="false">https://www.iflscience.com/the-decline-of-beavers-might-be-responsible-for-the-curious-link-between-finnish-estonian-and-hungarian-85554</guid>
+      <pubDate>Thu, 31 Dec 2026 11:20:51 GMT</pubDate>
+      <category>Tech &amp; AI</category>
+      <source url="https://news.ycombinator.com/rss">Hacker News</source>
+      <description><![CDATA[Comments]]></description>
+    </item>
+    <item>
+      <title>The Art of Spying</title>
+      <link>https://engelsbergideas.com/essays/the-art-of-spying/</link>
+      <guid isPermaLink="false">https://engelsbergideas.com/essays/the-art-of-spying/</guid>
+      <pubDate>Thu, 31 Dec 2026 10:40:51 GMT</pubDate>
+      <category>Tech &amp; AI</category>
+      <source url="https://news.ycombinator.com/rss">Hacker News</source>
+      <description><![CDATA[Comments]]></description>
+    </item>
+    <item>
+      <title>When Dennis Hopper learned his father faked his death to spy in WWII</title>
+      <link>https://faroutmagazine.co.uk/day-dennis-hopper-found-out-his-father-faked-his-death/</link>
+      <guid isPermaLink="false">https://faroutmagazine.co.uk/day-dennis-hopper-found-out-his-father-faked-his-death/</guid>
+      <pubDate>Thu, 31 Dec 2026 08:51:18 GMT</pubDate>
       <category>Tech &amp; AI</category>
       <source url="https://news.ycombinator.com/rss">Hacker News</source>
       <description><![CDATA[Comments]]></description>

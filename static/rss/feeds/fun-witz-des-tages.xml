@@ -5,17 +5,17 @@
     <link>https://holli-news-bot.streamlit.app/?category=Fun&amp;feed=Witz+des+Tages</link>
     <description>RSS-Feed für die Quelle 'Witz des Tages' (Kategorie: Fun).</description>
     <language>de</language>
-    <lastBuildDate>Thu, 31 Dec 2026 06:01:19 GMT</lastBuildDate>
+    <lastBuildDate>Fri, 01 Jan 2027 06:01:11 GMT</lastBuildDate>
     <generator>News Bot RSS Engine</generator>
     <atom:link href="https://cdn.jsdelivr.net/gh/holli-tools/news-bot@main/static/rss/feeds/fun-witz-des-tages.xml" rel="self" type="application/rss+xml" />
     <item>
-      <title>An einem zugefrorenen Teich steht ein kleiner</title>
-      <link>https://www.hahaha.de/witze/sonstige/allgemein/13238/an-einem-zugefrorenen-teich-steht-ein-kleiner.html</link>
-      <guid isPermaLink="false">https://www.hahaha.de/witze/sonstige/allgemein/13238/an-einem-zugefrorenen-teich-steht-ein-kleiner.html</guid>
-      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+      <title>Mutti, Mutti, ich habe eben gesehen, was</title>
+      <link>https://www.hahaha.de/witze/menschen/kinder/8380/mutti-mutti-ich-habe-eben-gesehen-was.html</link>
+      <guid isPermaLink="false">https://www.hahaha.de/witze/menschen/kinder/8380/mutti-mutti-ich-habe-eben-gesehen-was.html</guid>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 GMT</pubDate>
       <category>Fun</category>
       <source url="https://www.hahaha.de/witze/witzdestages.xml">Witz des Tages</source>
-      <description><![CDATA[An einem zugefrorenen Teich steht ein kleiner Junge mit Schlittschuhen in der Hand und zeigt laut heulend auf ein Loch im Eis: "Meine Mutter! Meine Mutter ist da reingefallen!" Beherzt stürzt sich ein Mann ins eiskalte Wasser, taucht nach einiger Zeit wieder auf und schüttelt den Kopf. "Meine Mutter! Meine Mutter", jammert der Junge. Der Mann taucht noch einmal, noch länger, kommt mit letzter Kraft wieder hoch: "Ich kann deine Mutter nicht finden!" "Mist!", sagt der kleine Junge. "Dann kann ich die Schraube ja auch wegwerfen!"]]></description>
+      <description><![CDATA[Mutti, Mutti, ich habe eben gesehen, was Papa mit der Nachbarin gemacht hat. Zuerst hat er sie ausgezogen, dann hat sie seine Hose aufgemacht, dann hat er sie geküsst und dann..." - "Ich hab jetzt keine Zeit, Max", unterbricht ihn die Mutter, "das kannst du nachher alles auf Papas Geburtstagsfeier erzählen." Als die Gäste versammelt sind, legt Max los: "Papa war vorhin bei der Nachbarin. Zuerst hat er sie ausgezogen, dann hat sie seine Hose aufgemacht, dann hat er sie geküsst und dann... äh, Mutti, wie heißt noch das Ding, das du immer in den Mund nimmst, wenn Onkel Erwin zu Besuch kommt?"]]></description>
     </item>
   </channel>
 </rss>
