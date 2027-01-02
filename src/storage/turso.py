@@ -5,32 +5,33 @@ Performant, schlank und ohne native C-Extensions (Python 3.10-3.14+).
 
 from __future__ import annotations
 
-import time
+import contextlib
 import logging
-from datetime import datetime, timezone
+import time
+from datetime import UTC, datetime
 from typing import Any
 from urllib.parse import urlparse
 
 import requests
 
+from src.exceptions import StorageConnectionError, StorageError
 from src.models import Article, OfflineArticle
-from src.exceptions import StorageError, StorageConnectionError
 from src.storage.base import (
-    StorageBackend,
     DEFAULT_TIMEOUT_SECONDS,
+    INSERT_SETTINGS_BACKUP_SQL,
     OFFLINE_RETENTION_DAYS,
-    SCHEMA_TABLES_SQL,
     SCHEMA_INDEXES_SQL,
+    SCHEMA_TABLES_SQL,
     UPSERT_ARTICLE_SQL,
     UPSERT_OFFLINE_ARTICLE_SQL,
-    INSERT_SETTINGS_BACKUP_SQL,
+    StorageBackend,
+    build_articles_query,
+    build_offline_articles_query,
+    prepare_article_upsert_params,
+    prepare_offline_article_params,
     row_to_article,
     row_to_offline_article,
     row_to_settings_backup,
-    prepare_article_upsert_params,
-    prepare_offline_article_params,
-    build_articles_query,
-    build_offline_articles_query,
 )
 
 logger = logging.getLogger(__name__)
@@ -425,7 +426,7 @@ class TursoStorage(StorageBackend):
 
     def cleanup_archive(self, max_age_days: int | float = 7, max_age_weeks: int | float | None = None) -> int:
         cutoff_ts = time.time() - (float(max_age_days) * 86400.0)
-        cutoff_iso = datetime.fromtimestamp(cutoff_ts, tz=timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+        cutoff_iso = datetime.fromtimestamp(cutoff_ts, tz=UTC).strftime("%Y-%m-%d %H:%M:%S")
         res = self._execute_pipeline([
             (
                 "DELETE FROM archived_articles WHERE (timestamp > 0.0 AND timestamp < ?) OR (archived_at < ?)",
@@ -436,7 +437,7 @@ class TursoStorage(StorageBackend):
 
     def purge_tables(self) -> dict[str, int]:
         tables = ["articles", "archived_articles", "briefings", "offline_articles", "settings_backups"]
-        stmts = [(f"DELETE FROM {tbl}", []) for tbl in tables]
+        stmts = [(f"DELETE FROM {tbl}", []) for tbl in tables]  # noqa: S608 - static table whitelist
         res = self._execute_pipeline(stmts)
         return {tables[i]: res[i].get("affected_rows", 0) for i in range(len(tables))}
 
@@ -466,7 +467,7 @@ class TursoStorage(StorageBackend):
         if not clean_keys:
             return {}
         placeholders = ", ".join("?" for _ in clean_keys)
-        sql = f"SELECT key, value FROM metadata WHERE key IN ({placeholders})"
+        sql = f"SELECT key, value FROM metadata WHERE key IN ({placeholders})"  # noqa: S608
         res = self._execute_pipeline([(sql, clean_keys)])
         if not res or not res[0].get("rows"):
             return {}
@@ -498,7 +499,7 @@ class TursoStorage(StorageBackend):
         if not clean_urls:
             return 0
         placeholders = ", ".join("?" for _ in clean_urls)
-        sql = f"DELETE FROM articles WHERE source_url IN ({placeholders})"
+        sql = f"DELETE FROM articles WHERE source_url IN ({placeholders})"  # noqa: S608
         res = self._execute_pipeline([(sql, clean_urls)])
         return int(res[0].get("affected_rows", 0)) if res else 0
 
@@ -577,7 +578,7 @@ class TursoStorage(StorageBackend):
 
     def cleanup_offline_articles(self, max_age_days: int | float = OFFLINE_RETENTION_DAYS) -> int:
         cutoff_ts = time.time() - (float(max_age_days) * 86400.0)
-        cutoff_iso = datetime.fromtimestamp(cutoff_ts, tz=timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+        cutoff_iso = datetime.fromtimestamp(cutoff_ts, tz=UTC).strftime("%Y-%m-%d %H:%M:%S")
         res = self._execute_pipeline([
             (
                 "DELETE FROM offline_articles WHERE (timestamp > 0.0 AND timestamp < ?) OR (created_at < ?)",
@@ -598,7 +599,7 @@ class TursoStorage(StorageBackend):
         if latest and (latest[0].get("settings_yaml") or "").strip() == (settings_yaml or "").strip():
             return int(latest[0]["id"])
         now_ts = time.time()
-        now_iso = datetime.now(timezone.utc).isoformat()
+        now_iso = datetime.now(UTC).isoformat()
         res = self._execute_pipeline([
             (
                 INSERT_SETTINGS_BACKUP_SQL,
@@ -630,7 +631,5 @@ class TursoStorage(StorageBackend):
         return bool(res and res[0].get("affected_rows", 0) > 0)
 
     def close(self) -> None:
-        try:
+        with contextlib.suppress(Exception):
             self._session.close()
-        except Exception:
-            pass

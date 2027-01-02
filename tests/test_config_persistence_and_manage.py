@@ -14,12 +14,10 @@ from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import yaml
-
 from src.feed_fetcher import validate_feed_url
 from src.models import Article
 from src.sources_manager import (
     CONFIG_META_KEY_PREFIX,
-    ConfigSnapshot,
     _persist_configs_to_storage,
     _sanitize_github_token,
     ensure_db_configs_seeded,
@@ -27,8 +25,6 @@ from src.sources_manager import (
     load_prompts,
     load_settings,
     load_sources,
-    save_prompts,
-    save_settings,
     save_sources,
     sync_sources_to_github,
 )
@@ -469,6 +465,7 @@ class TestImmediateSaveAndRollbackE2E(unittest.TestCase):
     def test_get_news_data_filters_out_deleted_feed_source_urls(self) -> None:
         """Artikel aus gelöschten Feeds dürfen nicht aus der DB in Artikel/KI-Tab zurückkehren."""
         import time
+
         import streamlit as st
         from src.ui.state import get_news_data
 
@@ -771,6 +768,7 @@ class TestImmediateSaveAndRollbackE2E(unittest.TestCase):
     def test_streamlit_app_url_only_from_environment_variable(self) -> None:
         """STREAMLIT_APP_URL darf ausschließlich aus der Umgebungsvariable gelesen werden."""
         import os
+
         from src.summarizer import get_streamlit_app_url
 
         with patch.dict("os.environ", {"STREAMLIT_APP_URL": "https://news-bot.example.com/"}, clear=False):

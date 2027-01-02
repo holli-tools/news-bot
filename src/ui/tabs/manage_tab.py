@@ -60,7 +60,7 @@ _EDIT_STATE_KEYS: tuple[str, ...] = (
 
 def _feed_widget_hash(cat_name: str, feed_url: str) -> str:
     """Erzeugt einen stabilen, kollisionsfreien Widget-Key-Hash pro (Kategorie, Feed-URL)."""
-    raw = f"{cat_name.strip().lower()}|{feed_url.strip()}".encode("utf-8")
+    raw = f"{cat_name.strip().lower()}|{feed_url.strip()}".encode()
     return hashlib.sha256(raw).hexdigest()[:10]
 
 
@@ -536,19 +536,18 @@ def render_manage_tab(
             col_cinf, col_cdel = st.columns([5, 1], vertical_alignment="center")
             with col_cinf:
                 st.caption(f"{len(feeds)} konfigurierte Feeds")
-            with col_cdel:
-                with st.popover("🗑️ Kategorie löschen", use_container_width=True):
-                    st.markdown(f"Kategorie **'{cat_name}'** samt aller Feeds wirklich löschen?")
-                    if st.button("Kategorie löschen", key=f"del_cat_{cat_hash}_{cat_idx}", type="primary", use_container_width=True):
-                        candidate = copy.deepcopy(working_config)
-                        delete_category(cat_name, config=candidate, save_to_disk=False)
-                        _commit_config_change(
-                            working_config,
-                            candidate,
-                            f"Kategorie '{cat_name}' gelöscht!",
-                            sync_news_cache=True,
-                        )
-                        st.rerun()
+            with col_cdel, st.popover("🗑️ Kategorie löschen", use_container_width=True):
+                st.markdown(f"Kategorie **'{cat_name}'** samt aller Feeds wirklich löschen?")
+                if st.button("Kategorie löschen", key=f"del_cat_{cat_hash}_{cat_idx}", type="primary", use_container_width=True):
+                    candidate = copy.deepcopy(working_config)
+                    delete_category(cat_name, config=candidate, save_to_disk=False)
+                    _commit_config_change(
+                        working_config,
+                        candidate,
+                        f"Kategorie '{cat_name}' gelöscht!",
+                        sync_news_cache=True,
+                    )
+                    st.rerun()
 
             for feed in feeds:
                 f_name = feed.get("name", "Unbenannt")
@@ -564,20 +563,19 @@ def render_manage_tab(
                         offline_badge = " · `📥 Offline-Archiv aktiv`" if f_offline else ""
                         st.markdown(f"**{f_name}**{offline_badge}")
                         st.caption(f"🔗 [{f_url}]({f_url})")
-                    with col_top2:
-                        with st.popover("🗑️ Löschen", use_container_width=True):
-                            st.markdown(f"Feed **'{f_name}'** wirklich entfernen?")
-                            if st.button("Löschen bestätigen", key=f"del_feed_{key_hash}", type="primary", use_container_width=True):
-                                candidate = copy.deepcopy(working_config)
-                                delete_feed(cat_name, f_url, config=candidate, save_to_disk=False)
-                                _commit_config_change(
-                                    working_config,
-                                    candidate,
-                                    f"Feed '{f_name}' gelöscht!",
-                                    sync_news_cache=True,
-                                    keep_category_open=cat_name,
-                                )
-                                st.rerun()
+                    with col_top2, st.popover("🗑️ Löschen", use_container_width=True):
+                        st.markdown(f"Feed **'{f_name}'** wirklich entfernen?")
+                        if st.button("Löschen bestätigen", key=f"del_feed_{key_hash}", type="primary", use_container_width=True):
+                            candidate = copy.deepcopy(working_config)
+                            delete_feed(cat_name, f_url, config=candidate, save_to_disk=False)
+                            _commit_config_change(
+                                working_config,
+                                candidate,
+                                f"Feed '{f_name}' gelöscht!",
+                                sync_news_cache=True,
+                                keep_category_open=cat_name,
+                            )
+                            st.rerun()
 
                     is_feed_expanded = (
                         st.session_state.get("editing_feed_key") == key_hash

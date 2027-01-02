@@ -2,9 +2,9 @@
 Root Entry Point für Streamlit Community Cloud.
 Führt die News-Bot Web-App aus src/webapp.py aus.
 """
-import sys
 import logging
 import runpy
+import sys
 from pathlib import Path
 
 # Sicherstellen, dass UTF-8 und Line-Buffering in Streamlit Cloud aktiv sind

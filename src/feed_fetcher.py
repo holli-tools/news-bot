@@ -5,16 +5,16 @@ Netzwerk-Abruf, Stream-Typerkennung, Auto-Discovery und Verbindungstests für RS
 from __future__ import annotations
 
 import ipaddress
+import logging
 import re
 import socket
 import time
 import urllib.parse
-import logging
 from pathlib import Path
 from typing import Any
 
-import requests
 import feedparser
+import requests
 
 from src.filters import clean_html_text, unwrap_and_clean_url
 
@@ -25,7 +25,7 @@ _FORBIDDEN_HOSTNAMES: frozenset[str] = frozenset({
     "localhost.localdomain",
     "metadata.google.internal",
     "metadata",
-    "0.0.0.0",
+    "0.0.0.0",  # noqa: S104 - SSRF blocklist entry
 })
 
 
@@ -176,8 +176,8 @@ def autodiscover_rss_feeds(raw_content: bytes, base_url: str) -> list[dict[str, 
                         seen_urls.add(full_url)
                         title = m_title.group(1).strip() if m_title else "RSS-Feed"
                         discovered.append({"title": title, "url": full_url})
-    except Exception:
-        pass
+    except Exception as exc:
+        logger.debug("RSS autodiscovery skipped: %s", exc)
     return discovered
 
 
@@ -275,8 +275,8 @@ def fetch_feed_raw(feed_url: str, timeout: int = 10) -> dict[str, Any]:
                             "is_cached_mirror": False,
                             "error": None,
                         }
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.debug("Fallback feed fetch failed: %s", exc)
 
     # 3. Versuch: Synchronisierter lokaler oder GitHub-Projekt-Mirror (static/rss/feeds/)
     try:
@@ -299,8 +299,8 @@ def fetch_feed_raw(feed_url: str, timeout: int = 10) -> dict[str, Any]:
                         "is_cached_mirror": True,
                         "error": None,
                     }
-    except Exception:
-        pass
+    except Exception as exc:
+        logger.debug("Mirror feed fetch failed: %s", exc)
 
     # 4. Falls alles fehlschlägt, letzten HTTP-Fehler zurückgeben
     if last_resp is not None:
@@ -393,8 +393,8 @@ def test_feed_connection(feed_url: str, timeout: int = 10) -> dict[str, Any]:
                     "error": None,
                     "autodiscovered_feeds": [],
                 }
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.debug("Feed connection fallback check failed: %s", exc)
 
         return {
             "success": False,

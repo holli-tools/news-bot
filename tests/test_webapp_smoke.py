@@ -6,6 +6,7 @@ Nutzt isolierte Mock-News-Daten im Session State, um Live-Netzwerkzugriffe und F
 
 import unittest
 from pathlib import Path
+
 from streamlit.testing.v1 import AppTest
 
 APP_PATH = str(Path(__file__).resolve().parent.parent / "streamlit_app.py")
@@ -67,11 +68,12 @@ class TestWebappSmoke(unittest.TestCase):
 
     def test_get_news_data_fast_db_load(self):
         """Prüft, dass get_news_data bei vorhandenen Artikeln in der DB schnell lädt ohne collect_all_news aufzurufen."""
-        from unittest.mock import patch, MagicMock
+        import time
+        from unittest.mock import MagicMock, patch
+
+        import streamlit as st
         from src.models import Article
         from src.ui.state import get_news_data
-        import streamlit as st
-        import time
 
         mock_article = Article(
             title="Fast DB Article",
@@ -97,11 +99,12 @@ class TestWebappSmoke(unittest.TestCase):
 
     def test_unconfigured_categories_and_test_articles_ignored(self):
         """Prüft, dass unkonfigurierte Kategorien (z. B. Allgemein) und Test-Dummies herausgefiltert werden."""
-        from unittest.mock import patch, MagicMock
+        import time
+        from unittest.mock import MagicMock, patch
+
+        import streamlit as st
         from src.models import Article
         from src.ui.state import get_news_data
-        import streamlit as st
-        import time
         now = time.time()
 
         articles = [
@@ -155,7 +158,8 @@ class TestWebappSmoke(unittest.TestCase):
 
     def test_direct_background_persistence(self):
         """Prüft, dass Hintergrund-Threads für Feedback und Gelesen asynchron gestartet werden."""
-        from unittest.mock import patch, MagicMock
+        from unittest.mock import MagicMock, patch
+
         from src.ui.background import persist_feedback_async, persist_read_and_archive_async
 
         with patch("src.ui.background.get_storage") as mock_get_storage:

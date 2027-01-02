@@ -9,17 +9,16 @@ und können so direkt über HTTP von RSS-Readern (NetNewsWire, Feedly, Thunderbi
 abonniert werden.
 """
 
-import os
-import re
-import time
+import email.utils
 import html
 import logging
-import email.utils
+import re
+import time
 import urllib.parse
-from xml.sax.saxutils import escape as xml_escape
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
+from xml.sax.saxutils import escape as xml_escape
 
 logger = logging.getLogger(__name__)
 
@@ -90,7 +89,7 @@ def format_rfc822(date_input: Any = None) -> str:
 
     if isinstance(date_input, datetime):
         if date_input.tzinfo is None:
-            date_input = date_input.replace(tzinfo=timezone.utc)
+            date_input = date_input.replace(tzinfo=UTC)
         return email.utils.format_datetime(date_input)
 
     if isinstance(date_input, str) and date_input.strip():
@@ -100,8 +99,8 @@ def format_rfc822(date_input: Any = None) -> str:
             parsed = email.utils.parsedate_to_datetime(s)
             if parsed:
                 return email.utils.format_datetime(parsed)
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.debug("RSS pubDate parse failed: %s", exc)
 
     return email.utils.formatdate(time.time(), usegmt=True)
 
@@ -143,7 +142,7 @@ def generate_rss_xml(
         item_link = xml_escape(item.get("link", "").strip())
         raw_guid = item.get("guid") or item.get("link") or f"{title}_{item_title}"
         safe_guid = xml_escape(str(raw_guid).strip())
-        
+
         # Datumsermittlung
         pub_raw = item.get("published_parsed") or item.get("published")
         item_pub_date = format_rfc822(pub_raw)
@@ -152,10 +151,10 @@ def generate_rss_xml(
         raw_summary = item.get("summary", "") or ""
         # CDATA-Endmarkierungen entschärfen
         safe_summary = raw_summary.replace("]]>", "]]&gt;")
-        
+
         item_cat = xml_escape(item.get("category") or category_name or "")
         cat_tag = f"\n      <category>{item_cat}</category>" if item_cat else ""
-        
+
         item_source = xml_escape(item.get("source") or "")
         source_url = xml_escape(item.get("source_url") or "")
         if item_source:
@@ -231,8 +230,8 @@ def filter_articles_last_24h(
                 try:
                     from src.aggregator import get_article_timestamp
                     ts = get_article_timestamp(it)
-                except Exception:
-                    pass
+                except Exception as exc:
+                    logger.debug("Fallback article timestamp lookup failed: %s", exc)
             # Nur Artikel aufnehmen, deren Veröffentlichungsdatum innerhalb des Zeitfensters liegt
             if ts >= cutoff_ts:
                 recent_items.append(it)
@@ -259,8 +258,8 @@ def _resolve_feed_urls(
             repo = gh_cfg["repo"]
         if gh_cfg.get("branch"):
             branch = gh_cfg["branch"]
-    except Exception:
-        pass
+    except Exception as exc:
+        logger.debug("GitHub branch config fallback used: %s", exc)
 
     cdn_prefix = f"https://cdn.jsdelivr.net/gh/{repo}@{branch}/static/rss"
     raw_prefix = f"https://raw.githubusercontent.com/{repo}/{branch}/static/rss"
@@ -283,7 +282,7 @@ def _export_category_feeds(
     if categories_cfg:
         known_cat_names = {c.get("name", "").strip() for c in categories_cfg if c.get("name", "").strip()}
     else:
-        known_cat_names = {k.strip() for k in news_data.keys() if k.strip()}
+        known_cat_names = {k.strip() for k in news_data if k.strip()}
 
     for cat_name in sorted(list(known_cat_names), key=lambda x: x.strip().lower()):
         if not cat_name:
@@ -644,9 +643,7 @@ def extract_briefing_articles(
             return True
         if lower_t in ("streamlit app", "app", "feed", "feeds", "weiterlesen", "link"):
             return True
-        if lower_u.startswith("feed://") or lower_u.endswith(".xml"):
-            return True
-        return False
+        return lower_u.startswith("feed://") or lower_u.endswith(".xml")
 
     for line in clean_text.splitlines():
         line_str = line.strip()
@@ -696,9 +693,12 @@ def extract_briefing_articles(
             continue
 
         # Mehrzeilige Zusammenfassungen (Fortsetzungszeilen)
-        if current_article and not line_str.startswith(("-", "*", "#", ">")):
-            if not re.match(r"^\d+\.\s+", line_str):
-                current_article["summary"] = (current_article["summary"] + " " + html.unescape(line_str)).strip()
+        if (
+            current_article
+            and not line_str.startswith(("-", "*", "#", ">"))
+            and not re.match(r"^\d+\.\s+", line_str)
+        ):
+            current_article["summary"] = (current_article["summary"] + " " + html.unescape(line_str)).strip()
 
     # Fallback für reines HTML (falls briefing_markdown z. B. aus XML CDATA oder HTML-Export stammt)
     if not articles and ("<li" in briefing_content or "<h2" in briefing_content):
@@ -764,8 +764,8 @@ def export_briefing_rss(
             repo = gh_cfg["repo"]
         if gh_cfg.get("branch"):
             branch = gh_cfg["branch"]
-    except Exception:
-        pass
+    except Exception as exc:
+        logger.debug("GitHub briefing branch config fallback used: %s", exc)
 
     cdn_url = f"https://cdn.jsdelivr.net/gh/{repo}@{branch}/static/rss/briefing.xml"
     raw_url = f"https://raw.githubusercontent.com/{repo}/{branch}/static/rss/briefing.xml"
@@ -791,17 +791,17 @@ def export_briefing_rss(
     if news_data:
         for items_list in news_data.values():
             for it in items_list:
-                l = (it.get("link") or "").strip()
-                if l:
-                    metadata_lookup[l] = it
-                    metadata_lookup[l.rstrip("/")] = it
+                link_url = (it.get("link") or "").strip()
+                if link_url:
+                    metadata_lookup[link_url] = it
+                    metadata_lookup[link_url.rstrip("/")] = it
 
     storage_inst = None
     try:
         from src.storage import get_storage
         storage_inst = get_storage()
-    except Exception:
-        pass
+    except Exception as exc:
+        logger.debug("Storage lookup skipped in briefing RSS export: %s", exc)
 
     def _find_article_meta(url: str) -> dict[str, Any] | None:
         from src.filters import sanitize_markdown_url
@@ -832,8 +832,8 @@ def export_briefing_rss(
                         "timestamp": db_art.timestamp,
                         "guid": getattr(db_art, "guid", None),
                     }
-            except Exception:
-                pass
+            except Exception as exc:
+                logger.debug("DB metadata lookup skipped for %s: %s", url, exc)
         return None
 
     feed_items: list[dict[str, Any]] = []
@@ -846,7 +846,7 @@ def export_briefing_rss(
             ai_summary = art.get("summary") or ""
 
             meta = _find_article_meta(link)
-            pub_date = format_rfc822(datetime.now(timezone.utc))
+            pub_date = format_rfc822(datetime.now(UTC))
             source_name = "KI-Briefing"
             source_url = base_url
             guid = link
@@ -918,8 +918,8 @@ def export_briefing_rss(
                         "item_count": existing_xml.count("<item>"),
                         "xml_preview": existing_xml,
                     }
-            except Exception:
-                pass
+            except Exception as exc:
+                logger.debug("Existing briefing XML check skipped: %s", exc)
 
         try:
             import markdown
@@ -931,7 +931,7 @@ def export_briefing_rss(
             "title": f"News Bot — KI-Briefing ({today_str})",
             "link": f"{base_url}/?tab=ki",
             "guid": f"briefing-{today_iso}",
-            "published": format_rfc822(datetime.now(timezone.utc)),
+            "published": format_rfc822(datetime.now(UTC)),
             "summary": briefing_html,
             "category": "KI-Briefing",
             "source": "News Bot AI",

@@ -15,8 +15,6 @@ import urllib.parse
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-from streamlit.testing.v1 import AppTest
-
 from src.article_reader import (
     ReaderArticle,
     _sanitize_reader_markdown,
@@ -36,6 +34,7 @@ from src.reader_fetcher import (
     _fetch_with_safe_redirects,
     validate_reader_url,
 )
+from streamlit.testing.v1 import AppTest
 
 APP_PATH = str(Path(__file__).resolve().parent.parent / "streamlit_app.py")
 

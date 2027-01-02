@@ -3,11 +3,12 @@ Zentrales Versionsmodul für den News Bot.
 Ermittelt die Version dynamisch aus Git-Tags oder nutzt den statischen Release-Fallback.
 """
 
+import shutil
 import subprocess
 from functools import lru_cache
 from pathlib import Path
 
-__version__ = "v0.54.6"
+__version__ = "v0.54.7"
 
 
 @lru_cache(maxsize=1)
@@ -19,9 +20,12 @@ def get_app_version() -> str:
     wird __version__ als verlässlicher Fallback verwendet.
     """
     repo_dir = Path(__file__).resolve().parent.parent
+    git_exe = shutil.which("git")
+    if not git_exe:
+        return __version__
     try:
-        res = subprocess.run(
-            ["git", "describe", "--tags", "--abbrev=0"],
+        res = subprocess.run(  # noqa: S603 - static git command via shutil.which
+            [git_exe, "describe", "--tags", "--abbrev=0"],
             cwd=str(repo_dir),
             capture_output=True,
             text=True,

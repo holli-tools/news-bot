@@ -5,12 +5,15 @@ Spezialisierter Scraper und Cache für Berliner Polizeimeldungen (Ereignisort & 
 from __future__ import annotations
 
 import json
+import logging
 import re
 from pathlib import Path
 
 import requests
 
-from src.filters import clean_html_text, unwrap_and_clean_url, get_canonical_url
+from src.filters import clean_html_text, get_canonical_url, unwrap_and_clean_url
+
+logger = logging.getLogger(__name__)
 
 _POLICE_TEASER_CACHE: dict[str, str] = {}
 _POLICE_CACHE_FILE = Path("data/police_teasers_cache.json")
@@ -20,10 +23,10 @@ def _load_police_cache() -> None:
     global _POLICE_TEASER_CACHE
     if not _POLICE_TEASER_CACHE and _POLICE_CACHE_FILE.exists():
         try:
-            with open(_POLICE_CACHE_FILE, "r", encoding="utf-8") as f:
+            with open(_POLICE_CACHE_FILE, encoding="utf-8") as f:
                 _POLICE_TEASER_CACHE = json.load(f)
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.debug("Could not load police teaser cache: %s", exc)
 
 
 def _save_police_cache() -> None:
@@ -31,8 +34,8 @@ def _save_police_cache() -> None:
         _POLICE_CACHE_FILE.parent.mkdir(parents=True, exist_ok=True)
         with open(_POLICE_CACHE_FILE, "w", encoding="utf-8") as f:
             json.dump(_POLICE_TEASER_CACHE, f, ensure_ascii=False, indent=2)
-    except Exception:
-        pass
+    except Exception as exc:
+        logger.debug("Could not save police teaser cache: %s", exc)
 
 
 def extract_police_teaser(url: str, session: requests.Session | None = None) -> str:
@@ -46,7 +49,7 @@ def extract_police_teaser(url: str, session: requests.Session | None = None) -> 
     if url in _POLICE_TEASER_CACHE and _POLICE_TEASER_CACHE[url]:
         return _POLICE_TEASER_CACHE[url]
 
-    for attempt in range(2):
+    for _attempt in range(2):
         try:
             s = session or requests
             r = s.get(
@@ -91,6 +94,6 @@ def extract_police_teaser(url: str, session: requests.Session | None = None) -> 
                     _POLICE_TEASER_CACHE[clean_u] = res
                     _POLICE_TEASER_CACHE[get_canonical_url(url)] = res
                     return res
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.debug("Police teaser fetch attempt failed for %s: %s", url, exc)
     return ""

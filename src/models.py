@@ -5,7 +5,7 @@ Bietet Typsicherheit, Validierung und vollständige Mapping-Abwärtskompatibilit
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field, asdict
+from dataclasses import asdict, dataclass, field
 from typing import Any
 
 
@@ -60,7 +60,7 @@ class Article:
 
         title = str(known_kwargs.get("title", "")).strip() or "Kein Titel"
         link = str(known_kwargs.get("link", "")).strip() or "#"
-        
+
         raw_ts = known_kwargs.get("timestamp", 0.0)
         try:
             ts_float = float(raw_ts) if raw_ts is not None else 0.0

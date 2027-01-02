@@ -2,9 +2,9 @@
 Einstiegspunkt für Streamlit Cloud (Alternative zu streamlit_app.py).
 Führt die Web-App aus src/webapp.py aus.
 """
-import sys
 import logging
 import runpy
+import sys
 from pathlib import Path
 
 # Sicherstellen, dass UTF-8 und Line-Buffering in Streamlit Cloud aktiv sind

@@ -11,10 +11,10 @@ class TestModularArchitecture(unittest.TestCase):
 
     def test_storage_package_imports(self):
         """Prüft isolierte Importe aus dem neuen src.storage Paket."""
-        from src.storage.base import StorageBackend, get_safe_db_path, get_turso_config
+        from src.storage import get_storage, reset_storage_singleton
+        from src.storage.base import StorageBackend
         from src.storage.sqlite import SqliteStorage
         from src.storage.turso import TursoStorage
-        from src.storage import get_storage, reset_storage_singleton
 
         self.assertTrue(issubclass(SqliteStorage, StorageBackend))
         self.assertTrue(issubclass(TursoStorage, StorageBackend))
@@ -25,12 +25,8 @@ class TestModularArchitecture(unittest.TestCase):
         """Prüft isolierte Importe aus src.filters."""
         from src.filters import (
             clean_html_text,
-            format_summary_html,
-            unwrap_and_clean_url,
-            get_canonical_url,
             is_ad_item,
-            is_article_too_old,
-            filter_articles_by_age,
+            unwrap_and_clean_url,
         )
         self.assertEqual(clean_html_text("<b>Hallo</b> &amp; Welt"), "Hallo & Welt")
         self.assertEqual(unwrap_and_clean_url("https://example.com/item"), "https://example.com/item")
@@ -40,7 +36,6 @@ class TestModularArchitecture(unittest.TestCase):
         """Prüft isolierte Importe aus src.feed_fetcher."""
         from src.feed_fetcher import (
             determine_stream_type,
-            autodiscover_rss_feeds,
             fetch_feed_raw,
             test_feed_connection,
         )
@@ -50,33 +45,22 @@ class TestModularArchitecture(unittest.TestCase):
 
     def test_police_scraper_module_imports(self):
         """Prüft isolierte Importe aus src.police_scraper."""
-        from src.police_scraper import extract_police_teaser, _POLICE_TEASER_CACHE
+        from src.police_scraper import _POLICE_TEASER_CACHE, extract_police_teaser
         self.assertEqual(extract_police_teaser(""), "")
         self.assertIsInstance(_POLICE_TEASER_CACHE, dict)
 
     def test_sources_manager_module_imports(self):
         """Prüft isolierte Importe aus src.sources_manager."""
         from src.sources_manager import (
-            get_sources_path,
-            load_sources,
-            save_sources,
             add_feed,
-            delete_feed,
-            update_feed,
-            add_category,
-            delete_category,
-            rename_category,
-            update_settings,
-            sync_sources_to_github,
-            trigger_rss_update_workflow,
-            purge_jsdelivr_cache,
-            get_settings_path,
-            get_prompts_path,
-            load_settings,
-            save_settings,
             load_prompts,
-            save_prompts,
+            load_settings,
+            load_sources,
             load_sources_raw,
+            save_prompts,
+            save_settings,
+            save_sources,
+            sync_sources_to_github,
         )
         self.assertTrue(callable(load_sources))
         self.assertTrue(callable(save_sources))

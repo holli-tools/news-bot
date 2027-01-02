@@ -9,7 +9,6 @@ import base64
 import concurrent.futures
 import copy
 import html
-from html.parser import HTMLParser
 import io
 import ipaddress
 import json
@@ -19,7 +18,8 @@ import socket
 import threading
 import time
 import urllib.parse
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
 
@@ -130,22 +130,20 @@ def is_safe_external_url(url: str) -> bool:
         if parsed.scheme.lower() not in ("http", "https"):
             return False
         hostname = (parsed.hostname or "").strip().lower()
-        if not hostname or hostname in ("localhost", "0.0.0.0", "::1"):
+        if not hostname or hostname in ("localhost", "0.0.0.0", "::1"):  # noqa: S104
             return False
 
         # Falls Hostname direkt eine IP ist
         try:
             ip_obj = ipaddress.ip_address(hostname)
-            if (
+            return not (
                 ip_obj.is_private
                 or ip_obj.is_loopback
                 or ip_obj.is_link_local
                 or ip_obj.is_multicast
                 or ip_obj.is_reserved
                 or ip_obj.is_unspecified
-            ):
-                return False
-            return True
+            )
         except ValueError:
             pass
 
@@ -206,7 +204,8 @@ def extract_json_ld_article_text(raw_html: str) -> str:
                         desc = str(sub.get("description") or "").strip()
                         if desc and len(desc) >= 80:
                             candidates.append(html.unescape(desc))
-        except Exception:
+        except Exception as exc:
+            logger.debug("JSON-LD description parse skipped: %s", exc)
             continue
 
     if candidates:
@@ -557,7 +556,8 @@ def _extract_article_paragraphs_from_html(raw_html: str) -> list[str]:
             extractor.feed(scope_html)
             extractor._flush_block()
             p_list = extractor.paragraphs
-        except Exception:
+        except Exception as exc:
+            logger.debug("HTML block extraction skipped: %s", exc)
             continue
 
         total_chars = sum(len(p) for p in p_list)
@@ -995,7 +995,7 @@ def run_offline_archive_for_feeds(
             ]
 
         if not offline_feeds:
-            now_iso = datetime.now(timezone.utc).isoformat()
+            now_iso = datetime.now(UTC).isoformat()
             _update_task_status(
                 is_running=False,
                 current_feed="",
@@ -1066,7 +1066,7 @@ def run_offline_archive_for_feeds(
                 content_text=snapshot["content_text"],
                 content_html=snapshot["content_html"],
                 images_json=snapshot["images_json"],
-                created_at=datetime.now(timezone.utc).isoformat(),
+                created_at=datetime.now(UTC).isoformat(),
             )
             repaired_art, _ = repair_police_offline_article(offline_art, allow_network_lookup=False)
             return repaired_art
@@ -1095,7 +1095,7 @@ def run_offline_archive_for_feeds(
                 )
             time.sleep(0.02)
 
-        now_iso = datetime.now(timezone.utc).isoformat()
+        now_iso = datetime.now(UTC).isoformat()
         _update_task_status(
             is_running=False,
             current_feed="",

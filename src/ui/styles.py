@@ -295,7 +295,10 @@ def render_dismissible_notice(
     resolved_level = str(raw_level) if str(raw_level) in _VALID_NOTICE_LEVELS else "success"
     seq = int(st.session_state.get(f"_notice_seq_{notice_key}", 1))
     escaped_text = html.escape(resolved_str)
-    content_hash = hashlib.md5(f"{escaped_text}_{resolved_level}_{seq}".encode()).hexdigest()[:8]
+    content_hash = hashlib.md5(
+        f"{escaped_text}_{resolved_level}_{seq}".encode(),
+        usedforsecurity=False,
+    ).hexdigest()[:8]
     banner_id = f"notice-banner-{notice_key}-{content_hash}"
     btn_id = f"notice-close-btn-{notice_key}-{content_hash}"
     html_markup = f"""
@@ -1939,7 +1942,7 @@ __READER_MODE_CSS__
                 var doc = (overlay && overlay.ownerDocument) ? overlay.ownerDocument : document;
                 var rootApp = doc.querySelector('.stApp') || (window.parent && window.parent.document ? window.parent.document.querySelector('.stApp') : null);
                 var runningIcon = doc.querySelector('[data-testid="stStatusWidgetRunningIcon"]') || (window.parent && window.parent.document ? window.parent.document.querySelector('[data-testid="stStatusWidgetRunningIcon"]') : null);
-                
+
                 var isRunning = false;
                 if (runningIcon) {
                     isRunning = true;

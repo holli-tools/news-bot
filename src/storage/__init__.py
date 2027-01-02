@@ -12,15 +12,17 @@ from __future__ import annotations
 import logging
 import time
 from pathlib import Path
+
 import requests  # Erforderlich für Abwärtskompatibilität und Test-Mocking
 
-from src.models import Article, OfflineArticle
-from src.exceptions import StorageError, StorageConnectionError
+from src.exceptions import StorageConnectionError, StorageError
+from src.models import Article as Article
+from src.models import OfflineArticle as OfflineArticle
 from src.storage.base import (
-    StorageBackend,
-    DEFAULT_TIMEOUT_SECONDS,
     DEFAULT_SQLITE_PATH,
+    DEFAULT_TIMEOUT_SECONDS,
     OFFLINE_RETENTION_DAYS,
+    StorageBackend,
     get_safe_db_path,
     get_turso_config,
 )

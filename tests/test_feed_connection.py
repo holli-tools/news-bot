@@ -3,13 +3,12 @@ Automatisierte Unittests für die Stream-Erkennung, Feed-Verbindungstests und Au
 """
 
 import unittest
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch
+
 from src.aggregator import (
-    determine_stream_type,
     autodiscover_rss_feeds,
+    determine_stream_type,
     test_feed_connection,
-    fetch_feed_raw,
-    fetch_feed_items,
 )
 
 

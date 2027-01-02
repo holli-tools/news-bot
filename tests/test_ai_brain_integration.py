@@ -23,8 +23,6 @@ from ai_brain import (
     ModelPreference,
     ScrapeMode,
 )
-from streamlit.testing.v1 import AppTest
-
 from src.__version__ import get_app_version
 from src.summarizer import (
     AI_BRAIN_CALLER,
@@ -41,6 +39,7 @@ from src.summarizer import (
     summarize_news_with_gemini,
 )
 from src.ui.tabs.ki_tab import get_cached_ai_brain_version_status
+from streamlit.testing.v1 import AppTest
 
 SAMPLE_NEWS: dict[str, list[dict[str, object]]] = {
     "Tech & AI": [
@@ -538,7 +537,6 @@ class TestKiTabAiBrainOptionsUi(unittest.TestCase):
     @staticmethod
     def _run_ki_tab_script() -> None:
         import streamlit as st
-
         from src.ui.tabs.ki_tab import render_ki_tab
 
         is_admin = bool(st.session_state.get("_test_is_admin", True))

@@ -5,31 +5,32 @@ Performant, thread-sicher und schlank unter Verwendung der Standardbibliothek.
 
 from __future__ import annotations
 
+import contextlib
+import logging
 import sqlite3
 import time
-import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 from src.models import Article, OfflineArticle
 from src.storage.base import (
-    StorageBackend,
     DEFAULT_TIMEOUT_SECONDS,
+    INSERT_SETTINGS_BACKUP_SQL,
     OFFLINE_RETENTION_DAYS,
-    SCHEMA_TABLES_SQL,
     SCHEMA_INDEXES_SQL,
+    SCHEMA_TABLES_SQL,
     UPSERT_ARTICLE_SQL,
     UPSERT_OFFLINE_ARTICLE_SQL,
-    INSERT_SETTINGS_BACKUP_SQL,
+    StorageBackend,
+    build_articles_query,
+    build_offline_articles_query,
     get_safe_db_path,
+    prepare_article_upsert_params,
+    prepare_offline_article_params,
     row_to_article,
     row_to_offline_article,
     row_to_settings_backup,
-    prepare_article_upsert_params,
-    prepare_offline_article_params,
-    build_articles_query,
-    build_offline_articles_query,
 )
 
 logger = logging.getLogger(__name__)
@@ -61,8 +62,8 @@ class SqliteStorage(StorageBackend):
             conn.execute("PRAGMA journal_mode=WAL;")
             conn.execute("PRAGMA synchronous=NORMAL;")
             conn.execute("PRAGMA busy_timeout=5000;")
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.debug("SQLite PRAGMA setup skipped: %s", exc)
         return conn
 
     def init_db(self) -> None:
@@ -241,7 +242,7 @@ class SqliteStorage(StorageBackend):
             return 0
 
         archived_count = 0
-        with self._get_connection() as conn:
+        with self._get_connection():
             for item in articles:
                 if self.archive_article(item):
                     archived_count += 1
@@ -286,7 +287,7 @@ class SqliteStorage(StorageBackend):
 
     def cleanup_archive(self, max_age_days: int | float = 7, max_age_weeks: int | float | None = None) -> int:
         cutoff_ts = time.time() - (float(max_age_days) * 86400.0)
-        cutoff_iso = datetime.fromtimestamp(cutoff_ts, tz=timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+        cutoff_iso = datetime.fromtimestamp(cutoff_ts, tz=UTC).strftime("%Y-%m-%d %H:%M:%S")
         with self._get_connection() as conn:
             cursor = conn.execute(
                 "DELETE FROM archived_articles WHERE (timestamp > 0.0 AND timestamp < ?) OR (archived_at < ?)",
@@ -298,7 +299,7 @@ class SqliteStorage(StorageBackend):
         res: dict[str, int] = {}
         with self._get_connection() as conn:
             for tbl in ["articles", "archived_articles", "briefings", "offline_articles", "settings_backups"]:
-                cursor = conn.execute(f"DELETE FROM {tbl}")
+                cursor = conn.execute(f"DELETE FROM {tbl}")  # noqa: S608 - static table whitelist
                 res[tbl] = cursor.rowcount
         return res
 
@@ -324,7 +325,7 @@ class SqliteStorage(StorageBackend):
         if not clean_keys:
             return {}
         placeholders = ", ".join("?" for _ in clean_keys)
-        sql = f"SELECT key, value FROM metadata WHERE key IN ({placeholders})"
+        sql = f"SELECT key, value FROM metadata WHERE key IN ({placeholders})"  # noqa: S608
         with self._get_connection() as conn:
             rows = conn.execute(sql, clean_keys).fetchall()
             return {str(r["key"]): str(r["value"]) for r in rows if r["value"] is not None}
@@ -348,7 +349,7 @@ class SqliteStorage(StorageBackend):
         if not clean_urls:
             return 0
         placeholders = ", ".join("?" for _ in clean_urls)
-        sql = f"DELETE FROM articles WHERE source_url IN ({placeholders})"
+        sql = f"DELETE FROM articles WHERE source_url IN ({placeholders})"  # noqa: S608
         with self._get_connection() as conn:
             cursor = conn.execute(sql, clean_urls)
             return cursor.rowcount
@@ -414,7 +415,7 @@ class SqliteStorage(StorageBackend):
 
     def cleanup_offline_articles(self, max_age_days: int | float = OFFLINE_RETENTION_DAYS) -> int:
         cutoff_ts = time.time() - (float(max_age_days) * 86400.0)
-        cutoff_iso = datetime.fromtimestamp(cutoff_ts, tz=timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+        cutoff_iso = datetime.fromtimestamp(cutoff_ts, tz=UTC).strftime("%Y-%m-%d %H:%M:%S")
         with self._get_connection() as conn:
             cursor = conn.execute(
                 "DELETE FROM offline_articles WHERE (timestamp > 0.0 AND timestamp < ?) OR (created_at < ?)",
@@ -431,7 +432,7 @@ class SqliteStorage(StorageBackend):
         patterns_count: int = 0,
     ) -> int:
         now_ts = time.time()
-        now_iso = datetime.now(timezone.utc).isoformat()
+        now_iso = datetime.now(UTC).isoformat()
         with self._get_connection() as conn:
             row = conn.execute(
                 "SELECT id, settings_yaml FROM settings_backups ORDER BY timestamp DESC, id DESC LIMIT 1"
@@ -465,8 +466,6 @@ class SqliteStorage(StorageBackend):
 
     def close(self) -> None:
         if self._shared_conn is not None:
-            try:
+            with contextlib.suppress(Exception):
                 self._shared_conn.close()
-            except Exception:
-                pass
             self._shared_conn = None

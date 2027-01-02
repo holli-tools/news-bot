@@ -12,8 +12,6 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from streamlit.testing.v1 import AppTest
-
 from src.auth import generate_reader_url_signature, generate_readonly_auth_token
 from src.ui import theme_switcher
 from src.ui.theme_switcher_js import (
@@ -22,6 +20,7 @@ from src.ui.theme_switcher_js import (
     THEME_SYNC_BRIDGE_HTML,
     THEME_SYNC_BRIDGE_JS,
 )
+from streamlit.testing.v1 import AppTest
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 APP_PATH = str(REPO_ROOT / "streamlit_app.py")

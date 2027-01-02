@@ -3,6 +3,7 @@ Unittests für die Article-Dataclass und deren Abwärtskompatibilität.
 """
 
 import unittest
+
 from src.models import Article
 
 

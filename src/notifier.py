@@ -456,7 +456,7 @@ def send_email_via_resend(html_content: str, subject: str | None = None) -> bool
     api_key = os.getenv("RESEND_API_KEY")
     email_to = os.getenv("EMAIL_TO")
     email_from = os.getenv("EMAIL_FROM", "News Bot <onboarding@resend.dev>")
-    
+
     if not api_key or api_key.startswith("re_your_"):
         logger.debug("Kein gültiger RESEND_API_KEY vorhanden. E-Mail Versand übersprungen.")
         print("[Hinweis] Kein gültiger RESEND_API_KEY vorhanden. E-Mail Versand übersprungen.")
@@ -539,7 +539,7 @@ def send_email_via_smtp(html_content: str, subject: str | None = None) -> bool:
 def dispatch_digest(markdown_summary: str) -> None:
     """Hauptverteiler: Erstellt HTML, speichert Vorschau und sendet Mail (sofern konfiguriert)."""
     html = markdown_to_html_email(markdown_summary)
-    
+
     # 1. Immer lokale HTML-Datei erstellen (kann auch für Web-Hosting genutzt werden)
     save_html_preview(html)
 

@@ -5,17 +5,16 @@ Enthält gemeinsame Schemadefinitionen, SQL-Templates und performante Row-Mapper
 
 from __future__ import annotations
 
+import logging
 import os
 import sys
 import time
-import logging
 from abc import ABC, abstractmethod
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 from src.models import Article, OfflineArticle
-from src.exceptions import StorageError, StorageConnectionError
 
 logger = logging.getLogger(__name__)
 
@@ -187,17 +186,18 @@ def get_turso_config() -> tuple[str | None, str | None]:
     url = os.getenv("TURSO_URL") or os.getenv("TURSO_DATABASE_URL")
     key = os.getenv("TURSO_KEY") or os.getenv("TURSO_AUTH_TOKEN")
 
-    if not url or not key:
-        if "STREAMLIT_SERVER_PORT" in os.environ or "streamlit" in sys.modules:
-            try:
-                import streamlit as st
-                if hasattr(st, "secrets"):
-                    if not url:
-                        url = st.secrets.get("TURSO_URL") or st.secrets.get("TURSO_DATABASE_URL")
-                    if not key:
-                        key = st.secrets.get("TURSO_KEY") or st.secrets.get("TURSO_AUTH_TOKEN")
-            except Exception:
-                pass
+    if (not url or not key) and (
+        "STREAMLIT_SERVER_PORT" in os.environ or "streamlit" in sys.modules
+    ):
+        try:
+            import streamlit as st
+            if hasattr(st, "secrets"):
+                if not url:
+                    url = st.secrets.get("TURSO_URL") or st.secrets.get("TURSO_DATABASE_URL")
+                if not key:
+                    key = st.secrets.get("TURSO_KEY") or st.secrets.get("TURSO_AUTH_TOKEN")
+        except Exception as exc:
+            logger.debug("Streamlit secrets lookup for Turso skipped: %s", exc)
 
     url_str = str(url).strip() if url else None
     key_str = str(key).strip() if key else None
@@ -268,7 +268,7 @@ def prepare_article_upsert_params(
     params_list: list[tuple[Any, ...]] = []
     now_ts = time.time()
     cutoff_ts = now_ts - max_age_seconds
-    now_iso = datetime.now(timezone.utc).isoformat()
+    now_iso = datetime.now(UTC).isoformat()
 
     for item in articles:
         art = Article.from_dict(item) if not isinstance(item, Article) else item
@@ -302,7 +302,7 @@ def prepare_offline_article_params(
 ) -> list[tuple[Any, ...]]:
     """Bereitet die Parameterliste für OfflineArticle-Upserts vor."""
     params_list: list[tuple[Any, ...]] = []
-    now_iso = datetime.now(timezone.utc).isoformat()
+    now_iso = datetime.now(UTC).isoformat()
 
     for item in articles:
         art = OfflineArticle.from_dict(item) if not isinstance(item, OfflineArticle) else item
@@ -364,7 +364,7 @@ def build_articles_query(
         {where_stmt}
         ORDER BY timestamp DESC
         LIMIT ?
-    """
+    """  # noqa: S608 - clauses are static parameterized predicates
     params.append(max(1, limit))
     return sql, params
 
@@ -398,7 +398,7 @@ def build_offline_articles_query(
         {where_stmt}
         ORDER BY timestamp DESC
         LIMIT ?
-    """
+    """  # noqa: S608 - clauses are static parameterized predicates
     params.append(max(1, limit))
     return sql, params
 

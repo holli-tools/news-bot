@@ -3,10 +3,11 @@ Automatisierte Unittests für die Extraktion und das Caching von Berliner Polize
 """
 
 import unittest
-from unittest.mock import patch, MagicMock
+from unittest.mock import MagicMock, patch
+
 from src.aggregator import (
-    extract_police_teaser,
     _POLICE_TEASER_CACHE,
+    extract_police_teaser,
     get_new_articles_count,
     save_pool_state,
 )
@@ -57,10 +58,10 @@ class TestPoliceTeasersAndPool(unittest.TestCase):
         }
         with tempfile.TemporaryDirectory() as tmp_dir:
             test_path = str(Path(tmp_dir) / "pool_state_tmp.json")
-            
+
             # Initialer Save
             save_pool_state(test_news, state_path=test_path)
-            
+
             # Bei unverändertem Pool gibt es 0 neue Artikel
             new_count = get_new_articles_count(test_news, state_path=test_path)
             self.assertEqual(new_count, 0)

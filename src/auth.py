@@ -1,11 +1,14 @@
+import hashlib
+import hmac
+import logging
 import os
 import sys
-import time
-import hmac
-import hashlib
 import threading
+import time
 import urllib.parse
 from typing import Any
+
+logger = logging.getLogger(__name__)
 
 AUTH_SALT_READONLY = b"news_bot_readonly_salt_v1"
 AUTH_SALT_ADMIN = b"news_bot_admin_salt_v1"
@@ -43,8 +46,8 @@ def get_configured_app_password(*_args: Any, **_kwargs: Any) -> str:
                 pw = str(st.secrets["APP_PASSWORD"]).strip()
                 if pw:
                     return pw
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.debug("Streamlit secrets lookup unavailable: %s", exc)
 
     return ""
 
@@ -77,7 +80,7 @@ def generate_admin_auth_token(password: str) -> str:
     ts = str(int(time.time()))
     sig = hmac.new(
         password.encode("utf-8"),
-        f"admin:{ts}:{AUTH_SALT_ADMIN.decode()}".encode("utf-8"),
+        f"admin:{ts}:{AUTH_SALT_ADMIN.decode()}".encode(),
         hashlib.sha256
     ).hexdigest()
     return f"adm:{ts}:{sig}"
@@ -104,7 +107,7 @@ def verify_admin_token(token: str, password: str, max_age_seconds: int = ADMIN_E
         return False
     expected_sig = hmac.new(
         password.encode("utf-8"),
-        f"admin:{ts_str}:{AUTH_SALT_ADMIN.decode()}".encode("utf-8"),
+        f"admin:{ts_str}:{AUTH_SALT_ADMIN.decode()}".encode(),
         hashlib.sha256
     ).hexdigest()
     return hmac.compare_digest(sig, expected_sig)
@@ -148,13 +151,13 @@ def get_auth_role(credential: str, password: str) -> str | None:
             for salt in [AUTH_SALT_READONLY, AUTH_SALT_LEGACY]:
                 expected_sig = hmac.new(
                     password.encode("utf-8"),
-                    f"{timestamp_str}:{salt.decode()}".encode("utf-8"),
+                    f"{timestamp_str}:{salt.decode()}".encode(),
                     hashlib.sha256
                 ).hexdigest()
                 if hmac.compare_digest(sig, expected_sig):
                     return ROLE_READONLY
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.debug("Read-only session signature check failed: %s", exc)
 
     return None
 

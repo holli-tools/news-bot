@@ -6,31 +6,29 @@ direct non-blocking feedback and archiving, and responsive mobile-first layouts.
 
 from __future__ import annotations
 
-import re
-import hashlib
 import functools
-import time
+import hashlib
 from typing import Any
 
 import streamlit as st
 
+from src.aggregator import (
+    clean_html_text,
+    format_summary_html,
+    get_article_timestamp,
+    get_canonical_url,
+)
+from src.ui.background import (
+    persist_feedback_async,
+    persist_read_and_archive_async,
+)
+from src.ui.styles import embed_client_script
+
+
 @functools.lru_cache(maxsize=4096)
 def _fast_url_hash(url: str) -> str:
     """Berechnet einen stabilen 12-stelligen Hash für Widget-Keys mit Caching."""
-    return hashlib.md5(url.encode("utf-8")).hexdigest()[:12]
-
-from src.models import Article
-from src.aggregator import (
-    get_article_timestamp,
-    get_canonical_url,
-    clean_html_text,
-    format_summary_html,
-)
-from src.ui.styles import embed_client_script
-from src.ui.background import (
-    persist_read_and_archive_async,
-    persist_feedback_async,
-)
+    return hashlib.md5(url.encode("utf-8"), usedforsecurity=False).hexdigest()[:12]
 
 
 def on_article_feedback_change(article_url: str, fb_widget_key: str, article_title: str = "") -> None:
@@ -146,7 +144,7 @@ def render_articles_tab(
         for c in working_config.get("categories", [])
         if c.get("name", "").strip()
     ]
-    known_cats_set = set(configured_cats) if configured_cats else {k.strip() for k in news_data.keys() if k.strip()}
+    known_cats_set = set(configured_cats) if configured_cats else {k.strip() for k in news_data if k.strip()}
     sorted_all_categories = sorted(list(known_cats_set), key=lambda x: x.strip().lower())
     category_options = ["Alle Kategorien"] + sorted_all_categories
 
@@ -171,7 +169,7 @@ def render_articles_tab(
                 fn = f.get("name") or f.get("url")
                 if fn:
                     cat_feed_names.add(fn.strip())
-        for c_name, items in news_data.items():
+        for _c_name, items in news_data.items():
             for it in items:
                 src = it.get("source", "").strip()
                 if src:
@@ -326,12 +324,12 @@ def render_articles_tab(
         categories_rendered += 1
         displayed_count += len(cat_matching)
 
-        cat_is_open = True if (
+        cat_is_open = bool(
             is_filtering
             or (qp_category and category.strip().lower() == qp_category.lower())
             or bool(st.session_state.get("chk_expand_all", False))
             or category in st.session_state.get("persisted_open_categories", set())
-        ) else False
+        )
 
         feed_count_in_cat = len({it.get("source", "Unbekannt") for it in cat_matching})
         feed_label = f"{feed_count_in_cat} Feeds" if feed_count_in_cat != 1 else "1 Feed"
@@ -365,17 +363,14 @@ def render_articles_tab(
                 DEFAULT_FEED_PAGE_SIZE = 20
                 current_feed_limit = st.session_state.get(feed_limit_key, DEFAULT_FEED_PAGE_SIZE)
 
-                if search_query:
-                    visible_items = f_items
-                else:
-                    visible_items = f_items[:current_feed_limit]
+                visible_items = f_items if search_query else f_items[:current_feed_limit]
 
-                feed_is_open = True if (
+                feed_is_open = bool(
                     is_filtering
                     or (qp_feed and feed_name.strip().lower() == qp_feed.lower())
                     or bool(st.session_state.get("chk_expand_feeds", False))
                     or feed_name in st.session_state.get("persisted_open_feeds", set())
-                ) else False
+                )
 
                 with st.expander(f"📡 **{feed_name}** ({len(f_items)} Artikel)", expanded=feed_is_open):
                     st.html(f'<div id="anchor-feed-{feed_slug}" class="nb-feed-anchor"></div>')
@@ -390,64 +385,63 @@ def render_articles_tab(
                             if idx >= len(visible_items):
                                 break
                             item = visible_items[idx]
-                            with row_cols[col_offset]:
-                                with st.container(border=True):
-                                    item_url = (item.get("link") or "").strip()
-                                    clean_title = clean_html_text(item.get("title", "Kein Titel"))
-                                    clean_summary = format_summary_html(item.get("summary", ""))
-                                    pdate = format_article_date(item)
-                                    date_str = (
-                                        f"<div class='nb-article-date'>{pdate}</div>"
-                                        if pdate
-                                        else ""
-                                    )
-                                    summary_str = (
-                                        f"<div class='nb-article-summary'>{clean_summary}</div>"
-                                        if clean_summary
-                                        else "<div class='nb-article-spacer'></div>"
-                                    )
-                                    st.markdown(
-                                        f"**[{clean_title}]({item['link']})**\n\n{date_str}{summary_str}",
-                                        unsafe_allow_html=True,
-                                    )
+                            with row_cols[col_offset], st.container(border=True):
+                                item_url = (item.get("link") or "").strip()
+                                clean_title = clean_html_text(item.get("title", "Kein Titel"))
+                                clean_summary = format_summary_html(item.get("summary", ""))
+                                pdate = format_article_date(item)
+                                date_str = (
+                                    f"<div class='nb-article-date'>{pdate}</div>"
+                                    if pdate
+                                    else ""
+                                )
+                                summary_str = (
+                                    f"<div class='nb-article-summary'>{clean_summary}</div>"
+                                    if clean_summary
+                                    else "<div class='nb-article-spacer'></div>"
+                                )
+                                st.markdown(
+                                    f"**[{clean_title}]({item['link']})**\n\n{date_str}{summary_str}",
+                                    unsafe_allow_html=True,
+                                )
 
-                                    cur_fb = st.session_state.get("feedback_map", {}).get(item_url, item.get("feedback", 0))
-                                    default_fb = 1 if cur_fb == 1 else (0 if cur_fb == -1 else None)
-                                    item_url_hash = _fast_url_hash(item_url) if item_url else f"item_{feed_slug}_{idx}"
-                                    fb_key = f"fb_{item_url_hash}"
-                                    read_key = f"read_{item_url_hash}"
-                                    if fb_key in rendered_element_keys:
-                                        dup_cnt = 1
-                                        while f"{fb_key}_{dup_cnt}" in rendered_element_keys:
-                                            dup_cnt += 1
-                                        fb_key = f"{fb_key}_{dup_cnt}"
-                                    rendered_element_keys.add(fb_key)
-                                    if read_key in rendered_element_keys:
-                                        dup_cnt = 1
-                                        while f"{read_key}_{dup_cnt}" in rendered_element_keys:
-                                            dup_cnt += 1
-                                        read_key = f"{read_key}_{dup_cnt}"
-                                    rendered_element_keys.add(read_key)
+                                cur_fb = st.session_state.get("feedback_map", {}).get(item_url, item.get("feedback", 0))
+                                default_fb = 1 if cur_fb == 1 else (0 if cur_fb == -1 else None)
+                                item_url_hash = _fast_url_hash(item_url) if item_url else f"item_{feed_slug}_{idx}"
+                                fb_key = f"fb_{item_url_hash}"
+                                read_key = f"read_{item_url_hash}"
+                                if fb_key in rendered_element_keys:
+                                    dup_cnt = 1
+                                    while f"{fb_key}_{dup_cnt}" in rendered_element_keys:
+                                        dup_cnt += 1
+                                    fb_key = f"{fb_key}_{dup_cnt}"
+                                rendered_element_keys.add(fb_key)
+                                if read_key in rendered_element_keys:
+                                    dup_cnt = 1
+                                    while f"{read_key}_{dup_cnt}" in rendered_element_keys:
+                                        dup_cnt += 1
+                                    read_key = f"{read_key}_{dup_cnt}"
+                                rendered_element_keys.add(read_key)
 
-                                    col_fb, col_read = st.columns([1, 1], vertical_alignment="center", wrap=False)
-                                    with col_fb:
-                                        st.feedback(
-                                            "thumbs",
-                                            key=fb_key,
-                                            default=default_fb,
-                                            on_change=on_article_feedback_change,
-                                            args=(item_url, fb_key, clean_title),
-                                        )
-                                    with col_read:
-                                        st.button(
-                                            "",
-                                            icon=":material/check:",
-                                            key=read_key,
-                                            type="tertiary",
-                                            help="Artikel als gelesen markieren & archivieren",
-                                            on_click=on_article_read_and_archive,
-                                            args=(item, category, feed_name),
-                                        )
+                                col_fb, col_read = st.columns([1, 1], vertical_alignment="center", wrap=False)
+                                with col_fb:
+                                    st.feedback(
+                                        "thumbs",
+                                        key=fb_key,
+                                        default=default_fb,
+                                        on_change=on_article_feedback_change,
+                                        args=(item_url, fb_key, clean_title),
+                                    )
+                                with col_read:
+                                    st.button(
+                                        "",
+                                        icon=":material/check:",
+                                        key=read_key,
+                                        type="tertiary",
+                                        help="Artikel als gelesen markieren & archivieren",
+                                        on_click=on_article_read_and_archive,
+                                        args=(item, category, feed_name),
+                                    )
 
                     if len(f_items) > len(visible_items):
                         remaining_count = len(f_items) - len(visible_items)

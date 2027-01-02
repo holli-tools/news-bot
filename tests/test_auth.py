@@ -9,8 +9,6 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from streamlit.testing.v1 import AppTest
-
 from src.auth import (
     ADMIN_EXPIRY_SECONDS,
     COOKIE_EXPIRY_DAYS,
@@ -23,6 +21,7 @@ from src.auth import (
     get_auth_role,
     verify_admin_token,
 )
+from streamlit.testing.v1 import AppTest
 
 APP_PATH = str(Path(__file__).resolve().parent.parent / "streamlit_app.py")
 

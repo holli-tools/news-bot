@@ -3,14 +3,14 @@ Automatisierte Unittests für die Verwaltung von Quellen, Kategorien und Keyword
 """
 
 import unittest
+
 from src.aggregator import (
-    normalize_keywords,
     add_category,
-    rename_category,
-    delete_category,
     add_feed,
+    delete_category,
+    normalize_keywords,
+    rename_category,
     update_feed,
-    delete_feed,
     update_settings,
 )
 
@@ -202,16 +202,12 @@ class TestSourcesManagement(unittest.TestCase):
 
     def test_split_config_files_structure(self):
         """Prüft, dass sources.yaml, settings.yaml und prompts.yaml sauber aufgeteilt existieren."""
-        from pathlib import Path
         import yaml
         from src.aggregator import (
-            load_sources,
-            load_sources_raw,
-            load_settings,
-            load_prompts,
-            get_sources_path,
-            get_settings_path,
             get_prompts_path,
+            get_settings_path,
+            get_sources_path,
+            load_sources,
         )
 
         sources_path = get_sources_path()
@@ -250,16 +246,17 @@ class TestSourcesManagement(unittest.TestCase):
 
     def test_isolated_config_loaders_and_savers(self):
         """Testet isolierte Lade- und Speichermethoden für getrennte Konfigurationen."""
-        import tempfile
         import shutil
+        import tempfile
         from pathlib import Path
+
         from src.aggregator import (
-            load_sources,
-            save_sources,
-            load_settings,
-            save_settings,
             load_prompts,
+            load_settings,
+            load_sources,
             save_prompts,
+            save_settings,
+            save_sources,
         )
 
         temp_dir = Path(tempfile.mkdtemp())

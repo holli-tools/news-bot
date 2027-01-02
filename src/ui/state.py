@@ -4,23 +4,21 @@ Session state, constants, and data loading module for News Bot UI.
 
 from __future__ import annotations
 
-import time
 import logging
-from datetime import datetime, timezone
-from zoneinfo import ZoneInfo
+import time
+from datetime import UTC, datetime
 from typing import Any
+from zoneinfo import ZoneInfo
 
 import streamlit as st
 
-from src.models import Article
 from src.aggregator import (
-    load_sources,
-    collect_all_news,
-    get_article_timestamp,
-    filter_news_data_by_age,
     DEFAULT_MAX_ARTICLE_AGE_HOURS,
+    collect_all_news,
+    filter_news_data_by_age,
+    load_sources,
 )
-from src.storage import get_storage, SqliteStorage
+from src.storage import get_storage
 
 logger = logging.getLogger(__name__)
 
@@ -45,7 +43,7 @@ VALID_TAB_IDS = set(TAB_LABELS.keys())
 
 def get_local_now() -> datetime:
     """Returns the current datetime in Berlin timezone."""
-    return datetime.now(timezone.utc).astimezone(BERLIN_TZ)
+    return datetime.now(UTC).astimezone(BERLIN_TZ)
 
 
 def format_local_dt(dt_or_ts: Any, fmt: str = "%d.%m.%Y, %H:%M Uhr") -> str:
@@ -56,13 +54,13 @@ def format_local_dt(dt_or_ts: Any, fmt: str = "%d.%m.%Y, %H:%M Uhr") -> str:
         if dt_or_ts <= 0:
             return ""
         try:
-            dt = datetime.fromtimestamp(dt_or_ts, tz=timezone.utc).astimezone(BERLIN_TZ)
+            dt = datetime.fromtimestamp(dt_or_ts, tz=UTC).astimezone(BERLIN_TZ)
             return dt.strftime(fmt)
         except Exception:
             return ""
     if isinstance(dt_or_ts, datetime):
         if dt_or_ts.tzinfo is None:
-            dt_or_ts = dt_or_ts.replace(tzinfo=timezone.utc)
+            dt_or_ts = dt_or_ts.replace(tzinfo=UTC)
         return dt_or_ts.astimezone(BERLIN_TZ).strftime(fmt)
     return str(dt_or_ts)
 

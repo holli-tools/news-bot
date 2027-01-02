@@ -10,6 +10,7 @@ und den jsDelivr-CDN-Purge verwendet.
 
 from __future__ import annotations
 
+import contextlib
 import copy
 import hashlib
 import json
@@ -127,10 +128,8 @@ def _atomic_write_text(path: Path, content: str) -> None:
         os.replace(tmp_path, path)
     except Exception:
         if tmp_path is not None and tmp_path.exists():
-            try:
+            with contextlib.suppress(OSError):
                 tmp_path.unlink()
-            except OSError:
-                pass
         raise
 
 
@@ -267,7 +266,7 @@ def _load_db_configs(
         if (
             not force
             and _CONFIG_CACHE
-            and _CONFIG_CACHE_STORAGE_ID == storage_id
+            and storage_id == _CONFIG_CACHE_STORAGE_ID
             and (now - _CONFIG_CACHE_TS) < CONFIG_CACHE_TTL_SECONDS
         ):
             return copy.deepcopy(_CONFIG_CACHE), {fname: "cached" for fname, _ in CANONICAL_CONFIG_FILES}
@@ -277,7 +276,7 @@ def _load_db_configs(
             raw_records = storage.get_metadata_many(meta_keys)
         except (StorageError, StorageConnectionError, OSError, RuntimeError) as exc:
             logger.warning("Konfiguration konnte nicht aus Datenbank gelesen werden: %s", exc)
-            if _CONFIG_CACHE and _CONFIG_CACHE_STORAGE_ID == storage_id:
+            if _CONFIG_CACHE and storage_id == _CONFIG_CACHE_STORAGE_ID:
                 return copy.deepcopy(_CONFIG_CACHE), {fname: "cached_fallback" for fname, _ in CANONICAL_CONFIG_FILES}
             fallback = {fname: _read_seed_config_from_disk(rel, fname)[0] for fname, rel in CANONICAL_CONFIG_FILES}
             return fallback, {fname: "seed_fallback" for fname, _ in CANONICAL_CONFIG_FILES}
@@ -489,7 +488,7 @@ def _persist_configs_to_storage(
                     }
 
             # Cache atomar auf den verifizierten Stand aktualisieren
-            if _CONFIG_CACHE_STORAGE_ID == id(storage) and _CONFIG_CACHE:
+            if id(storage) == _CONFIG_CACHE_STORAGE_ID and _CONFIG_CACHE:
                 _CONFIG_CACHE.update(copy.deepcopy(parsed_new))
                 _CONFIG_CACHE_TS = time.monotonic()
             else:
@@ -975,7 +974,7 @@ def load_prompts(config_path: str = "config/prompts.yaml") -> dict[str, Any]:
         return db_cfgs.get("prompts.yaml", {})
     if not path.exists():
         return {}
-    with open(path, "r", encoding="utf-8") as f:
+    with open(path, encoding="utf-8") as f:
         data = yaml.safe_load(f) or {}
     return data if isinstance(data, dict) else {}
 
@@ -1009,7 +1008,7 @@ def load_settings(config_path: str = "config/settings.yaml") -> dict[str, Any]:
         return db_cfgs.get("settings.yaml", {})
     if not path.exists():
         return {}
-    with open(path, "r", encoding="utf-8") as f:
+    with open(path, encoding="utf-8") as f:
         data = yaml.safe_load(f) or {}
     return _normalize_settings_dict(data)
 
@@ -1064,7 +1063,7 @@ def load_sources_raw(config_path: str = "config/sources.yaml") -> dict[str, Any]
         return db_cfgs.get("sources.yaml", {"categories": []})
     if not path.exists():
         raise FileNotFoundError(f"Konfigurationsdatei {path} nicht gefunden.")
-    with open(path, "r", encoding="utf-8") as f:
+    with open(path, encoding="utf-8") as f:
         data = yaml.safe_load(f) or {}
     return _normalize_sources_dict(data)
 

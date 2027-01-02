@@ -8,6 +8,7 @@ Tests für Performance-Optimierungen:
 
 import unittest
 from pathlib import Path
+
 from src.aggregator import clean_html_text, format_summary_html
 
 

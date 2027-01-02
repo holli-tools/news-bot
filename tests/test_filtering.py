@@ -2,13 +2,15 @@
 Automatisierte Unittests für Werbefilterung, Keyword-Matching und Berliner Polizei Scraper.
 """
 
-import unittest
 import re
+import unittest
+from datetime import UTC
+
 from src.aggregator import (
-    is_ad_item,
     DEFAULT_AD_PATTERNS,
     clean_html_text,
     format_summary_html,
+    is_ad_item,
 )
 
 
@@ -101,16 +103,17 @@ class TestFilteringAndScraping(unittest.TestCase):
         self.assertNotIn("**", html_ready)
 
     def test_get_article_timestamp(self):
+        import datetime
+
         from src.aggregator import get_article_timestamp
         from src.models import Article
-        import datetime
 
         # Float / Int
         self.assertEqual(get_article_timestamp({"timestamp": 1700000000.0}), 1700000000.0)
         self.assertEqual(get_article_timestamp(1700000000.0), 1700000000.0)
 
         # Datetime
-        dt = datetime.datetime(2026, 9, 29, 12, 0, 0, tzinfo=datetime.timezone.utc)
+        dt = datetime.datetime(2026, 9, 29, 12, 0, 0, tzinfo=datetime.UTC)
         self.assertEqual(get_article_timestamp(dt), dt.timestamp())
 
         # RFC-822 String
@@ -131,7 +134,7 @@ class TestFilteringAndScraping(unittest.TestCase):
         self.assertEqual(get_article_timestamp(None), 0.0)
 
     def test_is_article_too_old(self):
-        from src.aggregator import is_article_too_old, DEFAULT_MAX_ARTICLE_AGE_HOURS
+        from src.aggregator import is_article_too_old
 
         now_ts = 1790000000.0  # Fester Bezugspunkt
         one_hour_sec = 3600
@@ -227,10 +230,11 @@ class TestFilteringAndScraping(unittest.TestCase):
         self.assertGreater(settings["archive_retention_days"], 0)
 
     def test_collect_all_news_skips_archived_articles(self):
-        from unittest.mock import patch, MagicMock
+        from unittest.mock import patch
+
         from src.aggregator import collect_all_news
-        from src.storage import SqliteStorage
         from src.models import Article
+        from src.storage import SqliteStorage
 
         mock_storage = SqliteStorage(":memory:")
         mock_storage.init_db()
@@ -238,32 +242,41 @@ class TestFilteringAndScraping(unittest.TestCase):
 
         import time
         now_ts = time.time()
-        with patch("src.storage.get_storage", return_value=mock_storage):
-            with patch("src.aggregator.load_sources", return_value={
-                "categories": [
-                    {
-                        "name": "TestCat",
-                        "feeds": [{"name": "TestFeed", "url": "https://example.com/feed.xml"}]
-                    }
-                ],
-                "settings": {"archive_retention_days": 7}
-            }):
-                with patch("src.aggregator.fetch_feed_items", return_value=[
+        with (
+            patch("src.storage.get_storage", return_value=mock_storage),
+            patch(
+                "src.aggregator.load_sources",
+                return_value={
+                    "categories": [
+                        {
+                            "name": "TestCat",
+                            "feeds": [{"name": "TestFeed", "url": "https://example.com/feed.xml"}],
+                        }
+                    ],
+                    "settings": {"archive_retention_days": 7},
+                },
+            ),
+            patch(
+                "src.aggregator.fetch_feed_items",
+                return_value=[
                     {"title": "Schon gelesen", "link": "https://example.com/archived-item", "timestamp": now_ts},
                     {"title": "Noch neu", "link": "https://example.com/brand-new", "timestamp": now_ts},
-                ]):
-                    collected = collect_all_news(export_rss=False)
-                    self.assertIn("TestCat", collected)
-                    cat_links = [it["link"] for it in collected["TestCat"]]
-                    self.assertNotIn("https://example.com/archived-item", cat_links)
-                    self.assertIn("https://example.com/brand-new", cat_links)
+                ],
+            ),
+        ):
+            collected = collect_all_news(export_rss=False)
+            self.assertIn("TestCat", collected)
+            cat_links = [it["link"] for it in collected["TestCat"]]
+            self.assertNotIn("https://example.com/archived-item", cat_links)
+            self.assertIn("https://example.com/brand-new", cat_links)
 
     def test_all_ai_teaser_cleanup_and_ingestion(self):
-        from datetime import datetime, timezone
+        from datetime import datetime
         from unittest.mock import patch
+
         from src.aggregator import fetch_feed_items
 
-        now_str = datetime.now(timezone.utc).strftime("%a, %d %b %Y %H:%M:%S +0000")
+        now_str = datetime.now(UTC).strftime("%a, %d %b %Y %H:%M:%S +0000")
         mock_xml = f"""<?xml version="1.0" encoding="UTF-8"?>
         <rss version="2.0">
           <channel>
@@ -276,7 +289,7 @@ class TestFilteringAndScraping(unittest.TestCase):
             </item>
           </channel>
         </rss>
-        """.encode("utf-8")
+        """.encode()
 
         with patch("src.aggregator.fetch_feed_raw", return_value={"success": True, "content": mock_xml}):
             items = fetch_feed_items("https://www.all-ai.de/rss", max_age_hours=24.0)

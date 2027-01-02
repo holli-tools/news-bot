@@ -4,15 +4,18 @@ Filter-, Bereinigungs- und Zeitprüfungs-Funktionen für den News Bot.
 
 from __future__ import annotations
 
-import re
-import html
-import functools
-import urllib.parse
 import calendar
 import email.utils
+import functools
+import html
+import logging
+import re
 import time
+import urllib.parse
 from datetime import datetime
 from typing import Any
+
+logger = logging.getLogger(__name__)
 
 # Keine fest im Quellcode kodierten Werbe-Patterns; Konfiguration erfolgt dynamisch via settings.yaml
 DEFAULT_AD_PATTERNS: list[str] = []
@@ -40,9 +43,15 @@ def clean_html_text(text: str) -> str:
     """Bereinigt HTML-Tags (z. B. <b>, <i>, <a>), unescaped Entities (&amp;, &quot;) und normalisiert Whitespace."""
     if not text:
         return ""
-    if "<" not in text and "&" not in text and "\xa0" not in text:
-        if "  " not in text and "\n" not in text and "\t" not in text:
-            return text.strip()
+    if (
+        "<" not in text
+        and "&" not in text
+        and "\xa0" not in text
+        and "  " not in text
+        and "\n" not in text
+        and "\t" not in text
+    ):
+        return text.strip()
 
     # Zweifaches Unescaping für doppelt kodierte HTML-Entities
     cleaned = html.unescape(text)
@@ -84,8 +93,8 @@ def unwrap_and_clean_url(url: str) -> str:
             target = qs.get("url") or qs.get("q")
             if target and target[0]:
                 url = target[0].strip()
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.debug("Redirect URL unwrap failed: %s", exc)
     return url
 
 
@@ -111,8 +120,8 @@ def sanitize_markdown_url(url: str) -> str:
                 parsed.query,
                 parsed.fragment,
             ))
-    except Exception:
-        pass
+    except Exception as exc:
+        logger.debug("URL tracking cleanup failed: %s", exc)
     return cleaned
 
 
@@ -136,8 +145,8 @@ def get_canonical_url(url: str) -> str:
                 new_query,
                 ""
             ))
-    except Exception:
-        pass
+    except Exception as exc:
+        logger.debug("Canonical URL normalization failed: %s", exc)
     return url.rstrip("/")
 
 
@@ -165,7 +174,7 @@ def is_ad_item(
 ) -> bool:
     """
     Prüft, ob ein Artikel Werbung, Anzeige, gesponsertes Angebot oder Deal ist.
-    
+
     Verwendet ausschließlich dynamisch konfigurierte Regex-Muster (ad_patterns)
     aus den Einstellungen. Keine fest im Quellcode kodierten Schlüsselwörter.
     """
@@ -222,7 +231,7 @@ def get_article_timestamp(item: Any) -> float:
     if isinstance(item, dict):
         ts = item.get("timestamp")
     elif hasattr(item, "timestamp"):
-        ts = getattr(item, "timestamp")
+        ts = item.timestamp
 
     if ts is not None and isinstance(ts, (int, float)) and ts > 0:
         return float(ts)
@@ -240,8 +249,8 @@ def get_article_timestamp(item: Any) -> float:
         except Exception:
             try:
                 return float(time.mktime(parsed_time))
-            except Exception:
-                pass
+            except Exception as exc:
+                logger.debug("mktime conversion failed: %s", exc)
 
     # 3. String-Datum (RFC-822 oder ISO-8601)
     pub_str = ""
@@ -256,13 +265,13 @@ def get_article_timestamp(item: Any) -> float:
             dt = email.utils.parsedate_to_datetime(s)
             if dt:
                 return dt.timestamp()
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.debug("RFC-822 date parsing failed: %s", exc)
         try:
             dt = datetime.fromisoformat(s.replace("Z", "+00:00"))
             return dt.timestamp()
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.debug("ISO-8601 date parsing failed: %s", exc)
 
     return 0.0
 

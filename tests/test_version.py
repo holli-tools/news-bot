@@ -2,10 +2,11 @@
 Unittests für das Versionsmodul und die Versionsermittlung.
 """
 
+import re
 import unittest
 from unittest.mock import patch
-import re
-from src.__version__ import get_app_version, __version__
+
+from src.__version__ import __version__, get_app_version
 
 
 class TestAppVersion(unittest.TestCase):
@@ -23,7 +24,7 @@ class TestAppVersion(unittest.TestCase):
         # Cache leeren für isolierten Test
         get_app_version.cache_clear()
         mock_run.side_effect = FileNotFoundError("git not found")
-        
+
         fallback_version = get_app_version()
         self.assertEqual(fallback_version, __version__)
         get_app_version.cache_clear()

@@ -22,10 +22,8 @@ from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 from PIL import Image
-
 from src.models import OfflineArticle
 from src.offline_archiver import (
-    CleanArticleExtractor,
     _extract_article_paragraphs_from_html,
     enrich_bot_protected_content,
     enrich_short_offline_article,

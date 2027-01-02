@@ -4,9 +4,9 @@ Unittests für rss_generator.py, insbesondere den 24h-Filter für das RSS Exposu
 
 import time
 import unittest
+
 from src.rss_generator import (
     filter_articles_last_24h,
-    EXPOSURE_MAX_AGE_SECONDS,
     generate_rss_xml,
 )
 
@@ -118,9 +118,10 @@ class TestRssGenerator(unittest.TestCase):
 
     def test_export_briefing_rss_multi_item_and_metadata_enrichment(self):
         import tempfile
-        from pathlib import Path
-        from src.rss_generator import export_briefing_rss
         import xml.etree.ElementTree as ET
+        from pathlib import Path
+
+        from src.rss_generator import export_briefing_rss
 
         md = """## Tech & AI
 - **[Neues KI-Modell](https://example.com/ai)**: Revolutionäre Architektur veröffentlicht.
@@ -195,9 +196,10 @@ class TestRssGenerator(unittest.TestCase):
 
     def test_export_briefing_rss_fallback_when_no_links(self):
         import tempfile
-        from pathlib import Path
-        from src.rss_generator import export_briefing_rss
         import xml.etree.ElementTree as ET
+        from pathlib import Path
+
+        from src.rss_generator import export_briefing_rss
 
         empty_md = "Aktuell liegen keine Meldungen vor."
         with tempfile.TemporaryDirectory() as tmp_dir:
@@ -216,7 +218,8 @@ class TestRssGenerator(unittest.TestCase):
             self.assertIn("KI-Briefing", items[0].find("title").text)
 
     def test_purge_jsdelivr_cache_success(self):
-        from unittest.mock import patch, MagicMock
+        from unittest.mock import MagicMock, patch
+
         from src.aggregator import purge_jsdelivr_cache
 
         with patch("requests.post") as mock_post, patch("requests.get") as mock_get:
@@ -238,6 +241,7 @@ class TestRssGenerator(unittest.TestCase):
 
     def test_purge_jsdelivr_cache_handles_failure(self):
         from unittest.mock import patch
+
         import requests
         from src.aggregator import purge_jsdelivr_cache
 
@@ -292,8 +296,9 @@ class TestRssGenerator(unittest.TestCase):
 
     def test_export_global_feed_with_feed_title_brackets(self):
         import tempfile
-        from pathlib import Path
         import xml.etree.ElementTree as ET
+        from pathlib import Path
+
         from src.rss_generator import _export_global_feed
 
         articles = [

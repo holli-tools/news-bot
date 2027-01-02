@@ -17,89 +17,86 @@ import json
 import logging
 import re
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 import feedparser
 import requests  # Erforderlich für Abwärtskompatibilität und Test-Mocking
 
-from src.models import Article
-from src.exceptions import NewsBotError, NewsAggregatorError, ConfigurationError, FeedFetchError
+from src.exceptions import ConfigurationError, FeedFetchError, NewsAggregatorError, NewsBotError
+from src.feed_fetcher import (
+    FEED_REQUEST_HEADERS_BOT,
+    FEED_REQUEST_HEADERS_BROWSER,
+    FEED_REQUEST_HEADERS_READER,
+    autodiscover_rss_feeds,
+    determine_stream_type,
+    fetch_feed_raw,
+    test_feed_connection,
+    validate_feed_url,
+)
 
 # Re-Exports aus Submodulen für 100% Abwärtskompatibilität
 from src.filters import (
     DEFAULT_AD_PATTERNS,
+    DEFAULT_ARCHIVE_RETENTION_DAYS,
     DEFAULT_MAX_ARTICLE_AGE_HOURS,
     DEFAULT_MAX_ARTICLE_AGE_SECONDS,
-    DEFAULT_ARCHIVE_RETENTION_DAYS,
     DEFAULT_MAX_ARTICLE_AGE_WEEKS,
-    SECONDS_PER_HOUR,
     SECONDS_PER_DAY,
+    SECONDS_PER_HOUR,
     SECONDS_PER_WEEK,
     clean_html_text,
-    format_summary_html,
-    unwrap_and_clean_url,
-    sanitize_markdown_url,
-    get_canonical_url,
-    normalize_keywords,
-    is_ad_item,
-    get_article_timestamp,
-    is_article_too_old,
     filter_articles_by_age,
     filter_news_data_by_age,
+    format_summary_html,
+    get_article_timestamp,
+    get_canonical_url,
+    is_ad_item,
+    is_article_too_old,
+    normalize_keywords,
+    sanitize_markdown_url,
+    unwrap_and_clean_url,
 )
-
-from src.feed_fetcher import (
-    FEED_REQUEST_HEADERS_READER,
-    FEED_REQUEST_HEADERS_BOT,
-    FEED_REQUEST_HEADERS_BROWSER,
-    validate_feed_url,
-    determine_stream_type,
-    autodiscover_rss_feeds,
-    fetch_feed_raw,
-    test_feed_connection,
-)
-
+from src.models import Article
 from src.police_scraper import (
-    _POLICE_TEASER_CACHE,
     _POLICE_CACHE_FILE,
+    _POLICE_TEASER_CACHE,
     _load_police_cache,
     _save_police_cache,
     extract_police_teaser,
 )
-
 from src.sources_manager import (
     PROMPT_KEYS,
     ConfigSnapshot,
+    add_category,
+    add_feed,
+    delete_category,
+    delete_feed,
     ensure_db_configs_seeded,
-    sync_configs_from_storage,
+    get_github_sync_config,
+    get_offline_enabled_feeds,
+    get_prompts_path,
+    get_settings_path,
+    get_sources_path,
+    get_streamlit_app_url,
     invalidate_config_cache,
     invalidate_config_sync_cache,
-    get_streamlit_app_url,
-    get_sources_path,
-    get_settings_path,
-    get_prompts_path,
-    get_github_sync_config,
-    sync_sources_to_github,
-    trigger_rss_update_workflow,
+    load_prompts,
+    load_settings,
+    load_sources,
+    load_sources_raw,
     purge_jsdelivr_cache,
     reconcile_prompt_templates,
-    load_sources_raw,
-    load_sources,
-    save_sources,
-    load_settings,
-    save_settings,
-    load_prompts,
-    save_prompts,
-    add_feed,
-    delete_feed,
-    update_feed,
     rename_category,
-    add_category,
-    delete_category,
+    save_prompts,
+    save_settings,
+    save_sources,
+    sync_configs_from_storage,
+    sync_sources_to_github,
+    trigger_rss_update_workflow,
+    update_feed,
     update_settings,
-    get_offline_enabled_feeds,
 )
 
 logger = logging.getLogger(__name__)
@@ -158,10 +155,12 @@ def fetch_feed_items(
                     uncached_urls.append(u)
 
             if uncached_urls:
-                with concurrent.futures.ThreadPoolExecutor(max_workers=6) as executor:
-                    with requests.Session() as session:
-                        results = executor.map(lambda u: (u, extract_police_teaser(u, session)), uncached_urls)
-                        for u, t in results:
+                with (
+                    concurrent.futures.ThreadPoolExecutor(max_workers=6) as executor,
+                    requests.Session() as session,
+                ):
+                    results = executor.map(lambda u: (u, extract_police_teaser(u, session)), uncached_urls)
+                    for u, t in results:
                             if t:
                                 police_teasers[u] = t
                                 police_teasers[get_canonical_url(u)] = t
@@ -189,8 +188,8 @@ def fetch_feed_items(
                     c_list = getattr(entry, "content", [])
                     if c_list and isinstance(c_list, list) and isinstance(c_list[0], dict):
                         summary = clean_html_text(c_list[0].get("value", ""))
-                except Exception:
-                    pass
+                except Exception as exc:
+                    logger.debug("Fallback content extraction skipped: %s", exc)
 
             # Bei Berliner Polizei den nachgeladenen Teaser einsetzen falls summary leer ist
             if (not summary or len(summary) < 5 or not summary.startswith("📍")):
@@ -223,13 +222,11 @@ def fetch_feed_items(
 
             # 2. Stufe: Feed-spezifische Keyword-Filterung
             search_corpus = f"{title} {summary}".lower()
-            if norm_exc:
-                if any(kw.lower() in search_corpus for kw in norm_exc):
-                    continue
+            if norm_exc and any(kw.lower() in search_corpus for kw in norm_exc):
+                continue
 
-            if norm_inc:
-                if not any(kw.lower() in search_corpus for kw in norm_inc):
-                    continue
+            if norm_inc and not any(kw.lower() in search_corpus for kw in norm_inc):
+                continue
 
             is_humor_item = (
                 any(term in str(feed_url).lower() for term in ["witz", "joke", "debeste", "humor", "fun"])
@@ -433,10 +430,10 @@ def load_pool_state(state_path: str = "output/pool_state.json") -> dict[str, Any
     p = get_pool_state_path(state_path)
     if p.exists():
         try:
-            with open(p, "r", encoding="utf-8") as f:
+            with open(p, encoding="utf-8") as f:
                 return json.load(f)
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.debug("Could not load pool state from %s: %s", p, exc)
     return {"known_urls": [], "last_count": 0, "last_updated": None}
 
 
@@ -474,7 +471,7 @@ def save_pool_state(articles_or_urls: Any, state_path: str = "output/pool_state.
     data = {
         "known_urls": deduped,
         "last_count": len(deduped),
-        "last_updated": datetime.now(timezone.utc).isoformat()
+        "last_updated": datetime.now(UTC).isoformat()
     }
     try:
         with open(p, "w", encoding="utf-8") as f:

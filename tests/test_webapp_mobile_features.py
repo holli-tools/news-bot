@@ -6,6 +6,7 @@ Unittests für die mobilen Optimierungen der Web-App:
 """
 
 import unittest
+
 from src.aggregator import format_summary_html
 
 
@@ -82,15 +83,15 @@ class TestWebappMobileFeatures(unittest.TestCase):
         from pathlib import Path
         code = Path("src/ui/tabs/articles_tab.py").read_text(encoding="utf-8")
         pos_def = code.find("is_filtering = bool(")
-        pos_use = code.find("cat_is_open = True if (")
+        pos_use = code.find("cat_is_open = bool(")
         self.assertNotEqual(pos_def, -1, "'is_filtering = bool(' muss in articles_tab.py definiert sein!")
-        self.assertNotEqual(pos_use, -1, "'cat_is_open = True if (' muss in articles_tab.py vorkommen!")
+        self.assertNotEqual(pos_use, -1, "'cat_is_open = bool(' muss in articles_tab.py vorkommen!")
         self.assertLess(pos_def, pos_use, "is_filtering muss VOR cat_is_open definiert sein!")
 
     def test_search_reset_callback_behavior(self):
         """Prüft, dass der Reset-Mechanismus den Suchbegriff zuverlässig auf leeren String zurücksetzt."""
         mock_session_state = {"input_search_query": "Hellersdorf"}
-        
+
         def on_clear_search():
             mock_session_state["input_search_query"] = ""
 

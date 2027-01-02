@@ -7,19 +7,13 @@ and collapsible management & settings-backups blocks at the bottom of the page.
 
 from __future__ import annotations
 
-import base64
-import hashlib
 import functools
+import hashlib
 import html
 import logging
 import re
 import time
 from typing import Any
-
-@functools.lru_cache(maxsize=4096)
-def _fast_hash(val: str, length: int = 8) -> str:
-    """Berechnet einen gecachten MD5-Hex-Präfix für stabile UI-Keys."""
-    return hashlib.md5(val.encode("utf-8")).hexdigest()[:length]
 
 import streamlit as st
 import yaml
@@ -30,21 +24,27 @@ from src.aggregator import (
 )
 from src.models import OfflineArticle
 from src.offline_archiver import (
-    ensure_feed_archive_static_file,
     enrich_short_offline_article,
+    ensure_feed_archive_static_file,
     generate_offline_article_html,
-    generate_offline_article_text,
     generate_offline_feed_html,
     get_offline_cache_version,
     get_offline_task_status,
     sync_offline_archive_now,
 )
+from src.offline_archiver import generate_offline_article_text as generate_offline_article_text
 from src.sources_manager import PROMPT_KEYS, save_settings
 from src.storage import OFFLINE_RETENTION_DAYS, get_storage
 from src.ui.state import format_local_dt
 from src.ui.styles import render_dismissible_notice, set_dismissible_notice
 
 logger = logging.getLogger(__name__)
+
+
+@functools.lru_cache(maxsize=4096)
+def _fast_hash(val: str, length: int = 8) -> str:
+    """Berechnet einen gecachten MD5-Hex-Präfix für stabile UI-Keys."""
+    return hashlib.md5(val.encode("utf-8"), usedforsecurity=False).hexdigest()[:length]
 
 DEFAULT_ARCHIVE_PAGE_SIZE: int = 20
 
@@ -174,6 +174,7 @@ def on_toggle_feed_offline(
 ) -> None:
     """Toggles offline_download, saves directly & atomically to DB, and rolls back on any error."""
     import copy
+
     from src.aggregator import invalidate_config_cache, load_sources, save_sources
 
     st.session_state["archive_mgmt_expanded"] = True
@@ -196,8 +197,8 @@ def on_toggle_feed_offline(
             old_cfg = load_sources()
             if isinstance(old_cfg, dict) and "categories" in old_cfg:
                 st.session_state["working_sources_config"] = old_cfg
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.debug("Could not restore previous sources config: %s", exc)
         err_msg = str(save_res.get("error") or save_res.get("db_error") or "Unbekannter Speicherfehler")
         set_dismissible_notice(
             "archive_notice",
@@ -363,20 +364,22 @@ def _render_settings_backups_block(working_config: dict[str, Any]) -> None:
                                     level="error",
                                 )
                             st.rerun()
-                    with col_b_act2:
-                        with st.popover("", icon=":material/delete:", key=f"pop_del_sb_{b_id}", help="Dieses Backup löschen..."):
-                            st.markdown(f"Backup **#{b_id}** (`{lbl}`) wirklich unwiderruflich löschen?")
-                            if st.button(
-                                "🗑️ Unwiderruflich löschen",
-                                key=f"btn_confirm_del_sb_{b_id}",
-                                type="primary",
-                                use_container_width=True,
-                            ):
-                                storage.delete_settings_backup(b_id)
-                                st.session_state["_reload_settings_backups"] = True
-                                st.session_state["settings_backups_expanded"] = True
-                                set_dismissible_notice("archive_notice", f"Settings-Backup #{b_id} erfolgreich gelöscht!", icon="🗑️")
-                                st.rerun()
+                    with (
+                        col_b_act2,
+                        st.popover("", icon=":material/delete:", key=f"pop_del_sb_{b_id}", help="Dieses Backup löschen..."),
+                    ):
+                        st.markdown(f"Backup **#{b_id}** (`{lbl}`) wirklich unwiderruflich löschen?")
+                        if st.button(
+                            "🗑️ Unwiderruflich löschen",
+                            key=f"btn_confirm_del_sb_{b_id}",
+                            type="primary",
+                            use_container_width=True,
+                        ):
+                            storage.delete_settings_backup(b_id)
+                            st.session_state["_reload_settings_backups"] = True
+                            st.session_state["settings_backups_expanded"] = True
+                            set_dismissible_notice("archive_notice", f"Settings-Backup #{b_id} erfolgreich gelöscht!", icon="🗑️")
+                            st.rerun()
 
                 with st.expander("👁️ YAML-Inhalt anzeigen & herunterladen", expanded=False):
                     st.code(b["settings_yaml"], language="yaml")
@@ -582,67 +585,66 @@ def render_archive_tab(
                             img_cnt = len(art.images)
                             char_cnt = len(art.content_text or "")
 
-                            with row_cols[col_offset]:
-                                with st.container(border=True):
-                                    clean_title = html.escape(art.title)
-                                    safe_link = html.escape(art.url)
-                                    meta_parts = [f"🕒 {html.escape(pub_str)}"] if pub_str else []
-                                    if img_cnt > 0:
-                                        meta_parts.append(f"🖼️ {img_cnt} Bild(er)")
-                                    meta_parts.append(f"📝 {char_cnt} Zeichen")
-                                    meta_line = " · ".join(meta_parts)
+                            with row_cols[col_offset], st.container(border=True):
+                                clean_title = html.escape(art.title)
+                                safe_link = html.escape(art.url)
+                                meta_parts = [f"🕒 {html.escape(pub_str)}"] if pub_str else []
+                                if img_cnt > 0:
+                                    meta_parts.append(f"🖼️ {img_cnt} Bild(er)")
+                                meta_parts.append(f"📝 {char_cnt} Zeichen")
+                                meta_line = " · ".join(meta_parts)
 
-                                    st.markdown(
-                                        f"**[{clean_title}]({safe_link})**\n\n"
-                                        f"<div class='nb-archive-meta'>{meta_line}</div>",
-                                        unsafe_allow_html=True,
+                                st.markdown(
+                                    f"**[{clean_title}]({safe_link})**\n\n"
+                                    f"<div class='nb-archive-meta'>{meta_line}</div>",
+                                    unsafe_allow_html=True,
+                                )
+
+                                with st.expander("📖 Gespeichertes anzeigen", expanded=False):
+                                    if art.images:
+                                        img_cols = st.columns(min(len(art.images), 2))
+                                        for i_idx, img_entry in enumerate(art.images):
+                                            if isinstance(img_entry, dict):
+                                                b64 = img_entry.get("data_b64", "")
+                                                mime = img_entry.get("mime_type", "image/jpeg")
+                                                data_uri = f"data:{mime};base64,{b64}" if b64 else ""
+                                            else:
+                                                data_uri = str(img_entry)
+                                            if data_uri:
+                                                with img_cols[i_idx % len(img_cols)]:
+                                                    st.markdown(
+                                                        f'<img src="{data_uri}" class="nb-archive-img" alt="Archivbild {i_idx + 1}" />',
+                                                        unsafe_allow_html=True,
+                                                    )
+                                    if art.content_text:
+                                        for paragraph in art.content_text.split("\n\n"):
+                                            p_clean = paragraph.strip()
+                                            if p_clean:
+                                                st.markdown(p_clean)
+                                    else:
+                                        st.caption("Kein Textinhalt gespeichert.")
+
+                                col_act_dl, col_act_del = st.columns([4.2, 0.8], vertical_alignment="center", wrap=False)
+                                with col_act_dl:
+                                    st.download_button(
+                                        label="⬇️ Download",
+                                        data=lambda a=art: generate_offline_article_html(a),
+                                        file_name=f"artikel_{art_slug}.html",
+                                        mime="text/html",
+                                        on_click="ignore",
+                                        key=f"dl_art_{art_hash}_{idx}",
+                                        help="Diesen Offline-Artikel als eigenständige HTML-Datei herunterladen.",
                                     )
-
-                                    with st.expander("📖 Gespeichertes anzeigen", expanded=False):
-                                        if art.images:
-                                            img_cols = st.columns(min(len(art.images), 2))
-                                            for i_idx, img_entry in enumerate(art.images):
-                                                if isinstance(img_entry, dict):
-                                                    b64 = img_entry.get("data_b64", "")
-                                                    mime = img_entry.get("mime_type", "image/jpeg")
-                                                    data_uri = f"data:{mime};base64,{b64}" if b64 else ""
-                                                else:
-                                                    data_uri = str(img_entry)
-                                                if data_uri:
-                                                    with img_cols[i_idx % len(img_cols)]:
-                                                        st.markdown(
-                                                            f'<img src="{data_uri}" class="nb-archive-img" alt="Archivbild {i_idx + 1}" />',
-                                                            unsafe_allow_html=True,
-                                                        )
-                                        if art.content_text:
-                                            for paragraph in art.content_text.split("\n\n"):
-                                                p_clean = paragraph.strip()
-                                                if p_clean:
-                                                    st.markdown(p_clean)
-                                        else:
-                                            st.caption("Kein Textinhalt gespeichert.")
-
-                                    col_act_dl, col_act_del = st.columns([4.2, 0.8], vertical_alignment="center", wrap=False)
-                                    with col_act_dl:
-                                        st.download_button(
-                                            label="⬇️ Download",
-                                            data=lambda a=art: generate_offline_article_html(a),
-                                            file_name=f"artikel_{art_slug}.html",
-                                            mime="text/html",
-                                            on_click="ignore",
-                                            key=f"dl_art_{art_hash}_{idx}",
-                                            help="Diesen Offline-Artikel als eigenständige HTML-Datei herunterladen.",
-                                        )
-                                    with col_act_del:
-                                        st.button(
-                                            "",
-                                            icon=":material/delete:",
-                                            key=f"read_del_arch_{art_hash}_{idx}",
-                                            type="tertiary",
-                                            help="Diesen Offline-Artikel aus dem Archiv entfernen",
-                                            on_click=on_delete_offline_article,
-                                            args=(art.url, category, feed_name),
-                                        )
+                                with col_act_del:
+                                    st.button(
+                                        "",
+                                        icon=":material/delete:",
+                                        key=f"read_del_arch_{art_hash}_{idx}",
+                                        type="tertiary",
+                                        help="Diesen Offline-Artikel aus dem Archiv entfernen",
+                                        on_click=on_delete_offline_article,
+                                        args=(art.url, category, feed_name),
+                                    )
 
                     if len(feed_articles) > len(visible_articles):
                         rem = len(feed_articles) - len(visible_articles)
