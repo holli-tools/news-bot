@@ -354,7 +354,11 @@ class TestEmailReaderRewriting(unittest.TestCase):
                 f"{quicklinks['Tech']}\n\n"
                 "- **[RPG News](https://rpgwatch.com/show/newsbit?rwsiteid=1&newsbit=60233)**: Kurzer Text.\n"
             )
-            email_html = markdown_to_html_email(md, use_reader_links=True)
+            email_html = markdown_to_html_email(
+                md,
+                use_reader_links=True,
+                config={"categories": []},
+            )
 
         # Quicklink stays intact (not wrapped in ?read=) and contains no auth token
         self.assertIn('href="https://newsbot.streamlit.app/?category=Tech"', email_html)
@@ -555,10 +559,12 @@ class TestReaderViewAppTest(unittest.TestCase):
         self.assertFalse(_can_offer_external_link("file:///etc/passwd"))
         self.assertFalse(_can_offer_external_link("javascript:alert(1)"))
 
-        # Script escaping blocks </script> breakout
+        # Script escaping blocks </script> breakout and checks iframe sandbox before top-navigation
         xss_script = _build_redirect_script("https://example.com/a?</script><script>alert(1)</script>")
         self.assertNotIn("</script>", xss_script)
         self.assertIn("\\u003c/script\\u003e", xss_script)
+        self.assertIn("allow-top-navigation", xss_script)
+        self.assertIn("nb-reader-redirect-hint", xss_script)
 
         # Unsafe final_url (e.g. blocked SSRF redirect hop) falls back to safe clean_url
         with patch("src.ui.reader_view.validate_reader_url", return_value=(False, "unsafe_ip")):
@@ -659,20 +665,23 @@ class TestReaderViewAppTest(unittest.TestCase):
             self.assertEqual(len(link_buttons), 1)
             self.assertEqual(link_buttons[0].url, target)
             self.assertEqual(link_buttons[0].label, "🔗 Originalartikel öffnen")
-            # Compact redirect card rendered with escaped reason
+            # Compact redirect card rendered with clear title, popup-hint slot, and escaped reason
             redirect_cards = [
                 m.value for m in at.markdown
                 if '<div class="nb-reader-redirect-card" role="status">' in m.value
             ]
             self.assertEqual(len(redirect_cards), 1)
+            self.assertIn("Im Originalartikel weiterlesen", redirect_cards[0])
+            self.assertIn('id="nb-reader-redirect-hint"', redirect_cards[0])
             self.assertIn(expected_reason, redirect_cards[0])
             self.assertNotIn("<script>", redirect_cards[0])
-            # JS redirect script emitted (iframe-safe top redirect + window.open fallback)
+            # JS redirect script emitted (sandbox-aware top redirect + window.open + popup hint)
             html_blocks = [h.value for h in at.get("html")]
             self.assertTrue(
                 any(
-                    "window.top.location.replace" in block
+                    "allow-top-navigation" in block
                     and "window.open" in block
+                    and "nb-reader-redirect-hint" in block
                     and target in block
                     for block in html_blocks
                 )

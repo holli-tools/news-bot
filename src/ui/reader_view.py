@@ -132,7 +132,7 @@ def _select_safe_redirect_url(primary_url: str, fallback_url: str = "") -> str:
 
 
 def _build_redirect_script(target_url: str) -> str:
-    """Builds a safe JS redirect snippet that avoids breaking cross-origin Streamlit iframes."""
+    """Builds a sandbox-aware JS redirect snippet that avoids blocked top-nav errors in Streamlit iframes."""
     js_url = (
         json.dumps(target_url)
         .replace("<", "\\u003c")
@@ -145,14 +145,37 @@ def _build_redirect_script(target_url: str) -> str:
         "(function() {"
         f" var targetUrl = {js_url};"
         r' if (!targetUrl || !/^https?:\/\//i.test(targetUrl)) return;'
+        " var showPopupHint = function(tries) {"
+        '   var el = document.getElementById("nb-reader-redirect-hint");'
+        "   if (!el) {"
+        "     if ((tries || 0) < 20) setTimeout(function() { showPopupHint((tries || 0) + 1); }, 50);"
+        "     return;"
+        "   }"
+        '   el.setAttribute("data-state", "popup-hint");'
+        '   el.textContent = "Hinweis: Falls sich kein neuer Tab \\u00f6ffnet, blockiert dein Browser Pop-ups \\u2013 nutze den Button unten oder erlaube Pop-ups f\\u00fcr diese Seite.";'
+        " };"
+        " var openNewTab = function() {"
+        "   showPopupHint();"
+        '   try { window.open(targetUrl, "_blank", "noopener,noreferrer"); } catch (e) {}'
+        " };"
         " try {"
         "   if (window.top && window.top !== window.self) {"
-        "     try { window.top.location.replace(targetUrl); return; } catch (e) {}"
-        '     try { var opened = window.open(targetUrl, "_blank", "noopener,noreferrer"); if (opened) return; } catch (e) {}'
+        "     var canTopNav = true;"
+        "     try {"
+        "       var fe = window.frameElement;"
+        '       if (fe && fe.hasAttribute("sandbox")) {'
+        '         var sb = fe.getAttribute("sandbox") || "";'
+        r'         if (!/\ballow-top-navigation\b/i.test(sb)) canTopNav = false;'
+        "       }"
+        "     } catch (e) { canTopNav = false; }"
+        "     if (canTopNav) {"
+        "       try { window.top.location.replace(targetUrl); return; } catch (e) {}"
+        "     }"
+        "     openNewTab();"
         "   } else {"
         "     window.location.replace(targetUrl);"
         "   }"
-        " } catch (e) {}"
+        " } catch (e) { openNewTab(); }"
         "})();"
     )
 
@@ -173,8 +196,6 @@ def _render_redirect_to_original(
     if not _can_offer_external_link(target_url):
         st.error("Diese Artikel-URL darf aus Sicherheitsgründen nicht geöffnet werden.")
         return
-
-    embed_client_script(_build_redirect_script(target_url))
 
     domain = _domain_label(target_url)
     clean_reason = str(reason or "").strip() or "Weiterleitung zur Originalseite."
@@ -197,14 +218,16 @@ def _render_redirect_to_original(
 
     st.markdown(
         '<div class="nb-reader-redirect-card" role="status">'
-        '<div class="nb-reader-redirect-header">↗️ Weiterleitung zum Originalartikel</div>'
+        '<div class="nb-reader-redirect-header">↗️ Im Originalartikel weiterlesen</div>'
         f"{title_html}"
         f'<div class="nb-reader-redirect-reason">{html.escape(clean_reason)}</div>'
         f"{domain_html}"
+        '<div id="nb-reader-redirect-hint" class="nb-reader-redirect-hint"></div>'
         "</div>",
         unsafe_allow_html=True,
     )
     st.link_button("🔗 Originalartikel öffnen", target_url, type="primary", width="stretch")
+    embed_client_script(_build_redirect_script(target_url))
 
 
 def _is_direct_open_reader_url(clean_url: str) -> bool:

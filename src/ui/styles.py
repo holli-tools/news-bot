@@ -241,6 +241,20 @@ READER_MODE_CSS = """
         font-size: 0.82rem;
         color: var(--nb-muted);
     }
+    .nb-reader-redirect-hint {
+        display: none;
+        margin-top: 0.25rem;
+        padding: 0.45rem 0.65rem;
+        border-radius: 0.45rem;
+        font-size: 0.83rem;
+        line-height: 1.42;
+        background-color: var(--nb-info-bg);
+        border: 1px solid var(--nb-info-border);
+        color: var(--nb-info-ink);
+    }
+    .nb-reader-redirect-hint[data-state="popup-hint"] {
+        display: block;
+    }
     @media only screen and (max-width: 600px) {
         .block-container {
             padding-top: 4.75rem !important;
