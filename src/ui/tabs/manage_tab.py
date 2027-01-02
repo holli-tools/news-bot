@@ -468,12 +468,21 @@ def render_manage_tab(
             with col_kw2:
                 exc_kw_input = st.text_input("🔴 Ohne Keywords (Komma):", placeholder="z. B. Krypto, Sport", key="inp_new_feed_exc")
 
-        offline_dl_input = st.checkbox(
-            "📥 Offline-Download aktivieren",
-            value=False,
-            key="inp_new_feed_offline",
-            help="Wenn aktiviert, werden alle Artikel dieses Feeds automatisch im Hintergrund als Offline-HTML-Abbild (mit Text & Bildern) für 3 Monate in der Datenbank archiviert.",
-        )
+        col_opt1, col_opt2 = st.columns(2)
+        with col_opt1:
+            offline_dl_input = st.checkbox(
+                "📥 Offline-Download aktivieren",
+                value=False,
+                key="inp_new_feed_offline",
+                help="Wenn aktiviert, werden alle Artikel dieses Feeds automatisch im Hintergrund als Offline-HTML-Abbild (mit Text & Bildern) für 3 Monate in der Datenbank archiviert.",
+            )
+        with col_opt2:
+            direct_open_input = st.checkbox(
+                "↗️ Direkt öffnen (ohne Scraper)",
+                value=False,
+                key="inp_new_feed_direct_open",
+                help="Wenn aktiviert, führen Artikel-Links in E-Mails, Feedly-RSS und im Lesemodus direkt zur Originalseite statt über den Scraper.",
+            )
 
         col_tst, col_add = st.columns([1, 1])
         with col_tst:
@@ -503,6 +512,7 @@ def render_manage_tab(
                             include_keywords=inc_kw_input.strip(),
                             exclude_keywords=exc_kw_input.strip(),
                             offline_download=bool(offline_dl_input),
+                            direct_open=bool(direct_open_input),
                             config=candidate,
                             save_to_disk=False,
                         )
@@ -555,13 +565,19 @@ def render_manage_tab(
                 f_inc = feed.get("include_keywords", [])
                 f_exc = feed.get("exclude_keywords", [])
                 f_offline = bool(feed.get("offline_download", False))
+                f_direct_open = bool(feed.get("direct_open", False))
                 key_hash = _feed_widget_hash(cat_name, f_url)
 
                 with st.container(border=True):
                     col_top1, col_top2 = st.columns([5, 1], vertical_alignment="center")
                     with col_top1:
-                        offline_badge = " · `📥 Offline-Archiv aktiv`" if f_offline else ""
-                        st.markdown(f"**{f_name}**{offline_badge}")
+                        badges: list[str] = []
+                        if f_offline:
+                            badges.append("`📥 Offline-Archiv aktiv`")
+                        if f_direct_open:
+                            badges.append("`↗️ Direkt öffnen`")
+                        badge_suffix = f" · {' · '.join(badges)}" if badges else ""
+                        st.markdown(f"**{f_name}**{badge_suffix}")
                         st.caption(f"🔗 [{f_url}]({f_url})")
                     with col_top2, st.popover("🗑️ Löschen", use_container_width=True):
                         st.markdown(f"Feed **'{f_name}'** wirklich entfernen?")
@@ -605,12 +621,21 @@ def render_manage_tab(
                                     key=f"ed_exc_{key_hash}",
                                 )
 
-                        edit_offline_val = st.checkbox(
-                            "📥 Offline-Download aktivieren",
-                            value=f_offline,
-                            key=f"ed_offline_{key_hash}",
-                            help="Speichert automatisch im Hintergrund alle Artikel dieses Feeds inklusive Webseite, Text und Bildern für 3 Monate im Tab 'Archiv'.",
-                        )
+                        col_e_opt1, col_e_opt2 = st.columns(2)
+                        with col_e_opt1:
+                            edit_offline_val = st.checkbox(
+                                "📥 Offline-Download aktivieren",
+                                value=f_offline,
+                                key=f"ed_offline_{key_hash}",
+                                help="Speichert automatisch im Hintergrund alle Artikel dieses Feeds inklusive Webseite, Text und Bildern für 3 Monate im Tab 'Archiv'.",
+                            )
+                        with col_e_opt2:
+                            edit_direct_open_val = st.checkbox(
+                                "↗️ Direkt öffnen (ohne Scraper)",
+                                value=f_direct_open,
+                                key=f"ed_direct_open_{key_hash}",
+                                help="Öffnet Artikel dieses Feeds in E-Mails, Feedly-RSS und im Lesemodus direkt auf der Originalseite ohne Scraping.",
+                            )
 
                         col_eb1, col_eb2 = st.columns([1, 1])
                         with col_eb1:
@@ -644,6 +669,7 @@ def render_manage_tab(
                                             include_keywords=edit_inc_val.strip(),
                                             exclude_keywords=edit_exc_val.strip(),
                                             offline_download=bool(edit_offline_val),
+                                            direct_open=bool(edit_direct_open_val),
                                             config=candidate,
                                             save_to_disk=False,
                                         )

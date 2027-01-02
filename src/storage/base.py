@@ -436,6 +436,13 @@ class StorageBackend(ABC):
         """Holt einen einzelnen Artikel anhand seiner URL."""
         pass
 
+    def get_article_source_info(self, url: str) -> tuple[str, str] | None:
+        """Gibt (source, source_url) für einen aktiven oder archivierten Artikel zurück."""
+        art = self.get_article(url)
+        if art is None:
+            return None
+        return (art.source or "", art.source_url or "")
+
     @abstractmethod
     def is_url_known(self, url: str) -> bool:
         """Prüft, ob eine URL bereits in der Datenbank existiert."""

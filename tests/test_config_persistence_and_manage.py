@@ -778,6 +778,142 @@ class TestImmediateSaveAndRollbackE2E(unittest.TestCase):
         with patch.dict("os.environ", env_without_url, clear=True):
             self.assertEqual(get_streamlit_app_url(), "")
 
+    def test_direct_open_config_matcher_and_archived_storage_lookup(self) -> None:
+        """Prüft direct_open in add_feed/update_feed, DirectOpenMatcher und active/archived DB-Lookup."""
+        from src.sources_manager import (
+            add_feed,
+            build_direct_open_matcher,
+            get_direct_open_feeds,
+            update_feed,
+        )
+
+        cfg: dict = {"categories": []}
+        add_feed(
+            "Fußball",
+            "Transfermarkt",
+            "https://www.transfermarkt.de/rss/news",
+            direct_open=True,
+            config=cfg,
+            save_to_disk=False,
+        )
+        add_feed(
+            "Fußball",
+            "Hertha Alert",
+            "https://www.google.de/alerts/feeds/1/2",
+            direct_open=True,
+            config=cfg,
+            save_to_disk=False,
+        )
+        add_feed(
+            "Tech & AI",
+            "Heise",
+            "https://www.heise.de/rss/heise-atom.xml",
+            direct_open=False,
+            config=cfg,
+            save_to_disk=False,
+        )
+
+        direct_feeds = get_direct_open_feeds(config=cfg)
+        self.assertEqual({f["name"] for f in direct_feeds}, {"Transfermarkt", "Hertha Alert"})
+
+        matcher = build_direct_open_matcher(config=cfg)
+        self.assertTrue(matcher.matches_article("https://www.transfermarkt.de/news/1"))
+        self.assertFalse(matcher.matches_article("https://www.heise.de/news/1"))
+        # Google Alert host must not match arbitrary domains without DB attribution
+        self.assertFalse(matcher.matches_article("https://www.example.org/unrelated"))
+
+        # Archived article lookup in SQLite resolves Google Alert article accurately
+        storage = SqliteStorage(":memory:")
+        storage.init_db()
+        try:
+            art = Article(
+                title="Alte Hertha Meldung",
+                link="https://www.tagesspiegel.de/sport/old-hertha.html",
+                source="Hertha Alert",
+                source_url="https://www.google.de/alerts/feeds/1/2",
+                category="Fußball",
+            )
+            storage.save_articles([art])
+            self.assertTrue(storage.archive_article(art))
+            self.assertIsNone(storage.get_article(art.link))
+            self.assertEqual(
+                storage.get_article_source_info(art.link),
+                ("Hertha Alert", "https://www.google.de/alerts/feeds/1/2"),
+            )
+            self.assertTrue(matcher.matches_article(art.link, storage=storage))
+        finally:
+            storage.close()
+
+        # Toggling direct_open off removes the flag
+        update_feed(
+            "Fußball",
+            "https://www.transfermarkt.de/rss/news",
+            direct_open=False,
+            config=cfg,
+            save_to_disk=False,
+        )
+        self.assertEqual({f["name"] for f in get_direct_open_feeds(config=cfg)}, {"Hertha Alert"})
+
+    def test_manage_tab_e2e_direct_open_checkbox_and_badge(self) -> None:
+        """End-to-End AppTest für 'Direkt öffnen (ohne Scraper)' beim Hinzufügen, Bearbeiten & Badge."""
+        from streamlit.testing.v1 import AppTest
+
+        def _run_manage() -> None:
+            import streamlit as st
+            from src.ui.tabs.manage_tab import render_manage_tab
+
+            render_manage_tab(st.session_state["working_sources_config"], is_admin=True)
+
+        db_state: dict[str, dict] = {
+            "cfg": {
+                "categories": [
+                    {
+                        "name": "Fußball",
+                        "feeds": [
+                            {"name": "Transfermarkt", "url": "https://www.transfermarkt.de/rss/news"},
+                        ],
+                    }
+                ],
+                "settings": {"language": "de", "archive_retention_days": 8},
+            }
+        }
+
+        def fake_save_sources(cfg: dict, **_kwargs: object) -> dict:
+            db_state["cfg"] = copy.deepcopy(cfg)
+            return {"success": True, "db_saved": True, "db_verified": True, "error": None}
+
+        with (
+            patch("src.ui.tabs.manage_tab.save_sources", side_effect=fake_save_sources),
+            patch("src.ui.tabs.manage_tab.load_sources", side_effect=lambda: copy.deepcopy(db_state["cfg"])),
+            patch("src.ui.tabs.manage_tab.load_prompts", return_value={}),
+            patch("src.ui.tabs.manage_tab.fetch_feed_items", return_value=[]),
+            patch("src.ui.tabs.manage_tab.run_in_background"),
+        ):
+            at = AppTest.from_function(_run_manage, default_timeout=20)
+            at.session_state["working_sources_config"] = copy.deepcopy(db_state["cfg"])
+            at.run()
+            self.assertFalse(at.exception)
+            self.assertFalse(any("↗️ Direkt öffnen" in m.value for m in at.markdown))
+
+            # 1. Bestehenden Feed bearbeiten -> direct_open aktivieren
+            ed_direct = next(cb for cb in at.checkbox if (cb.key or "").startswith("ed_direct_open_"))
+            ed_direct.set_value(True)
+            next(b for b in at.button if (b.key or "").startswith("btn_save_feed_")).click().run()
+            self.assertFalse(at.exception)
+            self.assertTrue(db_state["cfg"]["categories"][0]["feeds"][0].get("direct_open"))
+            self.assertTrue(any("`↗️ Direkt öffnen`" in m.value for m in at.markdown))
+
+            # 2. Neuen Feed direkt mit direct_open=True hinzufügen
+            next(ti for ti in at.text_input if ti.key == "inp_new_feed_url").set_value("https://example.com/direct.xml")
+            next(ti for ti in at.text_input if ti.key == "inp_new_feed_name").set_value("Direct Feed")
+            next(cb for cb in at.checkbox if cb.key == "inp_new_feed_direct_open").set_value(True)
+            next(b for b in at.button if b.key == "btn_submit_new_feed").click().run()
+            self.assertFalse(at.exception)
+
+        feeds_by_name = {f["name"]: f for f in db_state["cfg"]["categories"][0]["feeds"]}
+        self.assertTrue(feeds_by_name["Transfermarkt"].get("direct_open"))
+        self.assertTrue(feeds_by_name["Direct Feed"].get("direct_open"))
+
 
 if __name__ == "__main__":
     unittest.main()

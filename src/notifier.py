@@ -4,10 +4,12 @@ import os
 import re
 import smtplib
 import sys
+from collections.abc import Callable
 from datetime import datetime
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from pathlib import Path
+from typing import Any
 
 import requests
 
@@ -109,7 +111,12 @@ def _simple_markdown_fallback(md_text: str) -> str:
     return "\n".join(html_lines)
 
 
-def inline_email_styles(html: str, *, use_reader_links: bool = True) -> str:
+def inline_email_styles(
+    html: str,
+    *,
+    use_reader_links: bool = True,
+    direct_open_checker: Callable[[str], bool] | None = None,
+) -> str:
     """
     Wendet Inline-Styles auf HTML-Elemente an für maximale E-Mail-Client-Kompatibilität.
     Verhindert, dass Mail-Clients wie Gmail oder Outlook die Stile im <head> verwerfen.
@@ -215,7 +222,12 @@ def inline_email_styles(html: str, *, use_reader_links: bool = True) -> str:
         def _resolve_href(raw_href: str) -> str:
             unescaped = html_lib.unescape(raw_href)
             clean_u = sanitize_markdown_url(unescaped)
-            target_u = build_reader_app_url(clean_u, include_auth=False) if use_reader_links else clean_u
+            skip_reader = bool(direct_open_checker is not None and direct_open_checker(clean_u))
+            target_u = (
+                build_reader_app_url(clean_u, include_auth=False)
+                if (use_reader_links and not skip_reader)
+                else clean_u
+            )
             return html_lib.escape(target_u, quote=True)
 
         def _replace_href(m: re.Match) -> str:
@@ -248,7 +260,39 @@ def inline_email_styles(html: str, *, use_reader_links: bool = True) -> str:
     return html
 
 
-def markdown_to_html_email(markdown_content: str, *, use_reader_links: bool = True) -> str:
+def _build_email_direct_open_checker(
+    news_data: dict[str, list[dict[str, Any]]] | None = None,
+    config: dict[str, Any] | None = None,
+) -> Callable[[str], bool] | None:
+    """Builds a per-URL direct_open predicate for email link generation."""
+    from src.sources_manager import build_article_source_lookup, build_direct_open_matcher
+
+    matcher = build_direct_open_matcher(config=config)
+    if matcher.is_empty:
+        return None
+
+    article_lookup = build_article_source_lookup(news_data)
+    storage = None
+    try:
+        from src.storage import get_storage
+
+        storage = get_storage()
+    except Exception as exc:  # noqa: BLE001 - optional storage lookup
+        logger.debug("Storage lookup skipped in email direct_open check: %s", exc)
+
+    def _check(url: str) -> bool:
+        return matcher.matches_article(url, article_lookup=article_lookup, storage=storage)
+
+    return _check
+
+
+def markdown_to_html_email(
+    markdown_content: str,
+    *,
+    use_reader_links: bool = True,
+    news_data: dict[str, list[dict[str, Any]]] | None = None,
+    config: dict[str, Any] | None = None,
+) -> str:
     """Wandelt einfaches Markdown in ein sauberes, responsives HTML-Email-Template mit Inline-Styles um."""
     from src.summarizer import _sanitize_briefing_urls
     markdown_content = _sanitize_briefing_urls(markdown_content)
@@ -259,7 +303,16 @@ def markdown_to_html_email(markdown_content: str, *, use_reader_links: bool = Tr
     except ImportError:
         raw_body_html = _simple_markdown_fallback(markdown_content)
 
-    body_html = inline_email_styles(raw_body_html, use_reader_links=use_reader_links)
+    direct_open_checker = (
+        _build_email_direct_open_checker(news_data=news_data, config=config)
+        if use_reader_links
+        else None
+    )
+    body_html = inline_email_styles(
+        raw_body_html,
+        use_reader_links=use_reader_links,
+        direct_open_checker=direct_open_checker,
+    )
     current_date = datetime.now().strftime("%d.%m.%Y")
 
     html_template = f"""<!DOCTYPE html>
@@ -536,9 +589,14 @@ def send_email_via_smtp(html_content: str, subject: str | None = None) -> bool:
         return False
 
 
-def dispatch_digest(markdown_summary: str) -> None:
+def dispatch_digest(
+    markdown_summary: str,
+    *,
+    news_data: dict[str, list[dict[str, Any]]] | None = None,
+    config: dict[str, Any] | None = None,
+) -> None:
     """Hauptverteiler: Erstellt HTML, speichert Vorschau und sendet Mail (sofern konfiguriert)."""
-    html = markdown_to_html_email(markdown_summary)
+    html = markdown_to_html_email(markdown_summary, news_data=news_data, config=config)
 
     # 1. Immer lokale HTML-Datei erstellen (kann auch für Web-Hosting genutzt werden)
     save_html_preview(html)

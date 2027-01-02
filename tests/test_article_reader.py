@@ -372,6 +372,80 @@ class TestEmailReaderRewriting(unittest.TestCase):
         )
         self.assertIn(f'href="{html.escape(expected_wrapped, quote=True)}"', email_html)
 
+    def test_email_direct_open_feed_links_directly_to_original_url(self) -> None:
+        cfg = {
+            "categories": [
+                {
+                    "name": "Fußball",
+                    "feeds": [
+                        {
+                            "name": "Transfermarkt",
+                            "url": "https://www.transfermarkt.de/rss/news",
+                            "direct_open": True,
+                        },
+                        {
+                            "name": "Hertha Alert",
+                            "url": "https://www.google.de/alerts/feeds/123/456",
+                            "direct_open": True,
+                        },
+                    ],
+                },
+                {
+                    "name": "Tech & AI",
+                    "feeds": [
+                        {
+                            "name": "Heise",
+                            "url": "https://www.heise.de/rss/heise-atom.xml",
+                            "direct_open": False,
+                        }
+                    ],
+                },
+            ]
+        }
+        news_data = {
+            "Fußball": [
+                {
+                    "title": "Hertha News",
+                    "link": "https://www.tagesspiegel.de/sport/hertha-123.html",
+                    "source": "Hertha Alert",
+                    "source_url": "https://www.google.de/alerts/feeds/123/456",
+                },
+            ],
+            "Tech & AI": [
+                {
+                    "title": "Heise News",
+                    "link": "https://www.heise.de/news/test-1.html",
+                    "source": "Heise",
+                    "source_url": "https://www.heise.de/rss/heise-atom.xml",
+                },
+            ],
+        }
+        md = (
+            "## Fußball\n\n"
+            "- **[Transfermarkt News](https://www.transfermarkt.de/news/99)**: Direkt per Domain.\n"
+            "- **[Hertha News](https://www.tagesspiegel.de/sport/hertha-123.html)**: Direkt per Google-Alert Feed.\n\n"
+            "## Tech & AI\n\n"
+            "- **[Heise News](https://www.heise.de/news/test-1.html)**: Normal im Lesemodus.\n"
+        )
+        with patch.dict(
+            "os.environ",
+            {"STREAMLIT_APP_URL": "https://newsbot.streamlit.app", "APP_PASSWORD": "test_password"},
+            clear=False,
+        ):
+            email_html = markdown_to_html_email(md, use_reader_links=True, news_data=news_data, config=cfg)
+
+        self.assertIn('href="https://www.transfermarkt.de/news/99"', email_html)
+        self.assertNotIn("read=https%3A%2F%2Fwww.transfermarkt.de", email_html)
+        self.assertIn('href="https://www.tagesspiegel.de/sport/hertha-123.html"', email_html)
+        self.assertNotIn("read=https%3A%2F%2Fwww.tagesspiegel.de", email_html)
+
+        expected_heise = build_reader_app_url(
+            "https://www.heise.de/news/test-1.html",
+            streamlit_base_url="https://newsbot.streamlit.app",
+            include_auth=False,
+        )
+        self.assertIn(f'href="{html.escape(expected_heise, quote=True)}"', email_html)
+
 
 class TestReaderViewAppTest(unittest.TestCase):
     def _mock_reader_article(self, url: str) -> ReaderArticle:
@@ -464,8 +538,12 @@ class TestReaderViewAppTest(unittest.TestCase):
         self.assertTrue(any("Zugriff verweigert" in e.value for e in at.error))
         mock_load.assert_not_called()
 
-    def test_dns_error_offers_original_link_but_loopback_does_not(self) -> None:
-        from src.ui.reader_view import _can_offer_external_link
+    def test_dns_error_redirects_to_original_but_unsafe_urls_never_redirect(self) -> None:
+        from src.ui.reader_view import (
+            _build_redirect_script,
+            _can_offer_external_link,
+            _select_safe_redirect_url,
+        )
 
         pw = "test_secret_password"
         ro_token = generate_readonly_auth_token(pw)
@@ -474,7 +552,23 @@ class TestReaderViewAppTest(unittest.TestCase):
         self.assertTrue(_can_offer_external_link(bad_domain))
         self.assertFalse(_can_offer_external_link("http://127.0.0.1/secret"))
         self.assertFalse(_can_offer_external_link("http://localhost:8501/"))
+        self.assertFalse(_can_offer_external_link("file:///etc/passwd"))
+        self.assertFalse(_can_offer_external_link("javascript:alert(1)"))
 
+        # Script escaping blocks </script> breakout
+        xss_script = _build_redirect_script("https://example.com/a?</script><script>alert(1)</script>")
+        self.assertNotIn("</script>", xss_script)
+        self.assertIn("\\u003c/script\\u003e", xss_script)
+
+        # Unsafe final_url (e.g. blocked SSRF redirect hop) falls back to safe clean_url
+        with patch("src.ui.reader_view.validate_reader_url", return_value=(False, "unsafe_ip")):
+            self.assertEqual(
+                _select_safe_redirect_url("http://127.0.0.1/secret", "https://example.com/safe"),
+                "https://example.com/safe",
+            )
+            self.assertEqual(_select_safe_redirect_url("http://127.0.0.1/secret", ""), "")
+
+        # DNS error on valid external http(s) URL -> immediate JS redirect + compact fallback button
         with patch.dict("os.environ", {"APP_PASSWORD": pw}, clear=False), \
              patch("src.ui.reader_view.validate_reader_url", return_value=(False, "dns_error")):
             at = AppTest.from_file(APP_PATH, default_timeout=30)
@@ -484,10 +578,18 @@ class TestReaderViewAppTest(unittest.TestCase):
             at.run()
 
         self.assertFalse(at.exception)
-        self.assertTrue(any("DNS-Fehler" in e.value for e in at.error))
+        self.assertEqual(len(at.error), 0)
         link_buttons = at.get("link_button")
         self.assertEqual(len(link_buttons), 1)
+        self.assertEqual(link_buttons[0].url, bad_domain)
+        self.assertTrue(
+            any("nb-reader-redirect-card" in m.value and "DNS-Fehler" in m.value for m in at.markdown)
+        )
+        self.assertTrue(
+            any("window.top.location.replace" in h.value and bad_domain in h.value for h in at.get("html"))
+        )
 
+        # Loopback / unsafe_ip -> fail closed, ZERO link buttons and ZERO redirect scripts
         with patch.dict("os.environ", {"APP_PASSWORD": pw}, clear=False), \
              patch("src.ui.reader_view.validate_reader_url", return_value=(False, "unsafe_ip")):
             at_ip = AppTest.from_file(APP_PATH, default_timeout=30)
@@ -498,28 +600,97 @@ class TestReaderViewAppTest(unittest.TestCase):
 
         self.assertFalse(at_ip.exception)
         self.assertEqual(len(at_ip.get("link_button")), 0)
+        self.assertFalse(any("127.0.0.1" in h.value for h in at_ip.get("html")))
+        self.assertTrue(any("Sicherheitsgründen blockiert" in e.value for e in at_ip.error))
 
-    def test_reader_notice_renders_as_compact_box_above_title(self) -> None:
-        target = "https://example.com/gated-article"
+    def test_reader_fallback_and_paywall_redirect_immediately_without_showing_broken_body(self) -> None:
+        pw = "test_secret_password"
+        ro_token = generate_readonly_auth_token(pw)
+
+        cases = [
+            (
+                "https://example.com/gated-article",
+                ReaderArticle(
+                    url="https://example.com/gated-article",
+                    final_url="https://example.com/gated-article",
+                    title="Gated Artikel",
+                    content_markdown="Feed-Vorschau Text der nicht angezeigt werden darf.",
+                    published="Sun, 27 Dec 2026 19:30:01 +0100",
+                    site_name="transfermarkt.de",
+                    extractor_used="rss-fallback",
+                    fetcher_used="curl_cffi:chrome",
+                    is_fallback=True,
+                    notice="Bot-/Captcha-Schutz – Volltext über Originalartikel öffnen <script>x</script>",
+                ),
+                "Bot-/Captcha-Schutz",
+            ),
+            (
+                "https://example.com/paywall-article",
+                ReaderArticle(
+                    url="https://example.com/paywall-article",
+                    final_url="https://example.com/paywall-article",
+                    title="Paywall Artikel",
+                    content_markdown="Gekürzter Paywall-Teaser der nicht angezeigt werden darf.",
+                    site_name="example.com",
+                    extractor_used="trafilatura",
+                    fetcher_used="curl_cffi:chrome",
+                    is_fallback=False,
+                    notice="Gekürzt / Paywall – Volltext über Originalartikel öffnen",
+                ),
+                "Gekürzt / Paywall",
+            ),
+        ]
+
+        for target, mock_art, expected_reason in cases:
+            with self.subTest(target=target), \
+                 patch.dict("os.environ", {"APP_PASSWORD": pw}, clear=False), \
+                 patch("src.ui.reader_view.validate_reader_url", return_value=(True, "")), \
+                 patch("src.ui.reader_view._is_direct_open_reader_url", return_value=False), \
+                 patch("src.ui.reader_view.load_reader_article", return_value=mock_art):
+                at = AppTest.from_file(APP_PATH, default_timeout=30)
+                at.query_params["read"] = target
+                at.query_params["auth"] = ro_token
+                at.query_params["rsig"] = generate_reader_url_signature(target, pw)
+                at.run()
+
+            self.assertFalse(at.exception)
+            # Prominent primary link button to original article
+            link_buttons = at.get("link_button")
+            self.assertEqual(len(link_buttons), 1)
+            self.assertEqual(link_buttons[0].url, target)
+            self.assertEqual(link_buttons[0].label, "🔗 Originalartikel öffnen")
+            # Compact redirect card rendered with escaped reason
+            redirect_cards = [
+                m.value for m in at.markdown
+                if '<div class="nb-reader-redirect-card" role="status">' in m.value
+            ]
+            self.assertEqual(len(redirect_cards), 1)
+            self.assertIn(expected_reason, redirect_cards[0])
+            self.assertNotIn("<script>", redirect_cards[0])
+            # JS redirect script emitted (iframe-safe top redirect + window.open fallback)
+            html_blocks = [h.value for h in at.get("html")]
+            self.assertTrue(
+                any(
+                    "window.top.location.replace" in block
+                    and "window.open" in block
+                    and target in block
+                    for block in html_blocks
+                )
+            )
+            # Broken/truncated article body must NOT be rendered
+            self.assertFalse(any(mock_art.content_markdown in m.value for m in at.markdown))
+            self.assertEqual(len(at.title), 0)
+
+    def test_reader_direct_open_feed_redirects_without_scraping(self) -> None:
+        target = "https://www.transfermarkt.de/news/12345"
         pw = "test_secret_password"
         ro_token = generate_readonly_auth_token(pw)
         rsig = generate_reader_url_signature(target, pw)
-        fallback_art = ReaderArticle(
-            url=target,
-            final_url=target,
-            title="Gated Artikel",
-            content_markdown="Feed-Vorschau Text.",
-            published="Sun, 27 Dec 2026 19:30:01 +0100",
-            site_name="transfermarkt.de",
-            extractor_used="rss-fallback",
-            fetcher_used="curl_cffi:chrome",
-            is_fallback=True,
-            notice="Bot-/Captcha-Schutz – Volltext über Originalartikel öffnen <script>x</script>",
-        )
 
         with patch.dict("os.environ", {"APP_PASSWORD": pw}, clear=False), \
              patch("src.ui.reader_view.validate_reader_url", return_value=(True, "")), \
-             patch("src.ui.reader_view.load_reader_article", return_value=fallback_art):
+             patch("src.ui.reader_view._is_direct_open_reader_url", return_value=True), \
+             patch("src.ui.reader_view.load_reader_article") as mock_load:
             at = AppTest.from_file(APP_PATH, default_timeout=30)
             at.query_params["read"] = target
             at.query_params["auth"] = ro_token
@@ -527,33 +698,16 @@ class TestReaderViewAppTest(unittest.TestCase):
             at.run()
 
         self.assertFalse(at.exception)
-        self.assertEqual(len(at.warning), 0)
-        self.assertEqual(len(at.info), 0)
-        # Fallback / notice state shows the reload button
-        self.assertEqual(len([b for b in at.button if b.key == "btn_reader_refresh"]), 1)
-        notice_blocks = [
-            m.value for m in at.markdown
-            if '<div class="nb-reader-notice" role="status">' in m.value
-        ]
-        self.assertEqual(len(notice_blocks), 1)
-        self.assertIn("Bot-/Captcha-Schutz – Volltext über Originalartikel öffnen", notice_blocks[0])
-        self.assertNotIn("<script>", notice_blocks[0])
-        self.assertIn("&lt;script&gt;", notice_blocks[0])
-        self.assertTrue(any("27.12.2026, 19:30" in c.value for c in at.caption))
-
-        # Verify notice box -> divider -> title order in at.main
-        main_children = list(at.main)
-        notice_idx = next(
-            i for i, el in enumerate(main_children)
-            if getattr(el, "value", None) and '<div class="nb-reader-notice" role="status">' in str(el.value)
+        mock_load.assert_not_called()
+        link_buttons = at.get("link_button")
+        self.assertEqual(len(link_buttons), 1)
+        self.assertEqual(link_buttons[0].url, target)
+        self.assertTrue(
+            any("Direkt öffnen (ohne Scraper)" in m.value for m in at.markdown)
         )
-        title_idx = next(
-            i for i, el in enumerate(main_children)
-            if getattr(el, "value", None) and "Gated Artikel" in str(el.value)
+        self.assertTrue(
+            any("window.top.location.replace" in h.value and target in h.value for h in at.get("html"))
         )
-        self.assertLess(notice_idx, title_idx)
-        between = main_children[notice_idx + 1 : title_idx]
-        self.assertTrue(any(getattr(el, "type", "") == "divider" or getattr(el, "value", "") == "---" for el in between))
 
 
 if __name__ == "__main__":

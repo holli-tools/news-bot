@@ -72,7 +72,7 @@ def run_pipeline() -> None:
 
     # 3. Schritt: Distribution (HTML generieren + E-Mail versenden)
     print("\n[3/3] 📬 Erstelle Digest & versende...", flush=True)
-    dispatch_digest(summary)
+    dispatch_digest(summary, news_data=news)
     save_pool_state(news)
 
     # 4. Schritt: Datenbank-Persistenz (Turso Cloud DB mit automatischem lokalem SQLite-Fallback)

@@ -1,6 +1,7 @@
 """
-Mobile-first Streamlit reader view for News Bot email links.
-Renders extracted article content cleanly with a prominent top link to the original page.
+Mobile-first Streamlit reader view for News Bot email and Feedly links.
+Renders clean full-text articles and redirects immediately to the original page
+on scraping errors, restrictions, DNS failures, or feeds configured with direct_open.
 """
 
 from __future__ import annotations
@@ -10,6 +11,7 @@ import email.utils
 import hashlib
 import html
 import ipaddress
+import json
 import logging
 import urllib.parse
 from dataclasses import asdict
@@ -22,9 +24,10 @@ from src.article_reader import ReaderArticle, load_reader_article
 from src.auth import get_configured_app_password, verify_reader_url_signature
 from src.filters import get_canonical_url, unwrap_and_clean_url
 from src.reader_fetcher import validate_reader_url
+from src.sources_manager import build_direct_open_matcher
 from src.storage import get_storage
 from src.ui.auth import render_sidebar_auth
-from src.ui.styles import READER_MODE_CSS, build_boot_veil_html
+from src.ui.styles import READER_MODE_CSS, build_boot_veil_html, embed_client_script
 from src.ui.theme_switcher import render_sidebar_theme_switcher
 
 logger = logging.getLogger(__name__)
@@ -88,7 +91,7 @@ def _render_reader_sidebar(is_admin: bool) -> None:
 
 
 def _can_offer_external_link(url: str) -> bool:
-    """Returns True only for safe external http(s) URLs that can be linked for the user."""
+    """Returns True only for safe external http(s) URLs that can be linked or redirected to."""
     try:
         parsed = urllib.parse.urlparse(str(url or "").strip())
     except ValueError:
@@ -110,6 +113,115 @@ def _can_offer_external_link(url: str) -> bool:
         )
     except ValueError:
         return True
+
+
+def _select_safe_redirect_url(primary_url: str, fallback_url: str = "") -> str:
+    """Returns the first SSRF-safe external http(s) redirect target, or empty string if unsafe."""
+    clean_primary = str(primary_url or "").strip()
+    clean_fallback = str(fallback_url or "").strip()
+
+    for candidate in dict.fromkeys(u for u in (clean_primary, clean_fallback) if u):
+        if not _can_offer_external_link(candidate):
+            continue
+        if candidate == clean_fallback and clean_fallback:
+            return candidate
+        is_ok, reason = validate_reader_url(candidate)
+        if is_ok or reason == "dns_error":
+            return candidate
+    return ""
+
+
+def _build_redirect_script(target_url: str) -> str:
+    """Builds a safe JS redirect snippet that avoids breaking cross-origin Streamlit iframes."""
+    js_url = (
+        json.dumps(target_url)
+        .replace("<", "\\u003c")
+        .replace(">", "\\u003e")
+        .replace("&", "\\u0026")
+        .replace("\u2028", "\\u2028")
+        .replace("\u2029", "\\u2029")
+    )
+    return (
+        "(function() {"
+        f" var targetUrl = {js_url};"
+        r' if (!targetUrl || !/^https?:\/\//i.test(targetUrl)) return;'
+        " try {"
+        "   if (window.top && window.top !== window.self) {"
+        "     try { window.top.location.replace(targetUrl); return; } catch (e) {}"
+        '     try { var opened = window.open(targetUrl, "_blank", "noopener,noreferrer"); if (opened) return; } catch (e) {}'
+        "   } else {"
+        "     window.location.replace(targetUrl);"
+        "   }"
+        " } catch (e) {}"
+        "})();"
+    )
+
+
+def _domain_label(url: str) -> str:
+    """Extracts a clean display host from a URL."""
+    host = (urllib.parse.urlsplit(str(url or "")).hostname or "").strip().lower()
+    return host.removeprefix("www.")
+
+
+def _render_redirect_to_original(
+    target_url: str,
+    *,
+    reason: str,
+    title: str = "",
+) -> None:
+    """Triggers an immediate JS redirect and renders a compact fallback card with a primary link button."""
+    if not _can_offer_external_link(target_url):
+        st.error("Diese Artikel-URL darf aus Sicherheitsgründen nicht geöffnet werden.")
+        return
+
+    embed_client_script(_build_redirect_script(target_url))
+
+    domain = _domain_label(target_url)
+    clean_reason = str(reason or "").strip() or "Weiterleitung zur Originalseite."
+    clean_title = str(title or "").strip()
+    show_title = bool(
+        clean_title
+        and clean_title.lower() not in ("artikel", "ungültiger link", domain.lower())
+    )
+
+    title_html = (
+        f'<div class="nb-reader-redirect-title">{html.escape(clean_title)}</div>'
+        if show_title
+        else ""
+    )
+    domain_html = (
+        f'<div class="nb-reader-redirect-domain">Ziel: {html.escape(domain)}</div>'
+        if domain
+        else ""
+    )
+
+    st.markdown(
+        '<div class="nb-reader-redirect-card" role="status">'
+        '<div class="nb-reader-redirect-header">↗️ Weiterleitung zum Originalartikel</div>'
+        f"{title_html}"
+        f'<div class="nb-reader-redirect-reason">{html.escape(clean_reason)}</div>'
+        f"{domain_html}"
+        "</div>",
+        unsafe_allow_html=True,
+    )
+    st.link_button("🔗 Originalartikel öffnen", target_url, type="primary", width="stretch")
+
+
+def _is_direct_open_reader_url(clean_url: str) -> bool:
+    """Returns True if the target URL belongs to a feed configured with direct_open."""
+    try:
+        matcher = build_direct_open_matcher()
+    except Exception as exc:  # noqa: BLE001 - config lookup failure falls back to normal reader
+        logger.debug("Direct-open config lookup skipped in reader: %s", exc)
+        return False
+    if matcher.is_empty:
+        return False
+    storage = None
+    try:
+        storage = get_storage()
+    except Exception as exc:  # noqa: BLE001 - storage lookup is optional for direct-open check
+        logger.debug("Storage lookup skipped for direct-open check: %s", exc)
+    return matcher.matches_article(clean_url, storage=storage)
 
 
 def _format_published_date(raw: str) -> str:
@@ -137,34 +249,11 @@ def _format_meta_line(article: ReaderArticle) -> str:
     return " · ".join(parts)
 
 
-def _render_reader_notice(notice: str) -> None:
-    """Renders a compact, clearly legible cobalt-blue notice box directly above the title."""
-    clean_notice = str(notice or "").strip()
-    if not clean_notice:
-        return
-    escaped = html.escape(clean_notice)
-    st.markdown(
-        '<div class="nb-reader-notice" role="status">'
-        '<span class="nb-reader-notice-icon">ℹ️</span>'
-        f"<span>{escaped}</span>"
-        "</div>",
-        unsafe_allow_html=True,
-    )
-
-
-def _render_invalid_url_state(clean_url: str, reason: str) -> None:
-    """Shows a clear error message and an external link button when the URL is safely linkable."""
-    if _can_offer_external_link(clean_url):
-        st.link_button("🔗 Originalartikel öffnen", clean_url, type="primary", width="stretch")
-    if reason == "dns_error":
+def _render_invalid_url_state(reason: str) -> None:
+    """Shows a clear fail-closed error message for unsafe or invalid target URLs."""
+    if reason == "unsafe_ip":
         st.error(
-            "Die Domain dieser Artikel-URL konnte nicht aufgelöst werden (DNS-Fehler). "
-            "Nutze oben 'Originalartikel öffnen'."
-        )
-    elif reason == "unsafe_ip":
-        st.error(
-            "Diese Artikel-URL konnte vom Server nicht abgerufen werden (Sicherheitsprüfung / DNS). "
-            "Nutze oben 'Originalartikel öffnen'."
+            "Diese Artikel-URL wurde aus Sicherheitsgründen blockiert (interne oder unzulässige IP-Adresse)."
         )
     else:
         st.error(f"Ungültige Artikel-URL ({reason}).")
@@ -216,7 +305,23 @@ def render_reader_page(
         is_valid, reason = validate_reader_url(clean_url)
         if not is_valid:
             _render_reader_sidebar(is_admin)
-            _render_invalid_url_state(clean_url, reason)
+            if reason == "dns_error" and _can_offer_external_link(clean_url):
+                _render_redirect_to_original(
+                    clean_url,
+                    reason="Die Domain konnte vom Server nicht aufgelöst werden (DNS-Fehler).",
+                )
+            else:
+                _render_invalid_url_state(reason)
+            if reader_target_key:
+                st.session_state["_reader_loaded_key"] = reader_target_key
+            return
+
+        if _is_direct_open_reader_url(clean_url):
+            _render_reader_sidebar(is_admin)
+            _render_redirect_to_original(
+                clean_url,
+                reason="Für diesen Feed ist „Direkt öffnen (ohne Scraper)“ aktiviert.",
+            )
             if reader_target_key:
                 st.session_state["_reader_loaded_key"] = reader_target_key
             return
@@ -225,30 +330,38 @@ def render_reader_page(
         nonce_key = f"_reader_nonce_{url_hash}"
         refresh_nonce = int(st.session_state.get(nonce_key, 0))
 
-        article_dict = _cached_load_reader_article_dict(clean_url, refresh_nonce)
+        try:
+            article_dict = _cached_load_reader_article_dict(clean_url, refresh_nonce)
+            article = ReaderArticle(**article_dict)
+        except Exception as exc:  # noqa: BLE001 - unexpected scraper/parser errors redirect safely
+            logger.warning("Reader extraction failed unexpectedly for %s: %s", clean_url, exc)
+            _render_reader_sidebar(is_admin)
+            _render_redirect_to_original(
+                clean_url,
+                reason="Artikel konnte im Lesemodus nicht geladen werden.",
+            )
+            if reader_target_key:
+                st.session_state["_reader_loaded_key"] = reader_target_key
+            return
 
         _render_reader_sidebar(is_admin)
-        article = ReaderArticle(**article_dict)
-        display_url = article.final_url if article.final_url.startswith(("http://", "https://")) else clean_url
 
-        # Top bar: show reload button only when article did not load cleanly
-        show_reload = article.is_fallback or bool(article.notice)
-        if show_reload:
-            col_orig, col_refresh = st.columns([5, 2])
-            with col_orig:
-                st.link_button("🔗 Originalartikel öffnen", display_url, type="primary", width="stretch")
-            with col_refresh:
-                if st.button("🔄 Neu laden", key="btn_reader_refresh", width="stretch"):
-                    st.session_state[nonce_key] = refresh_nonce + 1
-                    st.session_state["_reader_reload_seq"] = int(st.session_state.get("_reader_reload_seq", 0)) + 1
-                    st.session_state.pop("_reader_loaded_key", None)
-                    st.rerun()
-        else:
-            st.link_button("🔗 Originalartikel öffnen", display_url, type="primary", width="stretch")
+        if article.is_fallback or bool(article.notice):
+            redirect_url = _select_safe_redirect_url(article.final_url, clean_url)
+            if redirect_url:
+                _render_redirect_to_original(
+                    redirect_url,
+                    reason=article.notice.strip() or "Artikel konnte im Lesemodus nicht vollständig geladen werden.",
+                    title=article.title,
+                )
+            else:
+                st.error("Diese Artikel-URL darf aus Sicherheitsgründen nicht geöffnet werden.")
+            if reader_target_key:
+                st.session_state["_reader_loaded_key"] = reader_target_key
+            return
 
-        if article.notice:
-            _render_reader_notice(article.notice)
-            st.divider()
+        display_url = _select_safe_redirect_url(article.final_url, clean_url) or clean_url
+        st.link_button("🔗 Originalartikel öffnen", display_url, type="primary", width="stretch")
 
         st.title(article.title, anchor=False)
         st.caption(_format_meta_line(article))

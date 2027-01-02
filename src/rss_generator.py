@@ -407,10 +407,13 @@ def _export_global_feed(
     base_url: str,
     *,
     use_reader_links: bool = True,
+    config: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Erzeugt den globalen Gesamt-Feed (all.xml) mit Streamlit-Lesemodus-Artikellinks."""
     from src.auth import build_reader_app_url
+    from src.sources_manager import build_direct_open_matcher
 
+    matcher = build_direct_open_matcher(config=config) if config is not None else None
     sorted_all_articles = sorted(all_articles, key=_sort_article_key, reverse=True)
     all_filename = "all.xml"
     all_file_path = rss_root / all_filename
@@ -429,7 +432,15 @@ def _export_global_feed(
         orig_link = str(art.get("link") or "").strip()
         if orig_link and not global_item.get("guid"):
             global_item["guid"] = orig_link
-        if use_reader_links and base_url and orig_link:
+        is_direct_open = bool(art.get("direct_open", False)) or (
+            matcher is not None
+            and matcher.matches_article(
+                orig_link,
+                source=feed_title,
+                source_url=str(art.get("source_url") or ""),
+            )
+        )
+        if use_reader_links and base_url and orig_link and not is_direct_open:
             global_item["link"] = build_reader_app_url(
                 orig_link,
                 streamlit_base_url=base_url,
@@ -484,6 +495,7 @@ def _get_briefing_registry(
     raw_prefix: str,
     base_url: str,
     news_data: dict[str, list[dict[str, Any]]] | None = None,
+    config: dict[str, Any] | None = None,
 ) -> dict[str, Any] | None:
     """Liest die Metadaten des briefing.xml Feeds aus, falls vorhanden."""
     briefing_file = rss_root / "briefing.xml"
@@ -493,17 +505,21 @@ def _get_briefing_registry(
         latest_md = _get_latest_briefing_markdown()
         if latest_md:
             try:
-                return export_briefing_rss(latest_md, base_url=base_url, news_data=news_data)
+                return export_briefing_rss(latest_md, base_url=base_url, news_data=news_data, config=config)
             except Exception:
                 return None
         return None
 
     try:
+        from src.sources_manager import build_direct_open_matcher
+
+        matcher = build_direct_open_matcher(config=config)
         xml_content = briefing_file.read_text(encoding="utf-8")
         item_count = xml_content.count("<item>")
         needs_reader_links = bool(
             base_url
             and item_count > 0
+            and matcher.is_empty
             and f"{base_url}/?read=" not in xml_content
             and "<link>http" in xml_content
         )
@@ -517,11 +533,11 @@ def _get_briefing_registry(
             try:
                 latest_md = _get_latest_briefing_markdown()
                 if latest_md:
-                    migrated = export_briefing_rss(latest_md, base_url=base_url, news_data=news_data)
+                    migrated = export_briefing_rss(latest_md, base_url=base_url, news_data=news_data, config=config)
                     if migrated and migrated.get("item_count", 0) > 0:
                         return migrated
                 elif ("<h2>" in xml_content or "<li" in xml_content) and "MagicMock" not in xml_content:
-                    migrated = export_briefing_rss(xml_content, base_url=base_url, news_data=news_data)
+                    migrated = export_briefing_rss(xml_content, base_url=base_url, news_data=news_data, config=config)
                     if migrated and migrated.get("item_count", 0) > 0:
                         return migrated
             except Exception as e_mig:
@@ -563,8 +579,18 @@ def export_all_rss_feeds(
     cat_dir.mkdir(parents=True, exist_ok=True)
     feed_dir.mkdir(parents=True, exist_ok=True)
 
-    base_url, cdn_prefix, raw_prefix, static_http_prefix = _resolve_feed_urls(config, base_url)
-    categories_cfg = config.get("categories", []) if config else []
+    effective_config = config
+    if effective_config is None:
+        try:
+            from src.sources_manager import load_sources
+
+            effective_config = load_sources()
+        except Exception as exc:  # noqa: BLE001 - config lookup is optional
+            logger.debug("Sources config fallback skipped in export_all_rss_feeds: %s", exc)
+            effective_config = {}
+
+    base_url, cdn_prefix, raw_prefix, static_http_prefix = _resolve_feed_urls(effective_config, base_url)
+    categories_cfg = effective_config.get("categories", []) if effective_config else []
 
     # RSS Exposure (Feedly): Nur Artikel der letzten 24 Stunden in die Feeds aufnehmen
     exposure_news = filter_articles_last_24h(news_data)
@@ -576,7 +602,7 @@ def export_all_rss_feeds(
         exposure_news, categories_cfg, feed_dir, cdn_prefix, raw_prefix, base_url
     )
     all_registry = _export_global_feed(
-        all_articles, rss_root, cdn_prefix, raw_prefix, base_url
+        all_articles, rss_root, cdn_prefix, raw_prefix, base_url, config=effective_config
     )
 
     # Falls frisches Briefing-Markdown übergeben wurde, briefing.xml direkt aktualisieren
@@ -587,12 +613,17 @@ def export_all_rss_feeds(
         and "MagicMock" not in briefing_markdown
     ):
         try:
-            export_briefing_rss(briefing_markdown, base_url=base_url, news_data=exposure_news)
+            export_briefing_rss(
+                briefing_markdown,
+                base_url=base_url,
+                news_data=exposure_news,
+                config=effective_config,
+            )
         except Exception as e_br:
             logger.warning("Briefing-Export in export_all_rss_feeds fehlgeschlagen: %s", e_br)
 
     briefing_registry = _get_briefing_registry(
-        rss_root, cdn_prefix, raw_prefix, base_url, news_data=exposure_news
+        rss_root, cdn_prefix, raw_prefix, base_url, news_data=exposure_news, config=effective_config
     )
 
     return {
@@ -746,6 +777,7 @@ def export_briefing_rss(
     target_file: Path | None = None,
     *,
     use_reader_links: bool = True,
+    config: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """
     Erstellt oder aktualisiert den KI-Briefing RSS-Feed (static/rss/briefing.xml).
@@ -832,10 +864,21 @@ def export_briefing_rss(
                         "timestamp": db_art.timestamp,
                         "guid": getattr(db_art, "guid", None),
                     }
+                info_fn = getattr(storage_inst, "get_article_source_info", None)
+                if callable(info_fn):
+                    for cand in (url, clean_u, url.rstrip("/"), clean_u.rstrip("/")):
+                        if not cand:
+                            continue
+                        info = info_fn(cand)
+                        if isinstance(info, tuple) and len(info) == 2:
+                            return {"source": info[0], "source_url": info[1]}
             except Exception as exc:
                 logger.debug("DB metadata lookup skipped for %s: %s", url, exc)
         return None
 
+    from src.sources_manager import build_direct_open_matcher
+
+    direct_open_matcher = build_direct_open_matcher(config=config)
     feed_items: list[dict[str, Any]] = []
 
     if extracted_articles:
@@ -874,7 +917,15 @@ def export_briefing_rss(
             else:
                 desc_html = f"<p>Kuratiert im KI-Briefing ({today_str}).</p>"
 
-            if use_reader_links and base_url:
+            is_direct_open = bool(meta.get("direct_open", False) if meta else False) or (
+                direct_open_matcher.matches_article(
+                    link,
+                    source=feed_title or "",
+                    source_url=str(meta.get("source_url") or "") if meta else "",
+                    storage=storage_inst,
+                )
+            )
+            if use_reader_links and base_url and not is_direct_open:
                 from src.auth import build_reader_app_url
 
                 item_link = build_reader_app_url(

@@ -69,11 +69,15 @@ from src.police_scraper import (
 from src.sources_manager import (
     PROMPT_KEYS,
     ConfigSnapshot,
+    DirectOpenMatcher,
     add_category,
     add_feed,
+    build_article_source_lookup,
+    build_direct_open_matcher,
     delete_category,
     delete_feed,
     ensure_db_configs_seeded,
+    get_direct_open_feeds,
     get_github_sync_config,
     get_offline_enabled_feeds,
     get_prompts_path,
@@ -556,6 +560,7 @@ __all__ = [
     # Sources, Settings & Prompts Manager
     "PROMPT_KEYS",
     "ConfigSnapshot",
+    "DirectOpenMatcher",
     "ensure_db_configs_seeded",
     "sync_configs_from_storage",
     "invalidate_config_cache",
@@ -584,6 +589,9 @@ __all__ = [
     "delete_category",
     "update_settings",
     "get_offline_enabled_feeds",
+    "get_direct_open_feeds",
+    "build_direct_open_matcher",
+    "build_article_source_lookup",
     # Exceptions
     "NewsBotError",
     "NewsAggregatorError",

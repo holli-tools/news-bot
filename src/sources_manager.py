@@ -20,6 +20,7 @@ import sys
 import tempfile
 import threading
 import time
+import urllib.parse
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -28,7 +29,7 @@ import requests
 import yaml
 
 from src.exceptions import StorageConnectionError, StorageError
-from src.filters import normalize_keywords
+from src.filters import get_canonical_url, normalize_keywords
 
 logger = logging.getLogger(__name__)
 
@@ -1171,6 +1172,236 @@ def get_offline_enabled_feeds(
     return offline_feeds
 
 
+_DIRECT_OPEN_AGGREGATOR_HOSTS: frozenset[str] = frozenset({
+    "google.com",
+    "google.de",
+    "news.google.com",
+    "news.ycombinator.com",
+    "feedburner.com",
+    "rss.app",
+    "fetchrss.com",
+    "reddit.com",
+})
+
+
+def _normalize_feed_url(url: str) -> str:
+    """Normalisiert eine Feed-URL für konsistenten Vergleich."""
+    return str(url or "").strip().rstrip("/").lower()
+
+
+def _normalize_domain_host(url: str) -> str:
+    """Extrahiert einen normalisierten Hostnamen ohne typische Web-/RSS-Subdomains."""
+    raw = str(url or "").strip()
+    if not raw:
+        return ""
+    host = (urllib.parse.urlsplit(raw).hostname or "").strip().lower()
+    for prefix in ("www.", "m.", "mobile.", "rss.", "feeds.", "feed."):
+        if host.startswith(prefix) and len(host) > len(prefix):
+            host = host[len(prefix):]
+    return host
+
+
+def _lookup_storage_source_info(storage: Any, url: str) -> tuple[str, str] | None:
+    """Liest (source, source_url) fehlertolerant aus aktiven oder archivierten Artikeln."""
+    try:
+        info_fn = getattr(storage, "get_article_source_info", None)
+        if callable(info_fn):
+            res = info_fn(url)
+            if isinstance(res, tuple) and len(res) == 2:
+                return (str(res[0] or ""), str(res[1] or ""))
+        get_art = getattr(storage, "get_article", None)
+        if callable(get_art):
+            art = get_art(url)
+            if art is not None:
+                return (
+                    str(getattr(art, "source", "") or ""),
+                    str(getattr(art, "source_url", "") or ""),
+                )
+    except Exception as exc:  # noqa: BLE001 - optional storage lookup
+        logger.debug("Storage source lookup skipped for %s: %s", url, exc)
+    return None
+
+
+@dataclass(frozen=True)
+class DirectOpenMatcher:
+    """Prüft, ob Artikel oder URLs zu einem Feed mit `direct_open: true` gehören."""
+
+    direct_urls: frozenset[str]
+    direct_names: frozenset[str]
+    all_urls: frozenset[str]
+    all_names: frozenset[str]
+    unique_direct_hosts: frozenset[str]
+
+    @property
+    def is_empty(self) -> bool:
+        """Gibt True zurück, wenn kein Feed `direct_open` aktiviert hat."""
+        return not self.direct_urls and not self.direct_names
+
+    def matches_feed(self, *, source: str = "", source_url: str = "") -> bool | None:
+        """Gibt True/False bei bekanntem Feed zurück, sonst None."""
+        norm_url = _normalize_feed_url(source_url)
+        norm_name = str(source or "").strip().lower()
+        if norm_url and norm_url in self.direct_urls:
+            return True
+        if norm_name and norm_name in self.direct_names:
+            return True
+        if norm_url and norm_url in self.all_urls:
+            return False
+        if norm_name and norm_name in self.all_names:
+            return False
+        return None
+
+    def matches_host(self, url: str) -> bool:
+        """Fallback für ältere Links ohne DB-Treffer anhand eindeutig zugeordneter Feed-Domains."""
+        host = _normalize_domain_host(url)
+        if not host or host in _DIRECT_OPEN_AGGREGATOR_HOSTS:
+            return False
+        return any(
+            host == direct_host or host.endswith(f".{direct_host}")
+            for direct_host in self.unique_direct_hosts
+        )
+
+    def matches_article(
+        self,
+        url: str = "",
+        *,
+        source: str = "",
+        source_url: str = "",
+        direct_open: bool | None = None,
+        article_lookup: dict[str, tuple[str, str]] | None = None,
+        storage: Any | None = None,
+    ) -> bool:
+        """Ermittelt, ob ein Artikel direkt geöffnet werden soll (ohne Reader/Scraper)."""
+        if direct_open is True:
+            return True
+        if self.is_empty:
+            return False
+
+        feed_match = self.matches_feed(source=source, source_url=source_url)
+        if feed_match is not None:
+            return feed_match
+
+        clean_url = str(url or "").strip()
+        if not clean_url:
+            return False
+
+        candidates = list(dict.fromkeys(
+            u for u in (
+                clean_url,
+                clean_url.rstrip("/"),
+                get_canonical_url(clean_url),
+            )
+            if u
+        ))
+
+        if article_lookup:
+            for cand in candidates:
+                pair = article_lookup.get(cand)
+                if pair:
+                    matched = self.matches_feed(source=pair[0], source_url=pair[1])
+                    if matched is not None:
+                        return matched
+
+        if storage is not None:
+            for cand in candidates:
+                pair = _lookup_storage_source_info(storage, cand)
+                if pair:
+                    matched = self.matches_feed(source=pair[0], source_url=pair[1])
+                    if matched is not None:
+                        return matched
+
+        return self.matches_host(clean_url)
+
+
+def get_direct_open_feeds(
+    config: dict[str, Any] | None = None,
+    config_path: str = "config/sources.yaml",
+) -> list[dict[str, Any]]:
+    """Gibt alle Feeds zurück, bei denen `direct_open: True` aktiviert ist."""
+    if config is None:
+        config = load_sources(config_path)
+    direct_feeds: list[dict[str, Any]] = []
+    for cat in config.get("categories", []):
+        cat_name = str(cat.get("name") or "Allgemein").strip()
+        for f in cat.get("feeds", []):
+            if bool(f.get("direct_open", False)):
+                direct_feeds.append(
+                    {
+                        "category": cat_name,
+                        "name": str(f.get("name") or f.get("url") or "").strip(),
+                        "url": str(f.get("url") or "").strip(),
+                        "direct_open": True,
+                    }
+                )
+    return direct_feeds
+
+
+def build_direct_open_matcher(
+    config: dict[str, Any] | None = None,
+    config_path: str = "config/sources.yaml",
+) -> DirectOpenMatcher:
+    """Erstellt einen Matcher für alle Feeds mit aktivierter Option `direct_open`."""
+    if config is None:
+        try:
+            config = load_sources(config_path)
+        except Exception as exc:  # noqa: BLE001 - sicherer Fallback auf leeren Matcher
+            logger.debug("Konnte Quellen für DirectOpenMatcher nicht laden: %s", exc)
+            config = {}
+
+    direct_urls: set[str] = set()
+    direct_names: set[str] = set()
+    all_urls: set[str] = set()
+    all_names: set[str] = set()
+    direct_hosts: set[str] = set()
+    non_direct_hosts: set[str] = set()
+
+    for cat in (config or {}).get("categories", []):
+        for feed in cat.get("feeds", []):
+            norm_url = _normalize_feed_url(feed.get("url", ""))
+            norm_name = str(feed.get("name") or "").strip().lower()
+            host = _normalize_domain_host(feed.get("url", ""))
+            if norm_url:
+                all_urls.add(norm_url)
+            if norm_name:
+                all_names.add(norm_name)
+            if bool(feed.get("direct_open", False)):
+                if norm_url:
+                    direct_urls.add(norm_url)
+                if norm_name:
+                    direct_names.add(norm_name)
+                if host and host not in _DIRECT_OPEN_AGGREGATOR_HOSTS:
+                    direct_hosts.add(host)
+            elif host:
+                non_direct_hosts.add(host)
+
+    return DirectOpenMatcher(
+        direct_urls=frozenset(direct_urls),
+        direct_names=frozenset(direct_names),
+        all_urls=frozenset(all_urls),
+        all_names=frozenset(all_names),
+        unique_direct_hosts=frozenset(direct_hosts - non_direct_hosts),
+    )
+
+
+def build_article_source_lookup(
+    news_data: dict[str, list[dict[str, Any]]] | None,
+) -> dict[str, tuple[str, str]]:
+    """Erstellt ein schnelles URL->(source, source_url)-Mapping aus gesammelten News-Daten."""
+    lookup: dict[str, tuple[str, str]] = {}
+    if not news_data:
+        return lookup
+    for items in news_data.values():
+        for item in items:
+            raw_link = str(item.get("link") or "").strip()
+            if not raw_link:
+                continue
+            pair = (str(item.get("source") or ""), str(item.get("source_url") or ""))
+            for key in (raw_link, raw_link.rstrip("/"), get_canonical_url(raw_link)):
+                if key:
+                    lookup[key] = pair
+    return lookup
+
+
 def add_feed(
     category_name: str,
     feed_name: str,
@@ -1182,6 +1413,7 @@ def add_feed(
     include_keywords: Any = None,
     exclude_keywords: Any = None,
     offline_download: bool = False,
+    direct_open: bool = False,
     **kwargs: Any,
 ) -> dict[str, Any]:
     """Fügt einen neuen Feed zu einer Kategorie hinzu oder aktualisiert ihn bei gleicher URL."""
@@ -1221,11 +1453,15 @@ def add_feed(
         new_feed_obj["exclude_keywords"] = norm_exc
     if bool(offline_download):
         new_feed_obj["offline_download"] = True
+    if bool(direct_open):
+        new_feed_obj["direct_open"] = True
 
     if existing_feed:
         existing_feed.update(new_feed_obj)
         if not bool(offline_download):
             existing_feed.pop("offline_download", None)
+        if not bool(direct_open):
+            existing_feed.pop("direct_open", None)
         existing_feed.pop("max_items", None)
     else:
         feeds.append(new_feed_obj)
@@ -1286,9 +1522,10 @@ def update_feed(
     include_keywords: Any = None,
     exclude_keywords: Any = None,
     offline_download: bool | None = None,
+    direct_open: bool | None = None,
     **kwargs: Any,
 ) -> bool:
-    """Aktualisiert Name, URL, Keywords, Offline-Download-Status und/oder Kategorie eines Feeds."""
+    """Aktualisiert Name, URL, Keywords, Offline-Download-, Direct-Open-Status und/oder Kategorie eines Feeds."""
     del new_max_items, kwargs
     if config is None:
         config = load_sources(config_path)
@@ -1344,6 +1581,12 @@ def update_feed(
                 target_feed["offline_download"] = True
             else:
                 target_feed.pop("offline_download", None)
+
+        if direct_open is not None:
+            if bool(direct_open):
+                target_feed["direct_open"] = True
+            else:
+                target_feed.pop("direct_open", None)
 
         updated = True
 

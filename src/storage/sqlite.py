@@ -109,6 +109,23 @@ class SqliteStorage(StorageBackend):
             row = cursor.fetchone()
             return row_to_article(row) if row else None
 
+    def get_article_source_info(self, url: str) -> tuple[str, str] | None:
+        clean_url = url.strip()
+        if not clean_url:
+            return None
+        with self._get_connection() as conn:
+            cursor = conn.execute(
+                "SELECT source, source_url FROM articles WHERE url = ? "
+                "UNION ALL "
+                "SELECT source, source_url FROM archived_articles WHERE url = ? "
+                "LIMIT 1",
+                (clean_url, clean_url),
+            )
+            row = cursor.fetchone()
+            if not row:
+                return None
+            return (str(row["source"] or ""), str(row["source_url"] or ""))
+
     def is_url_known(self, url: str) -> bool:
         clean_url = url.strip()
         if not clean_url:

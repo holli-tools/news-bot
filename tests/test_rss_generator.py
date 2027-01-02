@@ -401,6 +401,94 @@ class TestRssGenerator(unittest.TestCase):
             raw_items = ET.fromstring(raw_result["xml_preview"]).find("channel").findall("item")
             self.assertEqual(raw_items[0].find("link").text, "https://example.com/finanzen/1")
 
+    def test_direct_open_feeds_skip_reader_links_in_all_and_briefing_rss(self):
+        import tempfile
+        import xml.etree.ElementTree as ET
+        from pathlib import Path
+
+        from src.rss_generator import _export_global_feed, export_briefing_rss
+
+        cfg = {
+            "categories": [
+                {
+                    "name": "Fußball",
+                    "feeds": [
+                        {
+                            "name": "Transfermarkt",
+                            "url": "https://www.transfermarkt.de/rss/news",
+                            "direct_open": True,
+                        },
+                    ],
+                },
+                {
+                    "name": "Tech & AI",
+                    "feeds": [
+                        {
+                            "name": "Heise",
+                            "url": "https://www.heise.de/rss/heise-atom.xml",
+                            "direct_open": False,
+                        },
+                    ],
+                },
+            ]
+        }
+        articles = [
+            {
+                "title": "Transfer News",
+                "link": "https://www.transfermarkt.de/news/123",
+                "category": "Fußball",
+                "source": "Transfermarkt",
+                "source_url": "https://www.transfermarkt.de/rss/news",
+                "timestamp": 2000.0,
+            },
+            {
+                "title": "Heise Tech News",
+                "link": "https://www.heise.de/news/456",
+                "category": "Tech & AI",
+                "source": "Heise",
+                "source_url": "https://www.heise.de/rss/heise-atom.xml",
+                "timestamp": 1000.0,
+            },
+        ]
+        briefing_md = (
+            "## Fußball\n"
+            "- **[Transfer News](https://www.transfermarkt.de/news/123)**: Kurztext.\n\n"
+            "## Tech & AI\n"
+            "- **[Heise Tech News](https://www.heise.de/news/456)**: Kurztext.\n"
+        )
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            rss_dir = Path(tmp_dir)
+            global_res = _export_global_feed(
+                all_articles=articles,
+                rss_root=rss_dir,
+                cdn_prefix="https://cdn.example.com",
+                raw_prefix="https://raw.example.com",
+                base_url="https://app.example.com",
+                config=cfg,
+            )
+            global_items = ET.fromstring(global_res["xml_preview"]).find("channel").findall("item")
+            self.assertEqual(global_items[0].find("link").text, "https://www.transfermarkt.de/news/123")
+            self.assertEqual(
+                global_items[1].find("link").text,
+                "https://app.example.com/?read=https%3A%2F%2Fwww.heise.de%2Fnews%2F456",
+            )
+
+            briefing_target = rss_dir / "briefing.xml"
+            briefing_res = export_briefing_rss(
+                briefing_md,
+                base_url="https://app.example.com",
+                news_data={"Fußball": [articles[0]], "Tech & AI": [articles[1]]},
+                target_file=briefing_target,
+                config=cfg,
+            )
+            briefing_items = ET.fromstring(briefing_res["xml_preview"]).find("channel").findall("item")
+            self.assertEqual(briefing_items[0].find("link").text, "https://www.transfermarkt.de/news/123")
+            self.assertEqual(
+                briefing_items[1].find("link").text,
+                "https://app.example.com/?read=https%3A%2F%2Fwww.heise.de%2Fnews%2F456",
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

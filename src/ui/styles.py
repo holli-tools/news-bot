@@ -206,6 +206,41 @@ READER_MODE_CSS = """
         flex: 0 0 auto;
         line-height: 1.4;
     }
+    .nb-reader-redirect-card {
+        display: flex;
+        flex-direction: column;
+        gap: 0.45rem;
+        padding: 1rem 1.15rem;
+        margin: 0.35rem 0 0.75rem 0;
+        border-radius: 0.65rem;
+        background-color: var(--nb-surface);
+        border: 1px solid var(--nb-border-strong);
+        border-left: 4px solid var(--nb-accent);
+        box-shadow: var(--nb-shadow-card);
+        color: var(--nb-ink);
+        overflow-wrap: anywhere;
+    }
+    .nb-reader-redirect-header {
+        font-size: 1.05rem;
+        font-weight: 700;
+        line-height: 1.3;
+        color: var(--nb-ink);
+    }
+    .nb-reader-redirect-title {
+        font-size: 0.96rem;
+        font-weight: 600;
+        line-height: 1.35;
+        color: var(--nb-ink-secondary);
+    }
+    .nb-reader-redirect-reason {
+        font-size: 0.9rem;
+        line-height: 1.45;
+        color: var(--nb-muted);
+    }
+    .nb-reader-redirect-domain {
+        font-size: 0.82rem;
+        color: var(--nb-muted);
+    }
     @media only screen and (max-width: 600px) {
         .block-container {
             padding-top: 4.75rem !important;

@@ -219,6 +219,24 @@ class TursoStorage(StorageBackend):
             return None
         return row_to_article(res[0]["rows"][0])
 
+    def get_article_source_info(self, url: str) -> tuple[str, str] | None:
+        clean_url = url.strip()
+        if not clean_url:
+            return None
+        res = self._execute_pipeline([
+            (
+                "SELECT source, source_url FROM articles WHERE url = ? "
+                "UNION ALL "
+                "SELECT source, source_url FROM archived_articles WHERE url = ? "
+                "LIMIT 1",
+                [clean_url, clean_url],
+            )
+        ])
+        if not res or not res[0].get("rows"):
+            return None
+        row = res[0]["rows"][0]
+        return (str(row.get("source") or ""), str(row.get("source_url") or ""))
+
     def is_url_known(self, url: str) -> bool:
         clean_url = url.strip()
         if not clean_url:
