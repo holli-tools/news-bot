@@ -5,35 +5,53 @@
     <link>https://holli-news-bot.streamlit.app/?category=Berlin&amp;feed=RBB+Sport</link>
     <description>RSS-Feed für die Quelle 'RBB Sport' (Kategorie: Berlin).</description>
     <language>de</language>
-    <lastBuildDate>Fri, 01 Jan 2027 06:01:11 GMT</lastBuildDate>
+    <lastBuildDate>Sat, 02 Jan 2027 06:01:09 GMT</lastBuildDate>
     <generator>News Bot RSS Engine</generator>
     <atom:link href="https://cdn.jsdelivr.net/gh/holli-tools/news-bot@main/static/rss/feeds/berlin-rbb-sport.xml" rel="self" type="application/rss+xml" />
     <item>
-      <title>Alba Berlin verliert gegen Rostock</title>
-      <link>https://www.rbb24.de/sport/beitrag/2026/12/basketball-bundesliga-alba-berlin-rostock-seawolves-bbl.html</link>
-      <guid isPermaLink="false">https://www.rbb24.de/sport/beitrag/2026/12/basketball-bundesliga-alba-berlin-rostock-seawolves-bbl.html</guid>
-      <pubDate>Thu, 31 Dec 2026 15:39:16 GMT</pubDate>
+      <title>Union Berlin verpflichtet Ex-Herthaner Davie Selke</title>
+      <link>https://www.rbb24.de/sport/beitrag/2027/01/fussball-union-berlin-verpflichtet-davie-selke.html</link>
+      <guid isPermaLink="false">https://www.rbb24.de/sport/beitrag/2027/01/fussball-union-berlin-verpflichtet-davie-selke.html</guid>
+      <pubDate>Fri, 01 Jan 2027 19:41:00 GMT</pubDate>
       <category>Berlin</category>
       <source url="https://www.rbb24.de/sport/index.xml/feed=rss.xml">RBB Sport</source>
       <description><![CDATA[]]></description>
     </item>
     <item>
-      <title>Unions Frauen: Volle Ränge, magere Punkte und null Schönfärberei</title>
-      <link>https://www.rbb24.de/sport/beitrag/2026/12/fussball-bundesliga-frauen-union-berlin-hinrundenbilanz-ausblick-rueckrunde.html</link>
-      <guid isPermaLink="false">https://www.rbb24.de/sport/beitrag/2026/12/fussball-bundesliga-frauen-union-berlin-hinrundenbilanz-ausblick-rueckrunde.html</guid>
-      <pubDate>Thu, 31 Dec 2026 12:03:21 GMT</pubDate>
+      <title>Darts-Weltrangliste: Schindler ist erster Deutscher in den Top 10</title>
+      <link>https://www.rbb24.de/sport/beitrag/2027/01/darts-wm-martin-schindler-top-10-erster-deutscher-weltrangliste.html</link>
+      <guid isPermaLink="false">https://www.rbb24.de/sport/beitrag/2027/01/darts-wm-martin-schindler-top-10-erster-deutscher-weltrangliste.html</guid>
+      <pubDate>Fri, 01 Jan 2027 19:00:53 GMT</pubDate>
       <category>Berlin</category>
       <source url="https://www.rbb24.de/sport/index.xml/feed=rss.xml">RBB Sport</source>
-      <description><![CDATA[Eigentlich hätten die Spielerinnen des 1. FC Union Berlin in dieser Saison das obere Tabellen-Drittel der Fußball-Bundesliga angreifen sollen. Es kam anders und das gehörig. Und trotzdem hält man in Köpenick am eingeschlagenen Weg fest.]]></description>
+      <description><![CDATA[]]></description>
     </item>
     <item>
-      <title>Wie das Sportjahr 2027 wird: Hertha-Stadion und Union-Wunder</title>
-      <link>https://www.rbb24.de/sport/beitrag/2026/12/sport-jahr-2027-ausblick-union-hertha-baskteball-schwimmen-wm.html</link>
-      <guid isPermaLink="false">https://www.rbb24.de/sport/beitrag/2026/12/sport-jahr-2027-ausblick-union-hertha-baskteball-schwimmen-wm.html</guid>
-      <pubDate>Thu, 31 Dec 2026 06:53:50 GMT</pubDate>
+      <title>Jens Voigt beim Neujahrslauf: "Möchte die Weihnachtsgans verbrennen"</title>
+      <link>https://www.rbb24.de/sport/beitrag/2027/01/berlin-laufen-silvesterlauf-neujahrslauf-sven-voigt-interview.html</link>
+      <guid isPermaLink="false">https://www.rbb24.de/sport/beitrag/2027/01/berlin-laufen-silvesterlauf-neujahrslauf-sven-voigt-interview.html</guid>
+      <pubDate>Fri, 01 Jan 2027 18:44:38 GMT</pubDate>
       <category>Berlin</category>
       <source url="https://www.rbb24.de/sport/index.xml/feed=rss.xml">RBB Sport</source>
-      <description><![CDATA[Wer nicht über die Zukunft nachdenkt, wird keine haben, heißt es. Weshalb das Sportjahr 2027 ganz bestimmt so kommen wird, wir hier gedacht. Oder aber: ganz anders.]]></description>
+      <description><![CDATA[Der Silvesterlauf im Grunewald und der Neujahrslauf rund um das Brandenburger Tor gehören zum sportlichen Pflichtprogramm für viele Berliner rund um den Jahreswechsel. Auch Ex-Radprofi Jens Voigt war in diesem Jahr bei beiden Läufen dabei.]]></description>
+    </item>
+    <item>
+      <title>Stars und Stimmung: Sport-Highlights 2027 in Berlin und Brandenburg</title>
+      <link>https://www.rbb24.de/sport/beitrag/2027/01/sport-highlights-berlin-istaf-nfl-darts-fussball-turnen-reiten-marathon-dfb-pokal-tennis.html</link>
+      <guid isPermaLink="false">https://www.rbb24.de/sport/beitrag/2027/01/sport-highlights-berlin-istaf-nfl-darts-fussball-turnen-reiten-marathon-dfb-pokal-tennis.html</guid>
+      <pubDate>Fri, 01 Jan 2027 13:12:01 GMT</pubDate>
+      <category>Berlin</category>
+      <source url="https://www.rbb24.de/sport/index.xml/feed=rss.xml">RBB Sport</source>
+      <description><![CDATA[Auf Berlin und Brandenburg warten auch im Jahr 2027 wieder sportliche Höchstleistungen. Neben den ganz großen Events im Olympiastadion oder Velodrom gibt es aber auch ein paar Geheimtipps.]]></description>
+    </item>
+    <item>
+      <title>Dardai-Wechsel zu Hertha vor 30 Jahren: Zufall, Milchreis und Familie</title>
+      <link>https://www.rbb24.de/sport/beitrag/2027/01/berlin-fussball-hertha-bsc-pal-dardai-wechsel-30-jahre-jubilaeum.html</link>
+      <guid isPermaLink="false">https://www.rbb24.de/sport/beitrag/2027/01/berlin-fussball-hertha-bsc-pal-dardai-wechsel-30-jahre-jubilaeum.html</guid>
+      <pubDate>Fri, 01 Jan 2027 10:56:00 GMT</pubDate>
+      <category>Berlin</category>
+      <source url="https://www.rbb24.de/sport/index.xml/feed=rss.xml">RBB Sport</source>
+      <description><![CDATA[Vor genau 30 Jahren wechselte ein damals junger Pal Dardai zu Hertha BSC. Was folgte, ist wohl eine der intensivsten Liebesbeziehungen der letzten Bundesliga-Jahrzehnte. Doch mit Liebe kamen auch Frust und Enttäuschung.]]></description>
     </item>
   </channel>
 </rss>

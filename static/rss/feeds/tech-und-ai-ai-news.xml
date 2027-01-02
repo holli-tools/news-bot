@@ -5,35 +5,35 @@
     <link>https://holli-news-bot.streamlit.app/?category=Tech+%26+AI&amp;feed=AI+News</link>
     <description>RSS-Feed für die Quelle 'AI News' (Kategorie: Tech &amp; AI).</description>
     <language>de</language>
-    <lastBuildDate>Fri, 01 Jan 2027 06:01:11 GMT</lastBuildDate>
+    <lastBuildDate>Sat, 02 Jan 2027 06:01:09 GMT</lastBuildDate>
     <generator>News Bot RSS Engine</generator>
     <atom:link href="https://cdn.jsdelivr.net/gh/holli-tools/news-bot@main/static/rss/feeds/tech-und-ai-ai-news.xml" rel="self" type="application/rss+xml" />
     <item>
-      <title>Grok 5 ist eins der besten KI-Modelle 2027</title>
-      <link>https://www.all-ai.de/news/news26top/grok-5-start</link>
-      <guid isPermaLink="false">https://www.all-ai.de/news/news26top/grok-5-start</guid>
-      <pubDate>Thu, 31 Dec 2026 22:14:00 GMT</pubDate>
+      <title>ChatGPT Desktop schickte lokale Daten trotz Opt-out an OpenAI</title>
+      <link>https://www.all-ai.de/news/beitrage2026/chatgpt-desktop-lokale-daten-datenschutz</link>
+      <guid isPermaLink="false">https://www.all-ai.de/news/beitrage2026/chatgpt-desktop-lokale-daten-datenschutz</guid>
+      <pubDate>Fri, 01 Jan 2027 10:32:00 GMT</pubDate>
       <category>Tech &amp; AI</category>
       <source url="https://www.all-ai.de/component/jmap/sitemap/rss?format=rss">AI News</source>
-      <description><![CDATA[SpaceXSI startet Grok 5 als Beta mit neuer Schleifen-Architektur. Das KI-Modell punktet bei Code und Wissensarbeit und kostet deutlich weniger als Claude und OpenAI.]]></description>
+      <description><![CDATA[Ein Bug in ChatGPT Desktop lud seit Juni 2026 lokalen Code und Zugangsdaten trotz abgeschaltetem Training an OpenAI hoch. Das Unternehmen hat reagiert.]]></description>
     </item>
     <item>
-      <title>Microsoft-KI-Chef warnt vor 2027 und erntet Spott auf X</title>
-      <link>https://www.all-ai.de/news/news26top/microsoft-chef-ki-prognosen-2027</link>
-      <guid isPermaLink="false">https://www.all-ai.de/news/news26top/microsoft-chef-ki-prognosen-2027</guid>
-      <pubDate>Thu, 31 Dec 2026 12:50:57 GMT</pubDate>
+      <title>Grok 5 drosselt keine KI-Forschung und ist deswegen das stärkste KI-Modell</title>
+      <link>https://www.all-ai.de/news/beitrage2026/grok-5-forschung-ki</link>
+      <guid isPermaLink="false">https://www.all-ai.de/news/beitrage2026/grok-5-forschung-ki</guid>
+      <pubDate>Fri, 01 Jan 2027 10:20:35 GMT</pubDate>
       <category>Tech &amp; AI</category>
       <source url="https://www.all-ai.de/component/jmap/sitemap/rss?format=rss">AI News</source>
-      <description><![CDATA[Microsoft-KI-Chef Mustafa Suleyman warnt für 2027 vor Kontrollverlust, KI-Pause und Distillation. Auf X werfen ihm Nutzer Doppelmoral und Monopoldenken vor.]]></description>
+      <description><![CDATA[Anthropic und Google schränken selbst veröffentlichte KI-Modelle immer stärker ein. Grok 5 verzichtet auf solche Filter und landet bei FrontierRSI auf Platz eins.]]></description>
     </item>
     <item>
-      <title>Anthropic stellt 2027 Sicherheit über Tempo und fordert neue Gesetze</title>
-      <link>https://www.all-ai.de/news/news26top/anthropic-2027-tempo</link>
-      <guid isPermaLink="false">https://www.all-ai.de/news/news26top/anthropic-2027-tempo</guid>
-      <pubDate>Thu, 31 Dec 2026 12:42:13 GMT</pubDate>
+      <title>Tesla Optimus Gen 3 ersetzt den deutschen Fußballprofi</title>
+      <link>https://www.all-ai.de/news/news26top/tesla-optimus-gen-3-fussball</link>
+      <guid isPermaLink="false">https://www.all-ai.de/news/news26top/tesla-optimus-gen-3-fussball</guid>
+      <pubDate>Fri, 01 Jan 2027 10:05:13 GMT</pubDate>
       <category>Tech &amp; AI</category>
       <source url="https://www.all-ai.de/component/jmap/sitemap/rss?format=rss">AI News</source>
-      <description><![CDATA[Anthropic macht Sicherheit 2027 zur obersten Priorität, selbst wenn neue KI-Modelle langsamer entstehen. Warum Dario Amodeis Gesetzesvorstoß auf Kritik stößt.]]></description>
+      <description><![CDATA[Tesla zeigt Optimus Gen 3 beim Fußball, Möbeltragen und Korrigieren eigener Fehler. Warum das Video beeindruckt und bei Tesla trotzdem Skepsis bleibt.]]></description>
     </item>
   </channel>
 </rss>

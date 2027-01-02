@@ -5,17 +5,17 @@
     <link>https://holli-news-bot.streamlit.app/?category=Fun</link>
     <description>Aggregierte Nachrichten für die Kategorie 'Fun' aus dem News Bot.</description>
     <language>de</language>
-    <lastBuildDate>Fri, 01 Jan 2027 06:01:11 GMT</lastBuildDate>
+    <lastBuildDate>Sat, 02 Jan 2027 06:01:09 GMT</lastBuildDate>
     <generator>News Bot RSS Engine</generator>
     <atom:link href="https://cdn.jsdelivr.net/gh/holli-tools/news-bot@main/static/rss/kategorien/fun.xml" rel="self" type="application/rss+xml" />
     <item>
-      <title>Mutti, Mutti, ich habe eben gesehen, was</title>
-      <link>https://www.hahaha.de/witze/menschen/kinder/8380/mutti-mutti-ich-habe-eben-gesehen-was.html</link>
-      <guid isPermaLink="false">https://www.hahaha.de/witze/menschen/kinder/8380/mutti-mutti-ich-habe-eben-gesehen-was.html</guid>
-      <pubDate>Fri, 01 Jan 2027 00:00:00 GMT</pubDate>
+      <title>"Du Egon, warum ist eigentlich deine Verlobung</title>
+      <link>https://www.hahaha.de/witze/menschen/maenner/752/du-egon-warum-ist-eigentlich-deine-verlobung.html</link>
+      <guid isPermaLink="false">https://www.hahaha.de/witze/menschen/maenner/752/du-egon-warum-ist-eigentlich-deine-verlobung.html</guid>
+      <pubDate>Sat, 02 Jan 2027 00:00:00 GMT</pubDate>
       <category>Fun</category>
       <source url="https://www.hahaha.de/witze/witzdestages.xml">Witz des Tages</source>
-      <description><![CDATA[Mutti, Mutti, ich habe eben gesehen, was Papa mit der Nachbarin gemacht hat. Zuerst hat er sie ausgezogen, dann hat sie seine Hose aufgemacht, dann hat er sie geküsst und dann..." - "Ich hab jetzt keine Zeit, Max", unterbricht ihn die Mutter, "das kannst du nachher alles auf Papas Geburtstagsfeier erzählen." Als die Gäste versammelt sind, legt Max los: "Papa war vorhin bei der Nachbarin. Zuerst hat er sie ausgezogen, dann hat sie seine Hose aufgemacht, dann hat er sie geküsst und dann... äh, Mutti, wie heißt noch das Ding, das du immer in den Mund nimmst, wenn Onkel Erwin zu Besuch kommt?"]]></description>
+      <description><![CDATA["Du Egon, warum ist eigentlich deine Verlobung mit Karin in die Brüche gegangen?" - "Ich hab gesagt, dass ihre Strumpfhose Falten hätte!" - "Aber das ist doch keine Beleidigung!" - "Doch, sie hatte nämlich gar keine an!"]]></description>
     </item>
   </channel>
 </rss>
